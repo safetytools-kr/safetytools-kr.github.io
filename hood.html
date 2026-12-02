@@ -494,7 +494,7 @@ function render() {
   if (state.mode === 'hood' && state.hoodBox) dimExcept(state.hoodBox);
   if (state.mode === 'flange' && state.flangeBox) dimExcept(state.flangeBox);
 
-  drawFlow();
+  if (state.hoodBox) drawFlow();
 
   if (state.hoodBox) strokeBox(state.hoodBox, state.mode === 'hood' ? '#3b82f6' : 'rgba(59,130,246,0.85)', '후드(흡입구)');
   if (state.flangeBox) strokeBox(state.flangeBox, state.mode === 'flange' ? '#f59e0b' : 'rgba(245,158,11,0.85)', '플랜지');
