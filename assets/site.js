@@ -1,7 +1,7 @@
 /* SafetyTools 공통 스크립트 — 백엔드 주소 + 오늘 방문자 수 */
 (function () {
   // 배포 후 Apps Script 웹앱 주소로 채웁니다.
-  var API = 'https://script.google.com/macros/s/AKfycbwPLACEHOLDER/exec';
+  var API = 'https://script.google.com/macros/s/AKfycbyGUTByVHnKC55RgDc7ieEnJY-rjOqgN2NbWCadajIoPPL2nqIId_XpUV_kvHIaGUlN/exec';
   var CONFIGURED = API.indexOf('PLACEHOLDER') < 0;
   window.SAFETYTOOLS_API = CONFIGURED ? API : '';
 
