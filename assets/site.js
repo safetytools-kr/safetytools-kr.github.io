@@ -2,9 +2,12 @@
 (function () {
   // 배포 후 Apps Script 웹앱 주소로 채웁니다.
   var API = 'https://script.google.com/macros/s/AKfycbwPLACEHOLDER/exec';
-  window.SAFETYTOOLS_API = API;
+  var CONFIGURED = API.indexOf('PLACEHOLDER') < 0;
+  window.SAFETYTOOLS_API = CONFIGURED ? API : '';
 
   function $(id) { return document.getElementById(id); }
+
+  if (!CONFIGURED) return;
 
   function todayKey() {
     var d = new Date();
