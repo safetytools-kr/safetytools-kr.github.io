@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# 검색 로봇 안내
+Sitemap: https://bseokim1997.github.io/sitemap.xml

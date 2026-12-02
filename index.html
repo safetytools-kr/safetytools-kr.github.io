@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>세이프티툴즈 SafetyTools | 산업안전보건 재해율 계산기·안전관리자 선임 진단</title>
+  <meta name="description" content="산업안전보건 실무자를 위한 무료 웹 계산기. 도수율·강도율·종합재해지수(FSI)·연천인율 계산, 안전보건관리자·보건관리자 선임 진단, 특별안전교육 대상 작업 검색, 과태료·법정기준 조회를 한 화면에서 확인하세요.">
+  <meta name="keywords" content="산업안전보건, 재해율 계산기, 도수율, 강도율, 종합재해지수, FSI, 연천인율, 안전보건관리자 선임, 보건관리자 선임, 특별안전교육, 산업안전보건법, 안전보건 과태료, 안전관리자, 산업안전 실무">
+  <meta name="author" content="SafetyTools">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#10b981">
+  <link rel="canonical" href="https://bseokim1997.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="세이프티툴즈 SafetyTools">
+  <meta property="og:title" content="세이프티툴즈 SafetyTools | 산업안전보건 재해율 계산기·안전관리자 선임 진단">
+  <meta property="og:description" content="도수율·강도율·종합재해지수(FSI) 계산, 안전보건관리자 선임 진단, 특별안전교육 대상 작업 검색, 과태료 기준까지 — 산업안전보건 실무자를 위한 무료 웹 도구.">
+  <meta property="og:url" content="https://bseokim1997.github.io/">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="세이프티툴즈 SafetyTools | 산업안전보건 실무 계산기">
+  <meta name="twitter:description" content="재해율 계산, 관리자 선임 진단, 특별안전교육 검색, 과태료 기준을 한 화면에서.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "세이프티툴즈 SafetyTools",
+    "url": "https://bseokim1997.github.io/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "ko-KR",
+    "description": "산업안전보건 실무자를 위한 재해율(도수율·강도율·FSI·연천인율) 계산기, 안전보건관리자 선임 진단, 특별안전교육 대상 작업 검색, 과태료·법정기준 조회 도구.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "KRW"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-light: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --blue-border: #bfdbfe;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --red: #ef4444;
+      --red-light: #fef2f2;
+      --red-border: #fecaca;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-800);
+      line-height: 1.5;
+      padding-bottom: calc(40px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+
+    /* Container layout */
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header */
+    header {
+      background: white;
+      border-bottom: 1px solid var(--slate-200);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--slate-900);
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      background: linear-gradient(135deg, var(--primary), var(--blue));
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+
+    .brand-badge {
+      font-size: 11px;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      padding: 2px 7px;
+      border-radius: 9999px;
+      font-weight: 600;
+      border: 1px solid var(--primary-border);
+      margin-left: 4px;
+    }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 6px;
+      background: white;
+      padding: 8px 16px 12px;
+      max-width: 900px;
+      margin: 0 auto;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      background: var(--slate-100);
+      border: 1px solid var(--slate-200);
+      padding: 8px 14px;
+      border-radius: 9999px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--slate-600);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--slate-900);
+      color: white;
+      border-color: var(--slate-900);
+    }
+
+    /* Card */
+    .card {
+      background: white;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--slate-200);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-desc {
+      font-size: 13px;
+      color: var(--slate-500);
+      margin-bottom: 18px;
+    }
+
+    /* Form Grid */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--slate-700);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .label-hint {
+      font-size: 11.5px;
+      font-weight: 400;
+      color: var(--slate-400);
+    }
+
+    input[type="number"], select, input[type="text"] {
+      padding: 10px 12px;
+      border: 1.5px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      font-size: 14.5px;
+      font-family: inherit;
+      color: var(--slate-900);
+      background: white;
+      transition: border-color 0.15s ease;
+      outline: none;
+      width: 100%;
+    }
+
+    input[type="number"]:focus, select:focus, input[type="text"]:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    }
+
+    .input-addon {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-addon input {
+      padding-right: 48px;
+    }
+
+    .addon-text {
+      position: absolute;
+      right: 12px;
+      font-size: 13px;
+      color: var(--slate-400);
+      pointer-events: none;
+    }
+
+    /* Actions */
+    .btn-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      padding: 10px 16px;
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: white;
+      flex: 1;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .btn-secondary {
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-300);
+    }
+    .btn-secondary:hover { background: var(--slate-200); }
+
+    /* Result Box */
+    .result-box {
+      margin-top: 20px;
+      border-radius: var(--radius);
+      background: var(--slate-50);
+      border: 1px solid var(--slate-200);
+      padding: 18px;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--slate-200);
+    }
+
+    .result-header h4 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--slate-900);
+    }
+
+    .copy-btn {
+      font-size: 12px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: white;
+      border: 1px solid var(--slate-300);
+      color: var(--slate-600);
+      cursor: pointer;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .copy-btn:hover { background: var(--slate-100); }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+    }
+
+    .metric-card {
+      background: white;
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      border: 1px solid var(--slate-200);
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: var(--slate-500);
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+
+    .metric-value {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--slate-900);
+      letter-spacing: -0.5px;
+    }
+
+    .metric-unit {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--slate-500);
+      margin-left: 2px;
+    }
+
+    .metric-desc {
+      font-size: 11.5px;
+      color: var(--slate-400);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    /* Callout & Badges */
+    .callout {
+      padding: 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 14px;
+    }
+    .callout-info {
+      background: var(--blue-light);
+      border-left: 4px solid var(--blue);
+      color: #1e40af;
+    }
+    .callout-success {
+      background: var(--primary-light);
+      border-left: 4px solid var(--primary);
+      color: #065f46;
+    }
+    .callout-warn {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      color: #92400e;
+    }
+
+    /* List Items */
+    .search-input {
+      margin-bottom: 14px;
+    }
+
+    .tag-badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 9999px;
+      background: var(--slate-100);
+      color: var(--slate-600);
+      border: 1px solid var(--slate-200);
+    }
+
+    .task-item {
+      background: white;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      margin-bottom: 10px;
+      transition: border-color 0.15s ease;
+    }
+    .task-item:hover {
+      border-color: var(--blue);
+    }
+
+    .task-title {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--slate-900);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .task-desc {
+      font-size: 12.5px;
+      color: var(--slate-600);
+      line-height: 1.45;
+      margin-bottom: 8px;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 11.5px;
+      color: var(--slate-500);
+    }
+
+    /* Section Visibility */
+    .tab-section {
+      display: none;
+    }
+    .tab-section.active {
+      display: block;
+    }
+
+    /* Table */
+    .table-responsive {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th, td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid var(--slate-200);
+    }
+    th {
+      background: var(--slate-50);
+      font-weight: 600;
+      color: var(--slate-700);
+      white-space: nowrap;
+    }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: calc(20px + env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: rgba(15, 23, 42, 0.9);
+      color: white;
+      padding: 10px 18px;
+      border-radius: 9999px;
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      transition: transform 0.25s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+    /* SEO hero */
+    .hero {
+      background: linear-gradient(135deg, #ecfdf5 0%, #eff6ff 100%);
+      border: 1px solid var(--primary-border);
+      border-radius: var(--radius);
+      padding: 22px 20px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.6px;
+      line-height: 1.35;
+      color: var(--slate-900);
+      margin-bottom: 8px;
+    }
+
+    .hero p {
+      font-size: 13.5px;
+      line-height: 1.65;
+      color: var(--slate-600);
+    }
+
+    .hero-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 12px;
+    }
+
+    .hero-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--primary-border);
+      border-radius: 9999px;
+      padding: 3px 9px;
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 900px;
+      margin: 8px auto 0;
+      padding: 18px 16px 28px;
+      border-top: 1px solid var(--slate-200);
+      font-size: 12px;
+      line-height: 1.8;
+      color: var(--slate-500);
+    }
+
+    .site-footer a {
+      color: var(--slate-600);
+      text-decoration: none;
+      border-bottom: 1px solid var(--slate-300);
+    }
+
+    .site-footer a:hover {
+      color: var(--primary-dark);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <a href="#" class="brand">
+        <div class="brand-icon">⛑️</div>
+        <div>
+          <span class="brand-title">SafetyTools</span>
+          <span class="brand-badge">산안 실무 도구</span>
+        </div>
+      </a>
+      <span style="font-size: 12px; color: var(--slate-400);">v1.0</span>
+    </div>
+    <!-- Tabs -->
+    <div class="nav-tabs">
+      <button class="tab-btn active" onclick="switchTab('calc')">📊 재해율 계산기</button>
+      <button class="tab-btn" onclick="switchTab('appoint')">📋 관리자 선임 진단</button>
+      <button class="tab-btn" onclick="switchTab('special')">🔍 특별안전교육 작업검색</button>
+      <button class="tab-btn" onclick="switchTab('penalty')">⚖️ 과태료·법정기준</button>
+      <button class="tab-btn" onclick="switchTab('about')">ℹ️ 소개/안내</button>
+    </div>
+  </header>
+
+  <div class="container">
+
+    <!-- Intro (SEO) -->
+    <section class="hero">
+      <h1>세이프티툴즈 — 산업안전보건 실무 계산기</h1>
+      <p>산업안전보건법 기준으로 <b>재해율(도수율·강도율·종합재해지수 FSI·연천인율)</b>을 바로 계산하고, 사업장 규모에 따른 <b>안전보건관리자·보건관리자 선임 대상</b>을 진단하며, <b>특별안전교육 대상 작업</b>과 <b>주요 과태료·법정 기준</b>을 한 화면에서 확인할 수 있습니다. 회원가입 없이 무료로, 입력값은 브라우저 안에서만 처리됩니다.</p>
+      <div class="hero-tags">
+        <span class="hero-tag">재해율 계산기</span>
+        <span class="hero-tag">도수율·강도율·FSI</span>
+        <span class="hero-tag">관리자 선임 진단</span>
+        <span class="hero-tag">특별안전교육 검색</span>
+        <span class="hero-tag">과태료 기준</span>
+      </div>
+    </section>
+
+    <!-- TAB 1: 재해율 계산기 -->
+    <section id="sec-calc" class="tab-section active">
+      <div class="card">
+        <div class="card-title">📊 산업재해 통계 지표 계산기</div>
+        <div class="card-desc">연간 총 근로시간과 재해 실적을 입력하면 도수율·강도율·종합재해지수(FSI)·연천인율을 자동 산출합니다.</div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>상시근로자수 <span class="label-hint">연평균</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-workers" value="350" min="1" placeholder="예: 300" oninput="autoCalcHours()">
+              <span class="addon-text">명</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>1인당 연간 근로시간 <span class="label-hint">기본 2,400시간(300일×8h)</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-hours-per" value="2400" min="1" placeholder="2400" oninput="autoCalcHours()">
+              <span class="addon-text">시간</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>연간 총 근로시간수 <span class="label-hint">자동계산 또는 직접입력</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-total-hours" value="840000" min="1" placeholder="840000">
+              <span class="addon-text">시간</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>재해건수 (연간) <span class="label-hint">휴업 3일 이상</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-accidents" value="2" min="0" placeholder="0">
+              <span class="addon-text">건</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>근로손실일수 <span class="label-hint">휴업일수 × 300/365 또는 장해등급</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-loss-days" value="45" min="0" placeholder="0">
+              <span class="addon-text">일</span>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>사망자수 (연간)</label>
+            <div class="input-addon">
+              <input type="number" id="calc-fatalities" value="0" min="0" placeholder="0">
+              <span class="addon-text">명</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="btn-group">
+          <button class="btn btn-primary" onclick="calculateDisaster()">계산하기</button>
+          <button class="btn btn-secondary" onclick="resetCalc()">초기화</button>
+        </div>
+
+        <!-- 계산 결과 -->
+        <div id="calc-result" class="result-box">
+          <div class="result-header">
+            <h4>💡 산출 지표 결과</h4>
+            <button class="copy-btn" onclick="toggleCalcCopy()">📋 텍스트 보기·복사</button>
+          </div>
+
+          <div id="calc-copy-box" style="display:none; margin-bottom:14px; background:white; padding:10px; border-radius:6px; border:1px solid var(--slate-300);">
+            <div style="font-size:11.5px; color:var(--slate-500); margin-bottom:4px;">👇 아래 박스를 길게 눌러 텍스트를 복사하세요:</div>
+            <textarea id="calc-copy-area" readonly style="width:100%; height:120px; font-size:12px; padding:6px; border:1px solid var(--slate-200); border-radius:4px; font-family:monospace; background:var(--slate-50); user-select:all;" onclick="this.select()"></textarea>
+          </div>
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">도수율 (Frequency Rate)</div>
+              <div class="metric-value" id="res-fr">2.38</div>
+              <div class="metric-desc">연간 100만 근로시간당 재해 발생 건수</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">강도율 (Severity Rate)</div>
+              <div class="metric-value" id="res-sr">0.054</div>
+              <div class="metric-desc">연간 1,000 근로시간당 근로손실일수</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">종합재해지수 (F.S.I)</div>
+              <div class="metric-value" id="res-fsi">0.36</div>
+              <div class="metric-desc">√(도수율 × 강도율), 재해 빈도와 강도의 통합</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">연천인율 (Annual Rate)</div>
+              <div class="metric-value" id="res-thousand">5.71</div>
+              <div class="metric-desc">근로자 1,000명당 연간 발생하는 재해자수</div>
+            </div>
+            <div class="metric-card">
+              <div class="metric-label">사망만인율</div>
+              <div class="metric-value" id="res-ten-thousand">0.00</div>
+              <div class="metric-desc">근로자 10,000명당 사망자 비율</div>
+            </div>
+          </div>
+
+          <div class="callout callout-info">
+            <strong>📌 산출 공식 요약</strong><br>
+            • <b>도수율</b> = (재해건수 ÷ 총근로시간수) × 1,000,000<br>
+            • <b>강도율</b> = (근로손실일수 ÷ 총근로시간수) × 1,000<br>
+            • <b>종합재해지수(FSI)</b> = √(도수율 × 강도율)<br>
+            • <b>연천인율</b> = (재해자수 ÷ 근로자수) × 1,000 ≒ 도수율 × 2.4<br>
+            • <b>사망만인율</b> = (사망자수 ÷ 근로자수) × 10,000
+          </div>
+        </div>
+
+        <!-- 손실일수 환산 안내 -->
+        <div style="margin-top: 18px;">
+          <details style="font-size: 13px; color: var(--slate-600); cursor: pointer;">
+            <summary style="font-weight: 600; color: var(--blue);">📖 법정 근로손실일수 산정 기준표 펼치기</summary>
+            <div class="table-responsive" style="margin-top: 8px;">
+              <table>
+                <thead>
+                  <tr><th>구분 / 장해등급</th><th>신체장해 기준</th><th>법정 근로손실일수</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>사망 및 영구전폐</td><td>제1급 ~ 제3급</td><td><b>7,500일</b></td></tr>
+                  <tr><td>영구일부노동불능</td><td>제4급</td><td><b>5,500일</b></td></tr>
+                  <tr><td>영구일부노동불능</td><td>제5급</td><td><b>4,000일</b></td></tr>
+                  <tr><td>영구일부노동불능</td><td>제6급</td><td><b>3,000일</b></td></tr>
+                  <tr><td>영구일부노동불능</td><td>제7급</td><td><b>2,200일</b></td></tr>
+                  <tr><td>영구일부노동불능</td><td>제8급 ~ 제14급</td><td>1,500일 ~ 50일</td></tr>
+                  <tr><td>일시전노동불능 (일반 휴업)</td><td>휴업일수 기준</td><td><b>휴업일수 × 300 / 365</b></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: 안전관리자 선임 진단 -->
+    <section id="sec-appoint" class="tab-section">
+      <div class="card">
+        <div class="card-title">📋 안전·보건관리자 선임 자가진단</div>
+        <div class="card-desc">산업안전보건법 시행령 [별표 3] 및 [별표 5] 기준 사업장 규모별 법정 선임 의무를 판정합니다.</div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label>업종 구분</label>
+            <select id="appoint-industry" onchange="diagnoseAppoint()">
+              <option value="mfg-high">제조업 (1차금속·금속가공·기계·화학·자동차부품 등)</option>
+              <option value="mfg-general">제조업 (식료품·섬유·기타 제조업)</option>
+              <option value="construct">건설업</option>
+              <option value="service-high">위험 서비스업 (운수·창고·통신·폐기물처리업 등)</option>
+              <option value="service-general">기타 서비스업 / 도소매 / 금융 / 사무직</option>
+            </select>
+          </div>
+          <div class="form-group" id="grp-workers">
+            <label>상시근로자수</label>
+            <div class="input-addon">
+              <input type="number" id="appoint-workers" value="120" min="1" placeholder="예: 100" oninput="diagnoseAppoint()">
+              <span class="addon-text">명</span>
+            </div>
+          </div>
+          <div class="form-group" id="grp-const-price" style="display:none;">
+            <label>공사금액 (건설업)</label>
+            <div class="input-addon">
+              <input type="number" id="appoint-const-price" value="100" min="1" placeholder="억원 단위" oninput="diagnoseAppoint()">
+              <span class="addon-text">억원</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="appoint-result" class="result-box">
+          <div class="result-header">
+            <h4>🔎 선임 의무 판정 결과</h4>
+            <button class="copy-btn" onclick="toggleAppointCopy()">📋 판정결과 보기·복사</button>
+          </div>
+
+          <div id="appoint-copy-box" style="display:none; margin-bottom:14px; background:white; padding:10px; border-radius:6px; border:1px solid var(--slate-300);">
+            <div style="font-size:11.5px; color:var(--slate-500); margin-bottom:4px;">👇 아래 박스를 길게 눌러 텍스트를 복사하세요:</div>
+            <textarea id="appoint-copy-area" readonly style="width:100%; height:130px; font-size:12px; padding:6px; border:1px solid var(--slate-200); border-radius:4px; font-family:monospace; background:var(--slate-50); user-select:all;" onclick="this.select()"></textarea>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;" id="appoint-cards">
+            <!-- Dynamic items generated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: 특별안전보건교육 대상 작업 검색 -->
+    <section id="sec-special" class="tab-section">
+      <div class="card">
+        <div class="card-title">🔍 특별안전보건교육 대상 작업 간편 검색</div>
+        <div class="card-desc">산안법 시행규칙 [별표 5] 제1호 라목 법정 39개 작업의 조건 및 필수 교육시간을 검색합니다.</div>
+
+        <div class="form-group search-input">
+          <input type="text" id="special-search" placeholder="작업명, 기계·기구(지게차, 크레인, 프레스, 밀폐, 로봇, 용접 등) 검색..." oninput="filterSpecialTasks()">
+        </div>
+
+        <div style="font-size: 12px; color: var(--slate-500); margin-bottom: 12px; display: flex; justify-content: space-between;">
+          <span>검색 결과: <b id="task-count" style="color: var(--blue);">39</b>건</span>
+          <span>법정 시간: <b>16시간 이상</b> (단기·간헐 2시간)</span>
+        </div>
+
+        <div id="special-task-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: 과태료·법정기준 빠른 요약 -->
+    <section id="sec-penalty" class="tab-section">
+      <div class="card">
+        <div class="card-title">⚖️ 주요 법정 의무 및 과태료 요약</div>
+        <div class="card-desc">노동부 정기감독 및 점검 시 가장 빈번히 적발되는 필수 법정 사항입니다.</div>
+
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>구분</th>
+                <th>법정 사항</th>
+                <th>주기 / 기준</th>
+                <th>위반 시 과태료 / 벌칙</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><b>교육</b></td>
+                <td>정기안전보건교육 (사무직 외)</td>
+                <td>분기별 6시간 이상</td>
+                <td>1인당 1차 10만, 2차 20만, 3차 50만 원</td>
+              </tr>
+              <tr>
+                <td><b>교육</b></td>
+                <td>특별안전보건교육 (39개 작업)</td>
+                <td>최초 작업 배치 전 16h</td>
+                <td>1인당 1차 50만, 2차 100만, 3차 150만 원</td>
+              </tr>
+              <tr>
+                <td><b>선임</b></td>
+                <td>안전·보건관리자 선임</td>
+                <td>사유발생일로부터 14일 이내</td>
+                <td>선임 미이행 시 <b>500만 원 이하</b></td>
+              </tr>
+              <tr>
+                <td><b>화학</b></td>
+                <td>MSDS 작업공정별 관리요령 게시</td>
+                <td>취급 공정 내 즉시 열람</td>
+                <td>미게시 건당 1차 100만, 2차 200만, 3차 500만 원</td>
+              </tr>
+              <tr>
+                <td><b>화학</b></td>
+                <td>MSDS 경고표지 부착</td>
+                <td>용기·포장마다 부착</td>
+                <td>개소당 1차 50만, 2차 100만, 3차 250만 원</td>
+              </tr>
+              <tr>
+                <td><b>검사</b></td>
+                <td>유해위험기계 안전검사</td>
+                <td>프레스·크레인·리프트 등 주기적</td>
+                <td>미수검 시 대당 <b>1,000만 원 이하 과태료</b></td>
+              </tr>
+              <tr>
+                <td><b>평가</b></td>
+                <td>위험성평가 실시</td>
+                <td>연 1회 정기평가 (수시평가 포함)</td>
+                <td>시정명령 및 중대재해 시 양형 참작</td>
+              </tr>
+              <tr>
+                <td><b>사고</b></td>
+                <td>산업재해 발생 은폐 및 미보고</td>
+                <td>사고 후 1개월 이내 노동부 보고</td>
+                <td>미보고 1,500만 원 / 은폐 시 <b>징역 1년 이하</b></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 5: 소개 및 안내 -->
+    <section id="sec-about" class="tab-section">
+      <div class="card">
+        <div class="card-title">ℹ️ 서비스 소개 및 정보</div>
+        <div class="card-desc">SafetyTools는 산업안전보건 실무 담당자들을 위한 웹 기반 무료 업무 편의 도구입니다.</div>
+
+        <div style="font-size: 13.5px; line-height: 1.6; color: var(--slate-700);">
+          <p><b>1. 사이트 목적</b><br>
+          대한민국 산업안전보건법 및 고용노동부 고시 기준을 바탕으로, 사업장 안전관리자·보건관리자·인사총무 담당자가 복잡한 계산식과 선임 기준을 신속히 확인하고 사내 보고서나 결재 서류에 활용할 수 있도록 돕습니다.</p>
+          <br>
+          <p><b>2. 개인정보 보호 및 데이터 보안</b><br>
+          본 서비스는 이용자의 어떠한 사업장 정보, 근로자 개인정보, 실적 데이터도 서버로 전송하거나 보관하지 않으며, 모든 연산은 사용자의 웹 브라우저 로컬(Client-side)에서 즉시 처리됩니다.</p>
+          <br>
+          <p><b>3. 법적 고지 (Disclaimer)</b><br>
+          본 사이트의 산출 결과는 산안법령의 일반적 기준을 토대로 한 참고용 자료이며, 사업장의 특수한 업종·공정·위탁 관계에 따라 관할 고용노동지청의 유권해석이 달라질 수 있습니다. 정밀한 법적 검토는 관할 노동관서 및 안전전문기관에 확인하시기 바랍니다.</p>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-links">
+      <a href="./">홈</a>
+      <a href="./privacy.html">개인정보처리방침</a>
+      <a href="https://safety-rookie.tistory.com" target="_blank" rel="noopener">블로그 ‘알고 먹고 쓰고’</a>
+    </div>
+    <div>세이프티툴즈(SafetyTools) · 문의 <a href="mailto:ggp55922@gmail.com">ggp55922@gmail.com</a></div>
+    <div>본 사이트의 계산 결과와 법정 기준은 참고용 자료이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다.</div>
+    <div>© 2026 SafetyTools. All rights reserved.</div>
+  </footer>
+
+  <div id="toast">알림</div>
+
+  <script>
+    // Tab switching
+    function switchTab(tabKey) {
+      document.querySelectorAll('.tab-btn').forEach((btn, idx) => {
+        btn.classList.remove('active');
+      });
+      event.currentTarget.classList.add('active');
+
+      document.querySelectorAll('.tab-section').forEach(sec => {
+        sec.classList.remove('active');
+      });
+      const target = document.getElementById('sec-' + tabKey);
+      if (target) target.classList.add('active');
+
+      if (tabKey === 'appoint') {
+        diagnoseAppoint();
+      } else if (tabKey === 'special') {
+        renderSpecialTasks(specialTasks);
+      }
+    }
+
+    // Toast
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.innerText = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    // Auto calculate hours
+    function autoCalcHours() {
+      const workers = parseFloat(document.getElementById('calc-workers').value) || 0;
+      const hoursPer = parseFloat(document.getElementById('calc-hours-per').value) || 2400;
+      document.getElementById('calc-total-hours').value = Math.round(workers * hoursPer);
+      calculateDisaster();
+    }
+
+    // Disaster calculation
+    function calculateDisaster() {
+      const workers = parseFloat(document.getElementById('calc-workers').value) || 0;
+      const totalHours = parseFloat(document.getElementById('calc-total-hours').value) || 1;
+      const accidents = parseFloat(document.getElementById('calc-accidents').value) || 0;
+      const lossDays = parseFloat(document.getElementById('calc-loss-days').value) || 0;
+      const fatalities = parseFloat(document.getElementById('calc-fatalities').value) || 0;
+
+      // 도수율 = (건수 / 총근로시간) * 1,000,000
+      const fr = (accidents / totalHours) * 1000000;
+      // 강도율 = (손실일수 / 총근로시간) * 1,000
+      const sr = (lossDays / totalHours) * 1000;
+      // FSI = sqrt(fr * sr)
+      const fsi = Math.sqrt(fr * sr);
+      // 연천인율 = (재해자수 / 근로자수) * 1,000 (재해자수를 사고건수로 준용)
+      const thousand = workers > 0 ? (accidents / workers) * 1000 : 0;
+      // 사망만인율 = (사망자수 / 근로자수) * 10,000
+      const tenThousand = workers > 0 ? (fatalities / workers) * 10000 : 0;
+
+      document.getElementById('res-fr').innerText = fr.toFixed(2);
+      document.getElementById('res-sr').innerText = sr.toFixed(3);
+      document.getElementById('res-fsi').innerText = fsi.toFixed(2);
+      document.getElementById('res-thousand').innerText = thousand.toFixed(2);
+      document.getElementById('res-ten-thousand').innerText = tenThousand.toFixed(2);
+    }
+
+    function resetCalc() {
+      document.getElementById('calc-workers').value = 350;
+      document.getElementById('calc-hours-per').value = 2400;
+      document.getElementById('calc-total-hours').value = 840000;
+      document.getElementById('calc-accidents').value = 2;
+      document.getElementById('calc-loss-days').value = 45;
+      document.getElementById('calc-fatalities').value = 0;
+      calculateDisaster();
+      showToast('초기값으로 재설정되었습니다.');
+    }
+
+    function toggleCalcCopy() {
+      const box = document.getElementById('calc-copy-box');
+      if (box.style.display === 'block') {
+        box.style.display = 'none';
+        return;
+      }
+      const workers = document.getElementById('calc-workers').value;
+      const hours = document.getElementById('calc-total-hours').value;
+      const acc = document.getElementById('calc-accidents').value;
+      const loss = document.getElementById('calc-loss-days').value;
+      const fr = document.getElementById('res-fr').innerText;
+      const sr = document.getElementById('res-sr').innerText;
+      const fsi = document.getElementById('res-fsi').innerText;
+      const th = document.getElementById('res-thousand').innerText;
+
+      const txt = `[산업재해 통계 지표 산출 결과]
+• 상시근로자수: ${workers}명
+• 연간 총 근로시간: ${Number(hours).toLocaleString()}시간
+• 재해건수: ${acc}건 / 근로손실일수: ${loss}일
+----------------------------
+• 도수율(빈도율): ${fr}
+• 강도율: ${sr}
+• 종합재해지수(F.S.I): ${fsi}
+• 연천인율: ${th}
+(출처: SafetyTools - 산업안전 실무 계산기)`;
+
+      const area = document.getElementById('calc-copy-area');
+      area.value = txt;
+      box.style.display = 'block';
+      area.focus();
+      area.select();
+      showToast('텍스트 상자가 열렸습니다.');
+    }
+
+    function toggleAppointCopy() {
+      const box = document.getElementById('appoint-copy-box');
+      if (box.style.display === 'block') {
+        box.style.display = 'none';
+        return;
+      }
+      const indText = document.getElementById('appoint-industry').options[document.getElementById('appoint-industry').selectedIndex].text;
+      const workers = document.getElementById('appoint-workers').value;
+      const cards = document.getElementById('appoint-cards').innerText;
+
+      const txt = `[안전·보건관리자 선임 자가진단 결과]
+• 대상 업종: ${indText}
+• 상시 근로자: ${workers}명
+----------------------------
+${cards}
+(출처: SafetyTools - 산안법 시행령 별표3·별표5 기준)`;
+
+      const area = document.getElementById('appoint-copy-area');
+      area.value = txt;
+      box.style.display = 'block';
+      area.focus();
+      area.select();
+      showToast('텍스트 상자가 열렸습니다.');
+    }
+
+    // 39 Special safety tasks data
+    const specialTasks = [
+      { id: 1, name: "고압가스용기 제조 및 취급 작업", desc: "고압가스용기 제조, 충전, 취급 및 저장시설 관련 위험 작업", tag: "화학/가스", hours: "16시간" },
+      { id: 2, name: "아세틸렌·가스집합용접장치 취급 작업", desc: "아세틸렌 용접장치 또는 가스집합 용접장치를 사용하는 금속 용접·용단·가열 작업", tag: "화기/용접", hours: "16시간" },
+      { id: 3, name: "밀폐공간 질식위험 작업", desc: "우물, 수직갱, 터널, 잠함, 피트, 탱크, 맨홀, 정화조 등 밀폐공간에서의 작업", tag: "밀폐/질식", hours: "16시간" },
+      { id: 4, name: "유기화합물 취급 작업", desc: "유기화합물 취급 특별관리물질 제조·사용 설비의 개조·분해 등 위험 작업", tag: "화학물질", hours: "16시간" },
+      { id: 5, name: "특정화학물질 취급 및 설비 개조·수리 작업", desc: "산안법에 따른 관리대상 유해물질 취급설비 관련 작업", tag: "화학물질", hours: "16시간" },
+      { id: 6, name: "금속가열로 및 건조설비 취급 작업", desc: "폭발 위험이 있는 공업용 가열로, 건조설비의 운전 및 보수 작업", tag: "열/화재", hours: "16시간" },
+      { id: 7, name: "방사선 발생장치 취급 작업", desc: "방사선 투과검사, 방사성물질 취급 및 방사선 발생장치 조작 작업", tag: "방사선", hours: "16시간" },
+      { id: 8, name: "폭발성·인화성 물질 취급 장소 작업", desc: "인화성 액체의 증기 또는 가연성 가스가 체류할 우려가 있는 장소에서의 화기작업", tag: "화기/폭발", hours: "16시간" },
+      { id: 9, name: "감전 위험이 있는 정전 및 활선작업", desc: "특고압·고압 및 저압 충전전로 인근 및 전로 점검·보수 활선작업", tag: "전기/감전", hours: "16시간" },
+      { id: 10, name: "크레인 운전 및 달기구 사용 작업", desc: "1톤 이상의 타워크레인 및 양중기를 사용하는 인양·운반 작업", tag: "양중기", hours: "16시간" },
+      { id: 11, name: "리프트 및 승강기 설치·해체·수리 작업", desc: "건설용 리프트, 일반 작업용 리프트의 설치·조립 및 해체 작업", tag: "승강기", hours: "16시간" },
+      { id: 12, name: "지게차 운전 및 취급 작업", desc: "사업장 내 전동식·엔진식 지게차의 운전 조작 및 하역 작업", tag: "하역/지게차", hours: "16시간" },
+      { id: 13, name: "동력 프레스 취급 및 금형 조정 작업", desc: "동력 프레스 기계의 금형 설치·해체·조정 및 방호장치 점검 작업", tag: "기계/프레스", hours: "16시간" },
+      { id: 14, name: "산업용 로봇 조작 및 교시 작업", desc: "산업용 로봇의 안전영역 내 교시(티칭), 검사, 수리 및 유지보수 작업", tag: "로봇/자동화", hours: "16시간" },
+      { id: 15, name: "목재가공용 기계 취급 작업", desc: "둥근톱, 대패, 띠톱 등 고속 회전 목재가공기계의 취급 및 방호장치 작업", tag: "기계/회전체", hours: "16시간" },
+      { id: 16, name: "사출성형기 및 압출성형기 취급 작업", desc: "플라스틱·고무 등 사출·압출성형기의 금형 교체 및 안전장치 점검 작업", tag: "성형기", hours: "16시간" },
+      { id: 17, name: "롤러기 취급 및 원료 투입 작업", desc: "고무·인쇄·화학공정 등 롤러기의 청소·급유·점검 및 방호장치 취급", tag: "끼임/롤러", hours: "16시간" },
+      { id: 18, name: "보일러 설치·가동 및 취급 작업", desc: "압력용기 및 증기보일러의 취급, 점검 및 안전밸브 조작 작업", tag: "압력용기", hours: "16시간" },
+      { id: 19, name: "화약류 취급 및 발파 작업", desc: "터널, 채석장 등 화약류 굴착 및 발파 신호·장전 작업", tag: "발파/화약", hours: "16시간" },
+      { id: 20, name: "채석장 굴착 및 암석 분쇄 작업", desc: "노천 채석장, 토석채취 현장에서의 굴착 및 중장비 파쇄 작업", tag: "채석/토석", hours: "16시간" },
+      { id: 21, name: "터널 굴착 및 지보공 설치 작업", desc: "터널 내 굴착, 낙반 방지 숏크리트 및 지보공 설치 작업", tag: "터널/토목", hours: "16시간" },
+      { id: 22, name: "굴착면 높이 2m 이상 지반 굴착작업", desc: "토사 붕괴 위험이 있는 2미터 이상의 흙막이지보공 및 지반 굴착 작업", tag: "붕괴/굴착", hours: "16시간" },
+      { id: 23, name: "높이 2m 이상 비계 조립·해체 작업", desc: "외부 강관비계, 시스템비계 조립·변경 및 해체 작업", tag: "추락/가설", hours: "16시간" },
+      { id: 24, name: "거푸집 동바리 조립·해체 작업", desc: "슬래브 타설용 파이프 서포트, 거푸집 동바리의 설치 및 해체", tag: "가설/붕괴", hours: "16시간" },
+      { id: 25, name: "콘크리트 파쇄기 및 브레이커 타격작업", desc: "압축공기를 이용한 콘크리트 파쇄기 운전 조작 작업", tag: "분진/소음", hours: "16시간" },
+      { id: 26, name: "철골 조립 및 발판 설치 고소작업", desc: "높이 5m 이상의 철골구조물 조립, 볼트 체결 및 안전대 걸이 작업", tag: "철골/추락", hours: "16시간" },
+      { id: 27, name: "타워크레인 설치·상승(Telescoping)·해체 작업", desc: "타워크레인의 마스트 연장, 브레이싱 및 해체 작업 (전문교육 필수)", tag: "양중/고소", hours: "16시간" },
+      { id: 28, name: "콘크리트 펌프카 타설 작업", desc: "펌프카 붐대 전도 방지, 배관 연결 및 타설 호스 조작 작업", tag: "타설/장비", hours: "16시간" },
+      { id: 29, name: "석면 해체·제거 작업", desc: "석면 함유 건축자재의 밀폐, 비산방지 및 음압설비 가동 작업", tag: "석면/유해", hours: "16시간" },
+      { id: 30, name: "잠수기구를 이용한 수중 잠수작업", desc: "잠수 헬멧 및 공기공급 잠수기구를 사용하는 수중 점검·용접·인양 작업", tag: "잠수/고압", hours: "16시간" },
+      { id: 31, name: "갱내 궤도운전 및 차량 견인 작업", desc: "광산 갱내 권양기, 궤도차량의 운행 조작 작업", tag: "궤도/운행", hours: "16시간" },
+      { id: 32, name: "가연성 분진 발생 장소 분진제거 작업", desc: "알루미늄·마그네슘 등 금속분진, 곡물분진 폭발 위험 분진작업", tag: "분진폭발", hours: "16시간" },
+      { id: 33, name: "건설용 양중기 조작 신호수 작업", desc: "타워크레인, 이동식크레인 작업 반경 내 신호수 배치 작업", tag: "신호수", hours: "16시간" },
+      { id: 34, name: "이동식 크레인 및 고소작업대 조작 작업", desc: "이동식 크레인(카고크레인) 및 고소작업대(스카이, 렌탈) 조작", tag: "고소/양중", hours: "16시간" },
+      { id: 35, name: "벌목 및 집재 작업", desc: "벌목기계, 체인톱을 이용한 입목 벌도 및 운반 작업", tag: "임업/벌목", hours: "16시간" },
+      { id: 36, name: "맨홀 뚜껑 개방 및 하수관로 작업", desc: "지자체 상수도·하수관로 정비 및 통신 맨홀 내 진입 보수 작업", tag: "밀폐/맨홀", hours: "16시간" },
+      { id: 37, name: "폐기물 소각 및 소각로 내부 청소 작업", desc: "사업장 폐기물 소각로 내부 점검, 청소 및 다이옥신 노출 작업", tag: "소각/유해", hours: "16시간" },
+      { id: 38, name: "위험물 저장탱크 개방·검사 작업", desc: "유류, 화학물질 저장탱크 내부 가스 배출 및 세척 작업", tag: "화학/탱크", hours: "16시간" },
+      { id: 39, name: "컨베이어벨트 청소·점검 작업", desc: "가동 중 말림 위험이 있는 연속식 이송 컨베이어 청소 및 점검", tag: "끼임/컨베이어", hours: "16시간" }
+    ];
+
+    function renderSpecialTasks(list) {
+      const container = document.getElementById('special-task-list');
+      document.getElementById('task-count').innerText = list.length;
+
+      if (list.length === 0) {
+        container.innerHTML = '<div style="text-align:center; padding:30px; color:var(--slate-400);">일치하는 작업이 없습니다.</div>';
+        return;
+      }
+
+      container.innerHTML = list.map(item => `
+        <div class="task-item">
+          <div class="task-title">
+            <span><b>제${item.id}호</b>. ${item.name}</span>
+            <span class="tag-badge">${item.tag}</span>
+          </div>
+          <div class="task-desc">${item.desc}</div>
+          <div class="task-meta">
+            <span>⏱️ 법정 교육시간: <b>${item.hours}</b> (단기·간헐작업 2시간)</span>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function filterSpecialTasks() {
+      const query = document.getElementById('special-search').value.trim().toLowerCase();
+      if (!query) {
+        renderSpecialTasks(specialTasks);
+        return;
+      }
+      const filtered = specialTasks.filter(t => 
+        t.name.toLowerCase().includes(query) ||
+        t.desc.toLowerCase().includes(query) ||
+        t.tag.toLowerCase().includes(query) ||
+        String(t.id).includes(query)
+      );
+      renderSpecialTasks(filtered);
+    }
+
+    // Initialize
+    window.addEventListener('DOMContentLoaded', () => {
+      calculateDisaster();
+      diagnoseAppoint();
+      renderSpecialTasks(specialTasks);
+    });
+  </script>
+</body>
+</html>
