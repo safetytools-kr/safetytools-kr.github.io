@@ -108,6 +108,10 @@
     .stage.on { display: block; }
     #canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
     .stage-hint { position: absolute; left: 10px; bottom: 10px; background: rgba(15, 23, 42, .72); color: #e2e8f0; font-size: 11.5px; padding: 5px 9px; border-radius: 8px; }
+    .legend { position: absolute; right: 10px; bottom: 10px; background: rgba(15, 23, 42, .72); color: #e2e8f0; font-size: 11px; padding: 5px 9px; border-radius: 8px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; max-width: 62%; }
+    .legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .legend .dot.cool { background: #7dd3fc; }
+    .legend .dot.warm { background: #fb923c; margin-left: 4px; }
     .seg { display: inline-flex; border: 1px solid var(--slate-200); border-radius: 10px; overflow: hidden; background: var(--slate-100); }
     .seg button {
       appearance: none; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700;
@@ -214,6 +218,7 @@
     <div class="stage" id="stage">
       <canvas id="canvas"></canvas>
       <div class="stage-hint" id="stageHint">드래그해서 부위를 직접 지정할 수 있습니다</div>
+      <div class="legend" id="legend" hidden><span class="dot cool"></span>후드로 들어가는 공기 <span class="dot warm"></span>플랜지 없이 우회해 들어오는 공기</div>
     </div>
 
     <div class="btn-row" style="align-items:center;">
@@ -421,10 +426,11 @@ function flowLines(kind) {
   const spread = hb ? Math.max(hb.w * W, hb.h * H) * 0.9 : Math.min(W, H) * 0.35;
   const lines = [];
   const count = 9;
+  const span = kind === 'wide' ? 0.95 : (kind === 'tight' ? 0.62 : 0.85);
   for (let i = 0; i < count; i++) {
     const t = (i / (count - 1)) - 0.5;           // -0.5 ~ 0.5
-    const ang = t * Math.PI * 0.85;
-    const dist = Math.min(W, H) * 0.62;
+    const ang = t * Math.PI * span;
+    const dist = Math.min(W, H) * (kind === 'tight' ? 0.5 : 0.62);
     const sx = cx + Math.sin(ang) * dist * 1.15;
     const sy = cy + Math.cos(ang) * dist * (kind === 'wide' ? 0.95 : 0.75);
     lines.push({ sx, sy, cxp: (sx + cx) / 2 + (kind === 'wide' ? Math.sign(t || 1) * spread * 0.25 : 0), cyp: (sy + cy) / 2, phase: i * 0.13 });
@@ -655,7 +661,9 @@ function applyResult(r, model) {
 function updateResult() {
   const box = document.getElementById('result');
   box.classList.add('on');
-  document.getElementById('rHoodType').textContent = state.hoodType || '-';
+  const legend = document.getElementById('legend');
+  if (legend) legend.hidden = state.flangeStatus !== 'not_installed';
+  document.getElementById('rHoodType').textContent = state.hoodType || (state.hoodBox ? '직접 지정' : '-');
   const fl = document.getElementById('rFlange');
   const map = {
     installed: ['설치됨', 'ok'],
@@ -667,7 +675,7 @@ function updateResult() {
   const cmap = { high: ['높음', 'ok'], medium: ['보통', 'mid'], low: ['낮음', 'no'] };
   const c = cmap[state.confidence] || ['-', 'info'];
   document.getElementById('rConf').innerHTML = `<span class="pill ${c[1]}">${c[0]}</span>`;
-  document.getElementById('rReason').textContent = state.reason || '-';
+  document.getElementById('rReason').textContent = state.reason || (state.hoodBox && !state.reason ? '사용자가 직접 지정한 위치입니다(AI 판정 아님).' : '-');
   document.getElementById('rObs').textContent = state.observation || '-';
 
   const warn = document.getElementById('rWarn');
