@@ -636,6 +636,7 @@ function showError(msg) {
 
 function norm(box) {
   if (!box || typeof box.x !== 'number') return null;
+  if (!(box.w > 0) || !(box.h > 0)) return null;
   const x = Math.max(0, Math.min(1000, box.x)) / 1000;
   const y = Math.max(0, Math.min(1000, box.y)) / 1000;
   const w = Math.max(0.02, Math.min(1 - x, box.w / 1000));
