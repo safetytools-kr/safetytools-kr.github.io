@@ -9,8 +9,8 @@
 
 모든 계산은 브라우저 안에서만 처리되며 어떤 입력값도 서버로 전송되지 않습니다.
 
-- 사이트: https://bseokim1997.github.io/
-- 개인정보처리방침: https://bseokim1997.github.io/privacy.html
+- 사이트: https://safetytools-kr.github.io/
+- 개인정보처리방침: https://safetytools-kr.github.io/privacy.html
 - 블로그: https://safety-rookie.tistory.com
 
 ## 구조
