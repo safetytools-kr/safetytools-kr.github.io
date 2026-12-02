@@ -680,7 +680,10 @@ function updateResult() {
   document.getElementById('rObs').textContent = state.observation || '-';
 
   const warn = document.getElementById('rWarn');
-  if (state.flangeStatus === 'uncertain') {
+  if (state.hoodType === '판단 불가') {
+    warn.style.display = 'block';
+    warn.innerHTML = '<b>사진에서 후드를 찾지 못했습니다 — 직접 선택해 주세요.</b> 후드(흡입구)가 화면에 크게 보이도록 다시 찍으시거나, “후드 위치 직접 지정”으로 부위를 표시해 주세요.';
+  } else if (state.flangeStatus === 'uncertain') {
     warn.style.display = 'block';
     warn.innerHTML = '<b>AI가 확신하지 못함 — 직접 선택해 주세요.</b> 사진에서 플랜지 유무가 분명하지 않습니다. “플랜지 위치 직접 지정”으로 실제 부위를 표시하거나, 현장에서 확인해 주세요.';
   } else if (state.confidence === 'low') {
