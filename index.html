@@ -707,6 +707,16 @@
             </div>
           </div>
           <div class="form-group">
+            <label>재해자수 (연간) <span class="label-hint">연천인율 산정 · 미입력 시 재해건수로 갈음</span></label>
+            <div class="input-addon">
+              <input type="number" id="calc-victims" value="2" min="0" placeholder="예: 2">
+              <span class="addon-text">명</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
             <label>사망자수 (연간)</label>
             <div class="input-addon">
               <input type="number" id="calc-fatalities" value="0" min="0" placeholder="0">
@@ -750,7 +760,7 @@
             <div class="metric-card">
               <div class="metric-label">연천인율 (Annual Rate)</div>
               <div class="metric-value" id="res-thousand">5.71</div>
-              <div class="metric-desc">근로자 1,000명당 연간 발생하는 재해자수</div>
+              <div class="metric-desc">근로자 1,000명당 연간 발생하는 재해자수 (재해자수 ÷ 근로자수 × 1,000)</div>
             </div>
             <div class="metric-card">
               <div class="metric-label">사망만인율</div>
@@ -798,7 +808,7 @@
     <section id="sec-appoint" class="tab-section">
       <div class="card">
         <div class="card-title">📋 안전·보건관리자 선임 자가진단</div>
-        <div class="card-desc">산업안전보건법 시행령 [별표 3] 및 [별표 5] 기준 사업장 규모별 법정 선임 의무를 판정합니다.</div>
+        <div class="card-desc">산업안전보건법 시행령 [별표 3](안전관리자)·[별표 5](보건관리자)·[별표 2](안전보건관리책임자)와 제16조·제20조(전담) 기준으로 사업장 규모별 법정 선임 의무를 판정합니다. (2026. 8. 1. 시행 대통령령 제36540호 기준)</div>
 
         <div class="grid-2">
           <div class="form-group">
@@ -857,7 +867,7 @@
 
         <div style="font-size: 12px; color: var(--slate-500); margin-bottom: 12px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px;">
           <span>검색 결과: <b id="task-count" style="color: var(--blue);">39</b>건</span>
-          <span>법정 시간: <b>16시간 이상</b> (일용·단기·간헐 2시간 / 제39호 일용 8시간)</span>
+          <span>법정 시간: <b>16시간 이상</b> (단기·간헐·일용 2시간, 제39호 일용 8시간 / 최초 4시간 + 3개월 내 12시간 분할 가능)</span>
         </div>
 
         <div id="special-task-list">
@@ -870,7 +880,7 @@
     <section id="sec-penalty" class="tab-section">
       <div class="card">
         <div class="card-title">⚖️ 주요 법정 의무 및 과태료 요약</div>
-        <div class="card-desc">노동부 정기감독 및 점검 시 가장 빈번히 적발되는 필수 법정 사항입니다.</div>
+        <div class="card-desc">노동부 정기감독·점검에서 가장 빈번히 적발되는 필수 법정 사항입니다. 과태료는 산업안전보건법 시행령 [별표 35](2026. 8. 1. 시행) 개별기준의 1·2·3차 금액입니다.</div>
 
         <div class="table-responsive">
           <table>
@@ -879,60 +889,67 @@
                 <th>구분</th>
                 <th>법정 사항</th>
                 <th>주기 / 기준</th>
-                <th>위반 시 과태료 / 벌칙</th>
+                <th>과태료 (1차 · 2차 · 3차)</th>
               </tr>
             </thead>
             <tbody>
               <tr>
                 <td><b>교육</b></td>
                 <td>정기안전보건교육 (사무직 외)</td>
-                <td>분기별 6시간 이상</td>
-                <td>1인당 1차 10만, 2차 20만, 3차 50만 원</td>
+                <td>매반기 12시간 이상 (사무직·판매직 6시간)</td>
+                <td>근로자 1인당 10만 · 20만 · 50만 원<br>관리감독자 1인당 50만 · 250만 · 500만 원</td>
               </tr>
               <tr>
                 <td><b>교육</b></td>
                 <td>특별안전보건교육 (39개 작업)</td>
-                <td>최초 작업 배치 전 16h</td>
-                <td>1인당 1차 50만, 2차 100만, 3차 150만 원</td>
+                <td>최초 작업 배치 전 16시간 (단기·간헐·일용 2시간, 제39호 일용 8시간)</td>
+                <td>1인당 50만 · 100만 · 150만 원</td>
               </tr>
               <tr>
                 <td><b>선임</b></td>
-                <td>안전·보건관리자 선임</td>
-                <td>사유발생일로부터 14일 이내</td>
-                <td>선임 미이행 시 <b>500만 원 이하</b></td>
+                <td>안전·보건관리자, 안전보건관리책임자 선임</td>
+                <td>지체 없이 선임, 선임일부터 14일 이내 서류 제출</td>
+                <td>미선임 1~3차 각 500만 원<br>전담 의무 위반 200만 · 300만 · 500만 원</td>
               </tr>
               <tr>
                 <td><b>화학</b></td>
-                <td>MSDS 작업공정별 관리요령 게시</td>
-                <td>취급 공정 내 즉시 열람</td>
-                <td>미게시 건당 1차 100만, 2차 200만, 3차 500만 원</td>
+                <td>MSDS 관리요령 게시·갖추어 두기</td>
+                <td>취급 작업장마다 게시 (물질 1종·작업장 1개소당)</td>
+                <td>작업장 1개소당 100만 · 200만 · 500만 원</td>
               </tr>
               <tr>
                 <td><b>화학</b></td>
                 <td>MSDS 경고표지 부착</td>
                 <td>용기·포장마다 부착</td>
-                <td>개소당 1차 50만, 2차 100만, 3차 250만 원</td>
+                <td>50만 · 100만 · 300만 원</td>
               </tr>
               <tr>
                 <td><b>검사</b></td>
                 <td>유해위험기계 안전검사</td>
-                <td>프레스·크레인·리프트 등 주기적</td>
-                <td>미수검 시 대당 <b>1,000만 원 이하 과태료</b></td>
+                <td>프레스·크레인·리프트 등 2년마다</td>
+                <td>미수검 1대당 200만 · 600만 · 1,000만 원</td>
               </tr>
               <tr>
                 <td><b>평가</b></td>
                 <td>위험성평가 실시</td>
-                <td>연 1회 정기평가 (수시평가 포함)</td>
-                <td>시정명령 및 중대재해 시 양형 참작</td>
+                <td>연 1회 이상 정기평가 (수시평가 포함)</td>
+                <td>현행 과태료 없음<br>(2027. 1. 1.부터 상시 50명·건설 50억 원 이상 사업장에 과태료 신설, 그 밖의 사업장은 2028. 1. 1.)</td>
               </tr>
               <tr>
                 <td><b>사고</b></td>
-                <td>산업재해 발생 은폐 및 미보고</td>
-                <td>사고 후 1개월 이내 노동부 보고</td>
-                <td>미보고 1,500만 원 / 은폐 시 <b>징역 1년 이하</b></td>
+                <td>산업재해 발생 보고</td>
+                <td>사망·3일 이상 휴업 재해는 1개월 이내 보고 (중대재해는 지체 없이)</td>
+                <td>미보고 700만 · 1,000만 · 1,500만 원<br>거짓 보고 1,500만 원 / 중대재해 미보고·거짓 보고 3,000만 원</td>
               </tr>
             </tbody>
           </table>
+        </div>
+
+        <div class="callout callout-info" style="margin-top:12px;">
+          <b>산정 기준과 감경</b><br>
+          • 금액은 산업안전보건법 시행령 [별표 35] 개별기준(법 제175조)의 1·2·3차 부과금액입니다. 최근 5년간 같은 위반으로 과태료를 받은 경우에만 차수가 가중됩니다.<br>
+          • 사업장 규모에 따라 감경됩니다: 상시 50명(건설 10억 원) 이상 100명(40억 원) 미만 90%, 10명(3억 원) 이상 50명(10억 원) 미만 80%, 10명(3억 원) 미만 70%.<br>
+          • 근거 조문: 정기·특별교육 법 제29조, 선임 법 제15조~제18조, MSDS 게시·경고표지 법 제114조·제115조, 안전검사 법 제93조, 산업재해 보고 법 제57조(중대재해 법 제54조).
         </div>
       </div>
     </section>
@@ -1021,6 +1038,8 @@
       const workers = parseFloat(document.getElementById('calc-workers').value) || 0;
       const totalHours = parseFloat(document.getElementById('calc-total-hours').value) || 1;
       const accidents = parseFloat(document.getElementById('calc-accidents').value) || 0;
+      const victimsInput = document.getElementById('calc-victims') ? document.getElementById('calc-victims').value : '';
+      const victims = victimsInput === '' ? accidents : (parseFloat(victimsInput) || 0);
       const lossDays = parseFloat(document.getElementById('calc-loss-days').value) || 0;
       const fatalities = parseFloat(document.getElementById('calc-fatalities').value) || 0;
 
@@ -1030,8 +1049,8 @@
       const sr = (lossDays / totalHours) * 1000;
       // FSI = sqrt(fr * sr)
       const fsi = Math.sqrt(fr * sr);
-      // 연천인율 = (재해자수 / 근로자수) * 1,000 (재해자수를 사고건수로 준용)
-      const thousand = workers > 0 ? (accidents / workers) * 1000 : 0;
+      // 연천인율 = (재해자수 / 근로자수) * 1,000
+      const thousand = workers > 0 ? (victims / workers) * 1000 : 0;
       // 사망만인율 = (사망자수 / 근로자수) * 10,000
       const tenThousand = workers > 0 ? (fatalities / workers) * 10000 : 0;
 
@@ -1042,11 +1061,277 @@
       document.getElementById('res-ten-thousand').innerText = tenThousand.toFixed(2);
     }
 
+    /* ===== 안전·보건관리자 선임 자가진단 (산업안전보건법 시행령 별표 2·3·5) =====
+       기준: [시행 2026. 8. 1.] 대통령령 제36540호
+       - 별표 2 : 안전보건관리책임자를 두어야 하는 사업의 종류 및 상시근로자 수(제14조제1항)
+       - 별표 3 : 안전관리자 선임 대상·수·선임방법(제16조제1항)
+       - 별표 5 : 보건관리자 선임 대상·수·선임방법(제20조제1항)
+       - 제16조제2항·제20조제2항 : 상시 300명 이상(건설업은 공사금액 120억 원, 토목공사업 150억 원) 전담 */
+    const APPOINT_INDUSTRY = {
+      'mfg-high': {
+        label: '제조업 (1차금속·금속가공·기계·화학·자동차부품 등)',
+        unit: 'workers',
+        safety: {
+          basis: '시행령 별표 3 제1호~제21호',
+          tiers: [
+            { min: 500, count: '2명 이상', how: '별표 4 제1호~제5호·제7호·제8호 중 어느 하나 (제1호·제2호·제4호 중 1명 이상 포함, 제2호는 산업안전산업기사 제외)' },
+            { min: 50, count: '1명 이상', how: '별표 4 제1호·제2호·제4호·제5호·제6호(300명 미만)·제7호의2(300명 미만)·제8호 중 어느 하나' }
+          ]
+        },
+        health: {
+          basis: '시행령 별표 5 제1호~제22호',
+          tiers: [
+            { min: 2000, count: '2명 이상', how: '별표 6 각 호 중 어느 하나 (의사 또는 간호사 1명 이상 포함)' },
+            { min: 500, count: '2명 이상', how: '별표 6 각 호 중 어느 하나' },
+            { min: 50, count: '1명 이상', how: '별표 6 각 호 중 어느 하나' }
+          ]
+        },
+        shm: { min: 50, basis: '시행령 별표 2 제1호~제22호' },
+        notes: [
+          '안전관리자(별표 3)는 제조업 전체가 50명 이상 1명·500명 이상 2명으로 같지만, 보건관리자(별표 5)는 업종에 따라 구간이 다릅니다. 식료품·섬유·의복·목재·펄프·인쇄·가구·기타 제품 등은 “제조업(식료품·섬유·기타 제조업)”을 선택하세요.',
+          '상시근로자 20명 이상 50명 미만인 제조업·임업·하수·폐수 및 분뇨 처리업·폐기물 수집·운반·처리 및 원료 재생업·환경 정화 및 복원업은 안전보건관리담당자 1명 이상을 선임해야 합니다(시행령 제24조).'
+        ]
+      },
+      'mfg-general': {
+        label: '제조업 (식료품·섬유·기타 제조업)',
+        unit: 'workers',
+        safety: {
+          basis: '시행령 별표 3 제2호~제21호·제29호',
+          tiers: [
+            { min: 500, count: '2명 이상', how: '별표 4 제1호~제5호·제7호·제8호 중 어느 하나 (제1호·제2호·제4호 중 1명 이상 포함, 제2호는 산업안전산업기사 제외)' },
+            { min: 50, count: '1명 이상', how: '별표 4 제1호·제2호·제4호·제5호·제6호(300명 미만)·제7호의2(300명 미만)·제8호 중 어느 하나' }
+          ]
+        },
+        health: {
+          basis: '시행령 별표 5 제23호(그 밖의 제조업)',
+          tiers: [
+            { min: 3000, count: '2명 이상', how: '별표 6 각 호 중 어느 하나 (의사 또는 간호사 1명 이상 포함)' },
+            { min: 1000, count: '2명 이상', how: '별표 6 각 호 중 어느 하나' },
+            { min: 50, count: '1명 이상', how: '별표 6 각 호 중 어느 하나' }
+          ]
+        },
+        shm: { min: 50, basis: '시행령 별표 2 제1호~제22호' },
+        notes: [
+          '별표 5 제23호(제2호~제22호까지의 사업을 제외한 제조업)는 50명 이상 1명, 1천명 이상 2명, 3천명 이상 2명 이상(의사·간호사 1명 이상 포함)입니다.',
+          '상시근로자 20명 이상 50명 미만 제조업은 안전보건관리담당자 1명 이상을 선임해야 합니다(시행령 제24조).'
+        ]
+      },
+      construct: {
+        label: '건설업',
+        unit: 'price',
+        safety: {
+          basis: '시행령 별표 3 제49호',
+          tiers: [
+            { min: 10000, count: '11명 이상', how: '별표 4 제1호~제7호·제12호 중(제12호는 2명까지만 포함) + 산업안전지도사등 3명 이상 포함. 1조 원을 넘는 금액은 매 2,000억 원(2조 원 이상은 매 3,000억 원)마다 1명씩 추가, 전·후 15% 기간은 선임 인원의 1/2 이상(올림)' },
+            { min: 8500, count: '10명 이상', how: '별표 4 제1호~제7호·제12호 중(제12호 2명까지), 산업안전지도사등 3명 이상 포함 (전·후 15% 기간 5명 이상)' },
+            { min: 7200, count: '9명 이상', how: '별표 4 제1호~제7호·제12호 중(제12호 2명까지), 산업안전지도사등 3명 이상 포함 (전·후 15% 기간 5명 이상)' },
+            { min: 6000, count: '8명 이상', how: '별표 4 제1호~제7호·제12호 중(제12호 2명까지), 산업안전지도사등 2명 이상 포함 (전·후 15% 기간 4명 이상)' },
+            { min: 4900, count: '7명 이상', how: '별표 4 제1호~제7호·제12호 중(제12호 2명까지), 산업안전지도사등 2명 이상 포함 (전·후 15% 기간 4명 이상)' },
+            { min: 3900, count: '6명 이상', how: '별표 4 제1호~제7호·제12호 중(제12호 1명만), 산업안전지도사등 2명 이상 포함 (전·후 15% 기간 3명 이상)' },
+            { min: 3000, count: '5명 이상', how: '별표 4 제1호~제7호·제12호 중(제12호 1명만), 산업안전지도사등 2명 이상 포함 (전·후 15% 기간 3명 이상)' },
+            { min: 2200, count: '4명 이상', how: '별표 4 제1호~제7호·제12호 중(제12호 1명만), 산업안전지도사등 1명 이상 포함 (전·후 15% 기간 2명 이상)' },
+            { min: 1500, count: '3명 이상', how: '별표 4 제1호~제7호·제12호 중(제12호 1명만), 산업안전지도사등 1명 이상 포함 (전·후 15% 기간 2명 이상)' },
+            { min: 800, count: '2명 이상', how: '별표 4 제1호~제7호·제10호 중, 같은 표 제1호~제3호 중 1명 이상 포함 (전·후 15% 기간 1명 이상)' },
+            { min: 120, count: '1명 이상', how: '별표 4 제1호~제7호·제10호 중 어느 하나' },
+            { min: 50, count: '1명 이상', how: '별표 4 제1호~제7호·제10호~제12호 중 어느 하나(다른 업무 겸직 가능)' }
+          ]
+        },
+        health: {
+          basis: '시행령 별표 5 제44호',
+          tiers: [
+            { min: 800, count: '1명 이상', how: '별표 6 각 호 중 어느 하나. 공사금액 800억 원을 기준으로 1,400억 원이 증가할 때마다 또는 상시근로자 600명을 기준으로 600명이 추가될 때마다 1명씩 추가' }
+          ]
+        },
+        shm: { min: 20, basis: '시행령 별표 2 제33호' },
+        notes: [
+          '일반건설공사 120억 원 기준은 「건설산업기본법 시행령」 별표 1 제1호가목의 토목공사업인 경우 150억 원입니다. 공사금액 120억 원(토목 150억 원) 이상이면 안전관리자를 전담으로 두어야 합니다(시행령 제16조제2항).',
+          '관계수급인은 공사금액 100억 원 이상부터 안전관리자 선임 대상입니다(별표 3 제49호).',
+          '보건관리자는 공사금액 800억 원(토목공사업 1,000억 원) 이상이거나 상시근로자 600명 이상이면 선임 대상입니다. 보건관리자 전담은 상시근로자 300명 이상 여부로 판단하므로 공사금액만으로는 정할 수 없습니다(시행령 제20조제2항).',
+          '철거공사가 포함된 건설공사는 철거공사만 이루어지는 기간을 전·후 15% 기간 산정에서 제외하는 등 별표 3 비고가 적용됩니다.'
+        ]
+      },
+      'service-high': {
+        label: '위험 서비스업 (운수·창고·통신·폐기물처리업 등)',
+        unit: 'workers',
+        safety: {
+          basis: '시행령 별표 3 제22호~제27호·제36호 등',
+          tiers: [
+            { min: 1000, count: '2명 이상', how: '별표 4 제1호~제5호 또는 제8호~제10호 중 어느 하나 (제1호·제2호·제4호·제5호 중 1명 이상 포함)' },
+            { min: 50, count: '1명 이상', how: '별표 4 제1호·제2호·제4호·제5호·제6호(300명 미만)·제7호(우편·통신업만)·제7호의2(300명 미만)·제8호 중 어느 하나' }
+          ]
+        },
+        health: {
+          basis: '시행령 별표 5 제24호~제43호',
+          tiers: [
+            { min: 5000, count: '2명 이상', how: '별표 6 각 호 중 어느 하나 (의사 또는 간호사 1명 이상 포함)' },
+            { min: 50, count: '1명 이상', how: '별표 6 각 호 중 어느 하나' }
+          ]
+        },
+        shm: { min: 100, basis: '시행령 별표 2 제34호(그 밖의 사업)' },
+        notes: [
+          '해체·선별 및 원료 재생업은 별표 2 제21호에 따라 안전보건관리책임자를 상시근로자 50명 이상부터 두어야 합니다.',
+          '상시근로자 20명 이상 50명 미만인 폐기물 수집·운반·처리 및 원료 재생업, 하수·폐수 및 분뇨 처리업, 환경 정화 및 복원업은 안전보건관리담당자 1명 이상을 선임해야 합니다(시행령 제24조).'
+        ]
+      },
+      'service-general': {
+        label: '기타 서비스업 / 도소매 / 금융 / 사무직',
+        unit: 'workers',
+        safety: {
+          basis: '시행령 별표 3 제28호~제48호',
+          tiers: [
+            { min: 1000, count: '2명 이상', how: '별표 4 제1호~제5호 또는 제8호~제10호 중 어느 하나 (제1호·제2호·제4호·제5호 중 1명 이상 포함)' },
+            { min: 50, count: '1명 이상', how: '별표 4 제1호·제2호·제3호(제28호·제30호~제46호 사업만)·제4호·제5호·제6호(300명 미만)·제7호(우편·통신업만)·제7호의2(300명 미만)·제8호 중 어느 하나' }
+          ]
+        },
+        health: {
+          basis: '시행령 별표 5 제24호~제43호',
+          tiers: [
+            { min: 5000, count: '2명 이상', how: '별표 6 각 호 중 어느 하나 (의사 또는 간호사 1명 이상 포함)' },
+            { min: 50, count: '1명 이상', how: '별표 6 각 호 중 어느 하나' }
+          ]
+        },
+        shm: { min: 100, basis: '시행령 별표 2 제34호(그 밖의 사업)' },
+        notes: [
+          '도소매업·숙박 및 음식점업·보건업·교육서비스업 등은 50명 이상부터 대상이고, 부동산업(부동산 관리업 제외)·사진 처리업은 100명 이상부터 대상입니다.',
+          '금융 및 보험업, 전문·과학 및 기술 서비스업(연구개발업 제외)은 별표 3에 열거된 업종이 아니어서 안전관리자 선임 대상 여부를 사업 내용(한국표준산업분류)으로 확인해야 합니다. 두 업종의 안전보건관리책임자는 별표 2에 따라 상시근로자 300명 이상이면 선임 대상입니다.'
+        ]
+      }
+    };
+
+    const APPOINT_BADGE_ON = 'background:var(--primary-light);color:#065f46;border-color:var(--primary-border);';
+    const APPOINT_BADGE_OFF = 'background:var(--slate-100);color:var(--slate-500);border-color:var(--slate-200);';
+    const APPOINT_BADGE_WARN = 'background:#fffbeb;color:#92400e;border-color:#fde68a;';
+
+    function appointTier(tiers, value) {
+      for (let i = 0; i < tiers.length; i++) {
+        if (value >= tiers[i].min) return tiers[i];
+      }
+      return null;
+    }
+
+    function appointCard(title, badge, badgeStyle, desc, basis) {
+      return '<div class="task-item">' +
+        '<div class="task-title"><span>' + title + '</span>' +
+        '<span class="tag-badge" style="' + badgeStyle + '">' + badge + '</span></div>' +
+        '<div class="task-desc">' + desc + '</div>' +
+        '<div class="task-meta"><span>근거: ' + basis + '</span></div>' +
+        '</div>';
+    }
+
+    function diagnoseAppoint() {
+      const sel = document.getElementById('appoint-industry');
+      const cardsBox = document.getElementById('appoint-cards');
+      if (!sel || !cardsBox) return;
+      const prof = APPOINT_INDUSTRY[sel.value];
+      if (!prof) return;
+
+      const isConstruct = prof.unit === 'price';
+      const grpWorkers = document.getElementById('grp-workers');
+      const grpPrice = document.getElementById('grp-const-price');
+      if (grpWorkers) grpWorkers.style.display = isConstruct ? 'none' : '';
+      if (grpPrice) grpPrice.style.display = isConstruct ? '' : 'none';
+
+      const rawInput = isConstruct
+        ? document.getElementById('appoint-const-price').value
+        : document.getElementById('appoint-workers').value;
+      const value = Math.max(0, parseFloat(rawInput) || 0);
+      const headText = isConstruct
+        ? '공사금액 ' + value.toLocaleString() + '억 원'
+        : '상시근로자 ' + value.toLocaleString() + '명';
+
+      let html = '<div class="callout callout-info" style="margin-top:0;"><b>' + headText + '</b> · ' +
+        prof.label + '<br><span style="font-size:12px;opacity:.8;">산업안전보건법 시행령 [시행 2026. 8. 1.] 별표 2·3·5 및 제16조·제20조 기준</span></div>';
+
+      /* 1) 안전관리자 */
+      const s = appointTier(prof.safety.tiers, value);
+      if (s) {
+        let sCount = s.count;
+        if (isConstruct && value > 10000) {
+          const over10k = Math.floor((Math.min(value, 20000) - 10000) / 2000);
+          const over20k = value > 20000 ? Math.floor((value - 20000) / 3000) : 0;
+          sCount = (11 + over10k + over20k) + '명 이상';
+        }
+        html += appointCard('👷 안전관리자', sCount, APPOINT_BADGE_ON,
+          headText + ' 기준 <b>' + sCount + '</b>을 선임해야 합니다.<br>선임방법: ' + s.how +
+          (s.extra ? '<br>' + s.extra : ''),
+          '산업안전보건법 제17조제1항, ' + prof.safety.basis);
+      } else {
+        html += appointCard('👷 안전관리자', '선임 대상 아님', APPOINT_BADGE_OFF,
+          headText + '은(는) ' + prof.safety.basis + '의 선임 대상 규모에 미달합니다.' +
+          (isConstruct ? ' (공사금액 50억 원 미만)' : ' (상시근로자 50명 미만)'),
+          '산업안전보건법 제17조제1항, ' + prof.safety.basis);
+      }
+
+      /* 2) 보건관리자 */
+      const h = appointTier(prof.health.tiers, value);
+      if (h) {
+        let hCount = h.count;
+        let hExtra = h.extra || '';
+        if (isConstruct) {
+          const extra = Math.floor((value - h.min) / 1400);
+          if (extra > 0) {
+            hCount = (1 + extra) + '명 이상';
+            hExtra = '800억 원을 기준으로 1,400억 원이 증가할 때마다 1명씩 추가되어 ' + (1 + extra) + '명입니다(상시근로자 600명 기준 600명 추가 시에도 1명씩 추가).';
+          }
+        }
+        html += appointCard('🩺 보건관리자', hCount, APPOINT_BADGE_ON,
+          headText + ' 기준 <b>' + hCount + '</b>을 선임해야 합니다.<br>선임방법: ' + h.how +
+          (hExtra ? '<br>' + hExtra : ''),
+          '산업안전보건법 제18조제1항, ' + prof.health.basis);
+      } else {
+        html += appointCard('🩺 보건관리자', '선임 대상 아님', APPOINT_BADGE_OFF,
+          headText + '은(는) ' + prof.health.basis + '의 선임 대상 규모에 미달합니다.' + (isConstruct ? ' (공사금액 800억 원·토목 1,000억 원 미만, 상시근로자 600명 미만)' : ''),
+          '산업안전보건법 제18조제1항, ' + prof.health.basis);
+      }
+
+      /* 3) 안전보건관리책임자 */
+      if (value >= prof.shm.min) {
+        html += appointCard('🧑‍💼 안전보건관리책임자', '선임 대상', APPOINT_BADGE_ON,
+          headText + '은(는) 안전보건관리책임자를 두어야 합니다. 원칙적으로 해당 사업장의 사업주가 되며, 사업주가 아닌 사람에게 그 업무를 총괄 관리하도록 할 수 있습니다.',
+          '산업안전보건법 제15조, ' + prof.shm.basis);
+      } else {
+        html += appointCard('🧑‍💼 안전보건관리책임자', '선임 대상 아님', APPOINT_BADGE_OFF,
+          headText + '은(는) ' + prof.shm.basis + '의 선임 대상 규모에 미달합니다.',
+          '산업안전보건법 제15조, ' + prof.shm.basis);
+      }
+
+      /* 4) 전담 여부 */
+      if (isConstruct) {
+        if (value >= 120) {
+          html += appointCard('📌 전담 여부 (안전관리자)', '전담 필요', APPOINT_BADGE_WARN,
+            '공사금액 120억 원(토목공사업 150억 원) 이상이므로 안전관리자는 안전관리 업무만 전담해야 합니다. 보건관리자 전담은 상시근로자 300명 이상인지로 판단합니다.',
+            '산업안전보건법 제17조제3항·제18조제3항, 시행령 제16조제2항·제20조제2항');
+        } else {
+          html += appointCard('📌 전담 여부 (안전관리자)', '전담 의무 없음', APPOINT_BADGE_OFF,
+            '공사금액 120억 원(토목공사업 150억 원) 미만이므로 안전관리자의 전담 의무는 없습니다. 보건관리자 전담은 상시근로자 300명 이상인지로 판단합니다.',
+            '산업안전보건법 제17조제3항·제18조제3항, 시행령 제16조제2항·제20조제2항');
+        }
+      } else if (value >= 300) {
+        html += appointCard('📌 전담 여부', '전담 필요', APPOINT_BADGE_WARN,
+          '상시근로자 300명 이상이므로 안전관리자·보건관리자는 각각 그 업무만 전담해야 합니다. 전담 의무를 어기면 과태료 200만·300만·500만 원(1·2·3차)이 부과됩니다.',
+          '산업안전보건법 제17조제3항·제18조제3항, 시행령 제16조제2항·제20조제2항');
+      } else {
+        html += appointCard('📌 전담 여부', '전담 의무 없음', APPOINT_BADGE_OFF,
+          '상시근로자 300명 미만이므로 전담 의무는 없고 다른 업무를 겸직할 수 있습니다.',
+          '산업안전보건법 제17조제3항·제18조제3항, 시행령 제16조제2항·제20조제2항');
+      }
+
+      /* 5) 업종·규모별 단서 */
+      if (prof.notes && prof.notes.length) {
+        html += '<div class="callout callout-warn" style="margin-top:2px;"><b>⚠ 확인이 필요한 단서</b><ul style="margin:6px 0 0 16px;padding:0;">' +
+          prof.notes.map(function (n) { return '<li style="margin-bottom:4px;">' + n + '</li>'; }).join('') +
+          '</ul></div>';
+      }
+
+      cardsBox.innerHTML = html;
+    }
+
     function resetCalc() {
       document.getElementById('calc-workers').value = 350;
       document.getElementById('calc-hours-per').value = 2400;
       document.getElementById('calc-total-hours').value = 840000;
       document.getElementById('calc-accidents').value = 2;
+      document.getElementById('calc-victims').value = 2;
       document.getElementById('calc-loss-days').value = 45;
       document.getElementById('calc-fatalities').value = 0;
       calculateDisaster();
@@ -1062,6 +1347,7 @@
       const workers = document.getElementById('calc-workers').value;
       const hours = document.getElementById('calc-total-hours').value;
       const acc = document.getElementById('calc-accidents').value;
+      const vic = document.getElementById('calc-victims').value;
       const loss = document.getElementById('calc-loss-days').value;
       const fr = document.getElementById('res-fr').innerText;
       const sr = document.getElementById('res-sr').innerText;
@@ -1071,7 +1357,7 @@
       const txt = `[산업재해 통계 지표 산출 결과]
 • 상시근로자수: ${workers}명
 • 연간 총 근로시간: ${Number(hours).toLocaleString()}시간
-• 재해건수: ${acc}건 / 근로손실일수: ${loss}일
+• 재해건수: ${acc}건 / 재해자수: ${vic}명 / 근로손실일수: ${loss}일
 ----------------------------
 • 도수율(빈도율): ${fr}
 • 강도율: ${sr}
@@ -1093,16 +1379,20 @@
         box.style.display = 'none';
         return;
       }
-      const indText = document.getElementById('appoint-industry').options[document.getElementById('appoint-industry').selectedIndex].text;
-      const workers = document.getElementById('appoint-workers').value;
+      const sel = document.getElementById('appoint-industry');
+      const indText = sel.options[sel.selectedIndex].text;
+      const isConstruct = sel.value === 'construct';
+      const valueText = isConstruct
+        ? '공사금액: ' + (document.getElementById('appoint-const-price').value || '0') + '억 원'
+        : '상시 근로자: ' + (document.getElementById('appoint-workers').value || '0') + '명';
       const cards = document.getElementById('appoint-cards').innerText;
 
       const txt = `[안전·보건관리자 선임 자가진단 결과]
 • 대상 업종: ${indText}
-• 상시 근로자: ${workers}명
+• ${valueText}
 ----------------------------
 ${cards}
-(출처: SafetyTools - 산안법 시행령 별표3·별표5 기준)`;
+(출처: SafetyTools - 산업안전보건법 시행령 별표 2·3·5, 2026.8.1. 시행 기준)`;
 
       const area = document.getElementById('appoint-copy-area');
       area.value = txt;
