@@ -559,7 +559,8 @@ var DEATH_LINES = [
   {max:59, lines:['병원 침대에서 창밖을 봤다. 커튼이 반쯤 열려 있었다.','퇴원 날짜를 못 정했다. 의사가 말을 아꼈다.']},
   {max:69, lines:['밤에 잠들어서 아침이 오지 않았다. 안경을 베개 옆에 벗어 두었다.','가족들이 다 모였다. 나는 그걸 알고 있었다.']},
   {max:79, lines:['겨울 오후였다. 난방이 잘 돼서 방이 따뜻했다.','손을 한 번 잡았다. 다들 그 손을 기억한다.']},
-  {max:200, lines:['아침에 커튼을 열지 않아도 했다. 오늘은 쉬는 날이다.','긴 하루였다. 그리고 짧았다.']}
+  {max:99, lines:['아침에 커튼을 열지 않아도 했다. 오늘은 쉬는 날이다.','긴 하루였다. 그리고 짧았다.']},
+  {max:200, lines:['백 살이었다. 뉴스에서 백세 시대라고 하던 말이 내 이야기가 됐다.','같이 태어난 사람들 이야기를 꺼내면 아무도 못 알아들었다.','오래 살았다고들 했다. 축하한다는 말이 해마다 조금씩 짧아졌다.']}
 ];
 
 /* ============================================================
@@ -788,6 +789,7 @@ function settle(){
 
 function deathRisk(){
   var a = S.age, h = S.stats.health, base;
+  if(a >= 100) return 1;
   if(a < 1) base = 0.0006;
   else if(a < 15) base = 0.00007;
   else if(a < 30) base = 0.0009;
@@ -849,6 +851,7 @@ function advance(){
   S.age++; S.year++;
   settle();
 
+  if(S.age >= 100){ die(); return; }
   if(Math.random() < deathRisk()){ die(); return; }
 
   var ev = pickEvent();
@@ -1866,7 +1869,7 @@ EVENTS = EVENTS.concat([
  text:'꿈에서 어머니가 김밥을 싸고 있었다. 아침 여섯 시였다. 눈을 뜨니 여섯 시였다. 방은 조용했다.',
  e:{rel:4,happy:3}},
 
-{id:'z_last', ageMin:86, ageMax:108, weight:9,
+{id:'z_last', ageMin:86, ageMax:99, weight:9,
  text:'요즘은 하루가 길고 시간이 짧다. 뭘 그렇게 살았나 싶고, 그래도 놓지 않았다.',
  e:{know:2,happy:2}}
 ]);
