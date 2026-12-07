@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F4EEE2">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231A1712'/%3E%3Ccircle cx='32' cy='30' r='13' fill='%23F4EEE2'/%3E%3Cpath d='M32 47v5M24 52h16' stroke='%23C0472C' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <title>인생 한 판 — 한국 인생 시뮬레이터</title>
 <meta name="description" content="태어나서 죽을 때까지, 선택은 당신 몫. 한국 배경 텍스트 인생 시뮬레이터. 한 판 5~10분.">
 <meta property="og:title" content="인생 한 판">
@@ -77,6 +79,7 @@ body::before{
 .start-bot{display:flex;flex-direction:column;gap:10px}
 .tiny{font-size:12.5px;color:var(--sub);margin:0;line-height:1.6;text-align:center}
 .tiny.muted{color:#9A9081}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 
 /* ---------- buttons ---------- */
 .btn{
@@ -276,7 +279,8 @@ hr.hair{border:none;border-top:1px solid var(--line);margin:20px 0}
       <div class="hud-r" id="hud-money">0만원</div>
     </div>
     <div class="stats" id="stats"></div>
-    <div class="log" id="log" aria-live="polite" aria-relevant="additions text"></div>
+    <div class="log" id="log"></div>
+    <p class="sr-only" id="sr" aria-live="polite"></p>
     <div class="choices" id="choices"></div>
     <div class="ctrls">
       <button id="btn-next" class="btn primary">다음 해</button>
@@ -969,6 +973,8 @@ function renderChoices(){
 function renderAll(){
   if(!S) return;
   renderHud(); renderStats(); renderLog(); renderChoices();
+  var last = S.entries[S.entries.length-1];
+  if(last && $('sr')) $('sr').textContent = (last.header ? last.header + '. ' : '') + last.lines.join(' ');
 }
 
 /* ---------- 자동 진행 ---------- */
@@ -1007,7 +1013,8 @@ function endFacts(){
   var married = S.flags.married ? '함' : '안 함';
   var kids = S.flags.kid ? S.flags.kid + '명' : '없음';
   var house = S.flags.house || (S.money >= 40000 ? '아파트' : S.money >= 5000 ? '전세' : '월세');
-  return {jobTitle: jobTitle, married: married, kids: kids, house: house, assets: money(S.money)};
+  var assets = S.money < 0 ? '빚 ' + moneyShort(-S.money) + '원' : money(S.money);
+  return {jobTitle: jobTitle, married: married, kids: kids, house: house, assets: assets};
 }
 
 function gradeOf(){
