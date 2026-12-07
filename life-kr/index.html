@@ -137,7 +137,8 @@ body::before{
 .track i{display:block;height:100%;background:#8C7B5E;border-radius:2px;transition:width .5s ease}
 .st.low .st-v{color:var(--bad)}
 .st.low .track i{background:var(--bad)}
-.log{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 8px;scrollbar-width:none}
+.log{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 8px;scrollbar-width:none;display:flex;flex-direction:column}
+.log .entry:first-child{margin-top:auto}
 .log::-webkit-scrollbar{width:0}
 .entry{margin:0 0 16px;opacity:.5;transition:opacity .45s ease}
 .entry.last,.entry.prev{opacity:1}
