@@ -175,9 +175,7 @@ body::before{
 }
 .verdict .lbl{font-size:10.5px;letter-spacing:.16em;color:#D9B79B;margin:0 0 10px;font-weight:700}
 .verdict q{font-size:20px;line-height:1.5;font-weight:700;letter-spacing:-0.02em;quotes:none;word-break:keep-all}
-.grade{
-  display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:#E9D9C4;
-}
+.grade{display:flex;align-items:center;gap:8px;margin-top:16px;font-size:12px;color:#E9D9C4}
 .grade b{font-size:20px;color:#FFF8E9}
 .factgrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
 .factgrid div{background:var(--card);padding:12px 13px}
@@ -734,7 +732,10 @@ function applyEffects(e){
       S.money = Math.max(-20000, S.money + v);
       out.push('돈 ' + (v > 0 ? '+' : '−') + comma(Math.abs(v)) + '만');
     } else if(S.stats[k] !== undefined){
-      S.stats[k] = clamp(S.stats[k] + v, k === 'health' ? 6 : 0, 100);
+      var gain = v;
+      if(v > 0 && S.stats[k] >= 90 && k !== 'health') gain = Math.ceil(v * 0.25);
+      else if(v > 0 && S.stats[k] >= 80 && k !== 'health') gain = Math.ceil(v * 0.5);
+      S.stats[k] = clamp(S.stats[k] + gain, k === 'health' ? 6 : 0, 100);
       out.push(LABEL[k] + ' ' + (v > 0 ? '+' : '−') + Math.abs(v));
     }
   }
@@ -1010,12 +1011,12 @@ function endFacts(){
 
 function gradeOf(){
   var s = S.stats;
-  var score = s.happy*1.5 + s.rel*1.1 + s.know*0.5 + s.health*0.4 + Math.max(-20, Math.min(40, S.money/1200));
+  var score = s.happy*1.4 + s.rel*1.0 + s.know*0.4 + s.health*0.3 + Math.max(-20, Math.min(22, S.money/1500));
   var g;
-  if(score >= 250) g = {g:'S', l:'인생을 두 번 산 셈' };
-  else if(score >= 210) g = {g:'A', l:'잘 살았다' };
-  else if(score >= 175) g = {g:'B', l:'평범하게 잘 살았다' };
-  else if(score >= 140) g = {g:'C', l:'그럭저럭 살았다' };
+  if(score >= 258) g = {g:'S', l:'인생을 두 번 산 셈' };
+  else if(score >= 218) g = {g:'A', l:'잘 살았다' };
+  else if(score >= 182) g = {g:'B', l:'평범하게 잘 살았다' };
+  else if(score >= 145) g = {g:'C', l:'그럭저럭 살았다' };
   else g = {g:'D', l:'힘들었지만 살았다' };
   return g;
 }
