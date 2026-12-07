@@ -1,0 +1,1920 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F4EEE2">
+<title>인생 한 판 — 한국 인생 시뮬레이터</title>
+<meta name="description" content="태어나서 죽을 때까지, 선택은 당신 몫. 한국 배경 텍스트 인생 시뮬레이터. 한 판 5~10분.">
+<meta property="og:title" content="인생 한 판">
+<meta property="og:description" content="태어나서 죽을 때까지, 선택은 당신 몫.">
+<meta property="og:type" content="website">
+<style>
+:root{
+  --paper:#F4EEE2;
+  --card:#FFFDF7;
+  --ink:#1A1712;
+  --sub:#7C7263;
+  --line:#E6DAC4;
+  --accent:#C0472C;
+  --good:#2E6B4F;
+  --bad:#B23A2A;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic","Segoe UI",sans-serif;
+  font-size:17px;
+  line-height:1.68;
+  letter-spacing:-0.012em;
+  -webkit-text-size-adjust:100%;
+  -webkit-font-smoothing:antialiased;
+  overscroll-behavior:none;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(120% 60% at 50% -10%, rgba(255,255,255,.55), rgba(255,255,255,0) 60%),
+    radial-gradient(90% 50% at 100% 100%, rgba(192,71,44,.06), rgba(192,71,44,0) 70%);
+}
+#app{
+  position:relative;z-index:1;
+  max-width:560px;margin:0 auto;
+  height:100vh;height:100dvh;
+  display:flex;flex-direction:column;
+  padding:0 20px;
+}
+.screen{display:none;flex:1;min-height:0;flex-direction:column}
+.screen.on{display:flex;animation:fadein .34s ease both}
+.screen.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px}
+@keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* ---------- start ---------- */
+.kicker{
+  font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--accent);
+  margin:0 0 10px;text-transform:uppercase;
+}
+#s-start{justify-content:space-between;padding:calc(env(safe-area-inset-top) + 42px) 0 calc(env(safe-area-inset-bottom) + 18px)}
+.start-top h1{
+  font-family:Georgia,"Nanum Myeongjo","Apple SD Gothic Neo","Noto Serif KR",serif;
+  font-size:clamp(46px,14vw,64px);font-weight:800;line-height:1.02;
+  letter-spacing:-0.05em;margin:0 0 14px;
+}
+.start-top .sub{font-size:16.5px;color:#4A4238;margin:0;word-break:keep-all}
+.rule{height:1px;background:var(--line);margin:22px 0 0}
+.rule.thick{height:3px;background:var(--ink);width:44px;margin:20px 0 0}
+.start-mid{padding:26px 0 18px}
+.teaser{
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  padding:18px 18px 16px;box-shadow:0 10px 26px -18px rgba(60,40,10,.35);
+}
+.teaser .lbl{font-size:11px;font-weight:700;letter-spacing:.14em;color:var(--sub);margin:0 0 8px}
+.teaser p{margin:0;font-size:16px;line-height:1.62;color:#2A241C;word-break:keep-all}
+.start-bot{display:flex;flex-direction:column;gap:10px}
+.tiny{font-size:12.5px;color:var(--sub);margin:0;line-height:1.6;text-align:center}
+.tiny.muted{color:#9A9081}
+
+/* ---------- buttons ---------- */
+.btn{
+  font:inherit;font-size:16.5px;font-weight:700;color:var(--ink);
+  background:transparent;border:1.5px solid var(--ink);border-radius:14px;
+  padding:14px 18px;min-height:54px;cursor:pointer;
+  transition:transform .12s ease, background .18s ease, color .18s ease, border-color .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn:active{transform:scale(.985)}
+.btn.primary{background:var(--ink);color:#FFF9EC}
+.btn.primary:active{background:#000}
+.btn.ghost{border-color:var(--line);color:#5C5346;font-weight:600;min-height:46px;font-size:14px;padding:10px 14px}
+.btn:disabled{opacity:.42;cursor:default}
+.btn.big{min-height:60px;font-size:18px;letter-spacing:-0.01em}
+.btn:focus-visible,.choice:focus-visible,.linkish:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.linkish{
+  background:none;border:none;font:inherit;color:var(--sub);font-size:13px;
+  text-decoration:underline;text-underline-offset:3px;padding:8px;cursor:pointer;
+}
+.row{display:flex;gap:10px}
+.row .btn{flex:1}
+
+/* ---------- birth ---------- */
+#s-birth{padding:calc(env(safe-area-inset-top) + 34px) 0 calc(env(safe-area-inset-bottom) + 14px);justify-content:space-between}
+.bcard{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;
+  padding:24px 20px 20px;box-shadow:0 14px 34px -22px rgba(60,40,10,.4);
+}
+.bcard .stamp{
+  display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.18em;
+  color:var(--accent);border:1.5px solid var(--accent);border-radius:5px;
+  padding:3px 7px;margin-bottom:14px;
+}
+.bname{font-size:38px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;margin:0 0 4px}
+.bmeta{font-size:13.5px;color:var(--sub);margin:0 0 18px}
+.facts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.facts li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.facts .k{color:var(--sub);font-size:13.5px;white-space:nowrap;flex:0 0 auto;padding-top:2px}
+.facts .v{font-weight:600;text-align:right;word-break:keep-all}
+.note{font-size:14px;color:#4A4238;margin:14px 2px 0;word-break:keep-all;line-height:1.6}
+.note b{color:var(--accent)}
+
+/* ---------- life hud ---------- */
+#s-life{padding:calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 12px)}
+.hud{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;padding:2px 2px 10px;border-bottom:1px solid var(--line)}
+.hud-l{display:flex;align-items:baseline;gap:8px;min-width:0}
+.hud-l .nm{font-weight:800;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hud-l .ag{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.hud-r{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--good);white-space:nowrap}
+.hud-r.neg{color:var(--bad)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 2px 12px}
+.st{min-width:0}
+.st-k{display:block;font-size:10.5px;color:var(--sub);letter-spacing:.06em;margin-bottom:3px}
+.st-v{display:block;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;margin-bottom:4px}
+.track{height:4px;background:#E7DCC8;border-radius:2px;overflow:hidden}
+.track i{display:block;height:100%;background:#8C7B5E;border-radius:2px;transition:width .5s ease}
+.st.low .st-v{color:var(--bad)}
+.st.low .track i{background:var(--bad)}
+.log{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 8px;scrollbar-width:none}
+.log::-webkit-scrollbar{width:0}
+.entry{margin:0 0 16px;opacity:.38;transition:opacity .45s ease}
+.entry.last{opacity:1}
+.entry .yh{font-size:11.5px;color:var(--sub);letter-spacing:.04em;margin:0 0 5px;font-variant-numeric:tabular-nums}
+.entry p{margin:0 0 8px;font-size:17px;line-height:1.66;word-break:keep-all;color:#211C15}
+.entry.result{opacity:.9;border-left:2px solid var(--accent);padding-left:12px;margin-top:-4px}
+.entry.result p{font-size:16px;color:#3A3228}
+.entry.result .yh{color:var(--accent);font-weight:700;font-size:11px;letter-spacing:.08em}
+.entry.death p{font-size:17.5px;line-height:1.8}
+.choices{padding:2px 0 6px}
+.choice{
+  display:block;width:100%;text-align:left;font:inherit;font-size:16.5px;font-weight:600;
+  background:var(--card);border:1.5px solid #DCCFB6;border-radius:14px;
+  padding:15px 16px;margin-bottom:9px;min-height:58px;cursor:pointer;color:var(--ink);
+  box-shadow:0 6px 16px -14px rgba(60,40,10,.5);
+  transition:border-color .15s ease, transform .12s ease, background .15s ease;
+  -webkit-tap-highlight-color:transparent;word-break:keep-all;
+}
+.choice:active{transform:scale(.99);background:#FBF4E6}
+.choice .num{color:var(--accent);font-weight:800;margin-right:9px;font-variant-numeric:tabular-nums}
+.ctrls{display:flex;gap:8px;align-items:stretch;padding-top:6px}
+.ctrls .btn{flex:1}
+.ctrls .side{display:flex;gap:6px;flex:0 0 auto}
+.ctrls .side .btn{min-width:0;padding:10px 12px;font-size:13px}
+.ctrls .side .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+
+/* ---------- end ---------- */
+#s-end{padding:calc(env(safe-area-inset-top) + 30px) 0 calc(env(safe-area-inset-bottom) + 20px)}
+.end-head{text-align:left;margin-bottom:18px}
+.end-head .kicker{margin-bottom:6px}
+.end-head h2{font-size:40px;font-weight:800;letter-spacing:-0.04em;line-height:1.06;margin:0 0 8px}
+.end-head .life{font-size:13.5px;color:var(--sub);font-variant-numeric:tabular-nums}
+.verdict{
+  background:var(--ink);color:#FFF8E9;border-radius:18px;padding:22px 20px;margin:0 0 16px;
+}
+.verdict .lbl{font-size:10.5px;letter-spacing:.16em;color:#D9B79B;margin:0 0 10px;font-weight:700}
+.verdict q{font-size:20px;line-height:1.5;font-weight:700;letter-spacing:-0.02em;quotes:none;word-break:keep-all}
+.grade{
+  display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:12px;color:#E9D9C4;
+}
+.grade b{font-size:20px;color:#FFF8E9}
+.factgrid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:16px}
+.factgrid div{background:var(--card);padding:12px 13px}
+.factgrid .k{display:block;font-size:11px;color:var(--sub);margin-bottom:2px;letter-spacing:.05em}
+.factgrid .v{font-size:15px;font-weight:700;word-break:keep-all}
+.finalstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:22px}
+.finalstats .fs{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center}
+.finalstats .k{display:block;font-size:10.5px;color:var(--sub);margin-bottom:2px}
+.finalstats .v{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums}
+h3.sec{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--accent);margin:26px 0 4px}
+h3.sec + p.secnote{font-size:14px;color:var(--sub);margin:0 0 14px;word-break:keep-all}
+.other{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 15px;margin-bottom:10px}
+.other .oh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:4px}
+.other .on{font-weight:800;font-size:16px}
+.other .oa{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums;white-space:nowrap}
+.other .op{font-size:12px;color:var(--accent);font-weight:700;margin:0 0 6px;letter-spacing:.02em}
+.other p{margin:0;font-size:14.5px;line-height:1.6;color:#332C22;word-break:keep-all}
+.other .tail{font-size:12.5px;color:var(--sub);margin:8px 0 0;border-top:1px dotted var(--line);padding-top:7px}
+.end-actions{display:flex;flex-direction:column;gap:9px;margin-top:20px}
+.end-actions .row .btn{font-size:15px;padding:12px}
+hr.hair{border:none;border-top:1px solid var(--line);margin:20px 0}
+.pastitem{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.pastitem .pl{color:var(--sub);font-size:12px}
+
+/* ---------- peek overlay ---------- */
+.peek{
+  position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;
+  background:rgba(26,23,18,.32);padding:22px;
+}
+.peek.on{display:flex;animation:fadein .22s ease both}
+.peek .card{
+  background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px 20px;
+  max-width:340px;width:100%;box-shadow:0 30px 60px -30px rgba(0,0,0,.5)
+}
+.peek .plbl{font-size:10.5px;font-weight:800;letter-spacing:.16em;color:var(--accent);margin:0 0 10px}
+.peek .pname{font-size:20px;font-weight:800;margin:0 0 2px}
+.peek .pmeta{font-size:12.5px;color:var(--sub);margin:0 0 12px}
+.peek p.pbody{margin:0;font-size:15.5px;line-height:1.65;word-break:keep-all}
+.peek .pfoot{font-size:11.5px;color:#9A9081;margin:12px 0 0}
+
+@media (max-width:360px){
+  body{font-size:16px}
+  .entry p{font-size:16px}
+  .choice{font-size:15.5px}
+  .bname{font-size:33px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <section id="s-start" class="screen on" aria-label="시작 화면">
+    <div class="start-top">
+      <p class="kicker">한국 인생 시뮬레이터</p>
+      <h1>인생 한 판</h1>
+      <p class="sub">태어나서 죽을 때까지, 선택은 당신 몫</p>
+      <div class="rule thick"></div>
+      <div class="rule"></div>
+    </div>
+    <div class="start-mid">
+      <div class="teaser">
+        <p class="lbl">오늘의 인생 한 줄</p>
+        <p id="start-teaser">불러오는 중…</p>
+      </div>
+    </div>
+    <div class="start-bot">
+      <button id="btn-birth" class="btn primary big">태어나기</button>
+      <p class="tiny" id="birth-count">이 브라우저에서 0번 태어났습니다</p>
+      <div><button id="btn-past" class="linkish">전생 기록 보기</button></div>
+      <p class="tiny muted">한 판 5~10분 · 15세 이용가<br>모든 기록은 이 브라우저에만 저장됩니다</p>
+    </div>
+  </section>
+
+  <section id="s-birth" class="screen" aria-label="출생">
+    <div>
+      <p class="kicker">출생신고</p>
+      <div class="bcard">
+        <span class="stamp">BIRTH</span>
+        <p class="bname" id="b-name">—</p>
+        <p class="bmeta" id="b-meta">—</p>
+        <ul class="facts" id="b-facts"></ul>
+      </div>
+      <p class="note" id="b-note"></p>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button id="btn-reroll" class="btn ghost" style="flex:0 0 34%">다시 뽑기</button>
+      <button id="btn-live" class="btn primary">이 인생으로 살기</button>
+    </div>
+  </section>
+
+  <section id="s-life" class="screen" aria-label="인생 진행">
+    <div class="hud">
+      <div class="hud-l"><span class="nm" id="hud-name">—</span><span class="ag" id="hud-age">0세</span></div>
+      <div class="hud-r" id="hud-money">0만원</div>
+    </div>
+    <div class="stats" id="stats"></div>
+    <div class="log" id="log" aria-live="polite" aria-relevant="additions text"></div>
+    <div class="choices" id="choices"></div>
+    <div class="ctrls">
+      <button id="btn-next" class="btn primary">다음 해</button>
+      <div class="side">
+        <button id="btn-auto" class="btn ghost" aria-pressed="false">자동</button>
+        <button id="btn-peek" class="btn ghost">엿보기</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="s-end" class="screen scroll" aria-label="인생 결말">
+    <div class="end-head">
+      <p class="kicker">사망신고</p>
+      <h2 id="end-title">—</h2>
+      <p class="life" id="end-life">—</p>
+    </div>
+    <div class="verdict">
+      <p class="lbl">한 줄 평</p>
+      <q id="end-verdict">—</q>
+      <div class="grade"><b id="end-grade">B</b><span id="end-gradelabel">—</span></div>
+    </div>
+    <div class="factgrid" id="end-facts"></div>
+    <div class="finalstats" id="end-stats"></div>
+    <h3 class="sec">같은 날 태어난 사람들</h3>
+    <p class="secnote" id="end-others-note">같은 날, 같은 시간. 다른 병실에서 태어난 네 사람.</p>
+    <div id="end-others"></div>
+    <div class="end-actions">
+      <button id="btn-again" class="btn primary big">다시 태어나기</button>
+      <div class="row">
+        <button id="btn-copy" class="btn ghost">결과 복사</button>
+        <button id="btn-past2" class="btn ghost">전생 기록</button>
+      </div>
+      <button id="btn-pastlives" class="linkish" hidden>전생 기록</button>
+    </div>
+    <hr class="hair">
+    <p class="tiny muted">실제 인물·단체와 무관한 가상 이야기입니다. 15세 이용가.<br>선택과 기록은 이 브라우저에만 남습니다.</p>
+  </section>
+
+  <section id="s-past" class="screen scroll" aria-label="전생 기록">
+    <div style="padding-top:12px">
+      <p class="kicker">전생 기록</p>
+      <h2 style="font-size:28px;font-weight:800;letter-spacing:-0.03em;margin:0 0 4px">지난 인생들</h2>
+      <p class="tiny" style="text-align:left;margin:0 0 16px" id="past-count">—</p>
+      <div id="past-list"></div>
+      <button id="btn-past-back" class="btn ghost" style="width:100%;margin-top:18px">돌아가기</button>
+    </div>
+  </section>
+
+  <div class="peek" id="peek" role="dialog" aria-modal="true" aria-label="남의 인생 엿보기">
+    <div class="card">
+      <p class="plbl">남의 인생 엿보기</p>
+      <p class="pname" id="peek-name">—</p>
+      <p class="pmeta" id="peek-meta">—</p>
+      <p class="pbody" id="peek-body">—</p>
+      <p class="pfoot">엿보기는 재미로만. 닫으려면 아무 데나 누르십시오.</p>
+    </div>
+  </div>
+
+</div>
+<noscript><p style="padding:20px">이 게임은 자바스크립트가 필요합니다.</p></noscript>
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   데이터: 이름 · 지역 · 집안 · 특성 · 직업 · 잡담 · 죽음
+   ============================================================ */
+var SURNAMES = ['김','이','박','최','정','강','조','윤','장','임','한','오','서','신','권','황','안','송','류','홍'];
+var MALE_NAMES = ['민준','서준','도윤','예준','시우','하준','주원','지호','건우','우진','현우','지훈','성민','재현','동현','태윤','승민','준혁','영수','상철'];
+var FEMALE_NAMES = ['서연','지우','하은','서윤','지민','채원','수아','지아','예린','가은','다은','유진','소연','혜원','나영','지현','은서','미소','영숙','정희'];
+
+var REGIONS = [
+  {name:'서울 강남', w:8,  mod:{know:6,rel:-2,money:0}, home:'아파트 34평, 학원가 3분'},
+  {name:'서울 변두리', w:16, mod:{rel:4,happy:1}, home:'빌라 3층, 버스 두 번'},
+  {name:'경기 신도시', w:18, mod:{know:2,happy:2}, home:'신축 아파트, 학원 상가'},
+  {name:'천안·아산', w:20, mod:{health:2,rel:3}, home:'아파트 24평, 창밖에 굴뚝'},
+  {name:'부산', w:14, mod:{happy:4,rel:2}, home:'바다 냄새, 좁은 골목'},
+  {name:'군 단위 시골', w:12, mod:{health:5,know:-4,rel:6}, home:'집 앞이 논, 버스 하루 여섯 번'}
+];
+
+var HOMES = [
+  {key:'상', w:20, desc:'집에 손님용 컵이 따로 있다.', mod:{know:5,health:4,happy:3}},
+  {key:'중', w:55, desc:'월급쟁이. 외식은 한 달에 두 번.', mod:{know:1,happy:1}},
+  {key:'하', w:25, desc:'아버지가 두 군데를 다닌다. 겨울 난방은 거실만.', mod:{health:-4,rel:3,happy:-2}}
+];
+
+var PARENT_JOBS = {
+  '상':['병원 원장','중견기업 임원','건설회사 대표','변호사','건물주'],
+  '중':['회사원','공무원','교사','은행원','기술자','가게 사장'],
+  '하':['일용직','식당 주방','경비원','청소원','농사','택배 기사']
+};
+
+var SIB_WORDS = {M:['형','남동생'], F:['누나','여동생']};
+
+var TRAITS = [
+  {n:'낯가림', d:'처음 보는 사람 앞에서 말수가 확 준다. 그런데 다 기억한다.', e:{know:6,rel:-6}},
+  {n:'악바리', d:'한번 잡으면 안 놓는다. 놓는 법을 배우지 못했다.', e:{health:5,happy:-5}},
+  {n:'눈치', d:'방 안의 기분을 3초 만에 읽는다. 읽고 나서 할 일은 모른다.', e:{rel:7,know:2}},
+  {n:'무던함', d:'웬만한 일에 안 흔들린다. 웬만한 기쁨에도 안 흔들린다.', e:{happy:7,know:-2}},
+  {n:'말재주', d:'웃긴 말이 먼저 나오고 후회가 그다음에 온다.', e:{rel:8,know:-2}},
+  {n:'손재주', d:'고장 난 건 일단 열어 본다. 절반은 고친다.', e:{know:4,health:3}},
+  {n:'허약함', d:'환절기마다 병원에 간다. 의사가 이름을 외운다.', e:{health:-11,know:5}},
+  {n:'체력', d:'계단을 뛰어 올라간다. 이유는 없다.', e:{health:11,happy:2}},
+  {n:'예민함', d:'소음, 냄새, 표정을 다 안다. 피곤하다.', e:{know:8,happy:-6}},
+  {n:'낙천', d:'큰일이 나도 일단 웃는다. 나중에 운다.', e:{happy:9,rel:2}},
+  {n:'고집', d:'내가 틀렸다는 걸 알면서도 끝까지 간다.', e:{know:3,rel:-4,health:2}},
+  {n:'겁 많음', d:'위험한 건 안 한다. 그래서 오래 산다.', e:{health:5,happy:-3}}
+];
+
+var JOBS = {
+  bigco:   {title:'대기업 사원', inc:4800},
+  sme:     {title:'중소기업 사원', inc:3100},
+  public:  {title:'공무원', inc:3400},
+  teacher: {title:'교사', inc:3700},
+  factory: {title:'생산직 사원', inc:3400},
+  shop:    {title:'가게 사장', inc:2900},
+  free:    {title:'프리랜서', inc:2300},
+  nurse:   {title:'간호사', inc:3600},
+  none:    {title:'무직', inc:0}
+};
+
+var FILLER = {
+  a0:[
+    '낮잠을 두 번 잤다. 그게 하루의 전부였다. 지금 생각하면 최고의 하루였다.',
+    '현관문 소리만 들어도 누가 왔는지 알았다. 아빠 발소리는 빠르고 무거웠다.',
+    '이불을 뒤집어쓰고 숨으면 아무도 못 찾는 줄 알았다.',
+    '숟가락을 처음으로 제대로 쥐었다. 어른들이 박수를 쳤다.',
+    '무릎에 딱지가 앉았다. 떼고 싶어서 하루 종일 만졌다.',
+    '이 집에 내 물건이 늘었다. 인형 하나, 신발 두 켤레, 이빨 하나.',
+    '창밖의 개가 짖었다. 나는 그 개를 세상에서 제일 무서운 것이라고 결론지었다.',
+    '어른들 이야기는 절반도 못 알아들었다. 그래도 고개는 끄덕였다.',
+    '엄마가 목욕탕에 데려갔다. 물이 뜨거워서 소리를 냈고, 옆 사람들이 웃었다.',
+    '겨울에 내복을 입었다. 밖에서 보면 내가 얼마나 두꺼운지 아무도 몰랐다.',
+    '장난감을 던지면 어른이 주워 줬다. 이게 게임인 줄 알고 40번 던졌다.',
+    '낮잠 자다 깨서 해가 진 걸 보고 울었다. 세상이 나 없이 간 것 같았다.'
+  ],
+  a1:[
+    '여름방학 숙제를 8월 30일에 시작했다. 매년 같은 결심을 했다.',
+    '급식에서 제일 인기 있는 건 항상 하나였다. 줄이 길었다.',
+    '운동장 흙이 무릎에 붙었다. 떼면 빨개지고, 안 떼면 혼났다.',
+    '친구 집에 놀러 갔더니 냉장고에 음료수가 다섯 종류였다. 충격이었다.',
+    '크리스마스 선물로 받은 장난감을 이틀 만에 부쉈다. 안을 보고 싶었다.',
+    '실내화를 잃어버려서 하루 종일 양말로 다녔다.',
+    '보건실 침대 이불은 왜 그렇게 얇은지 모르겠다. 그래도 아팠다.',
+    '체육 시간에 줄넘기를 100개 넘겼다. 그날만 운동선수였다.',
+    '이름이 불리는 순서로 반 번호가 정해졌다. 나는 늘 뒤쪽이었다.',
+    '가방이 무거워서 어깨가 아팠다. 책은 안 봤는데 책은 많았다.',
+    '부모님께 거짓말을 했는데 다 들켰다. 어른들은 왜 다 아는지 신기했다.',
+    '반 단톡방이 생겼다. 절반이 들어왔고 나머지 절반은 몰랐다.'
+  ],
+  a2:[
+    '급식 시간이 제일 좋았다. 나머지는 다 어색했다.',
+    '키가 2센티미터 컸다. 반 아이들이 알았다. 왜 아는지 모르겠다.',
+    '교복 바지를 줄였다. 3주 뒤에 다시 늘여야 했다.',
+    '친구가 좋아하는 아이를 나도 좋아했다. 아무 말도 안 했다.',
+    '음악 시간에 노래를 부르는데 목소리가 갈라졌다. 그 순간이 1년 같았다.',
+    '학원 끝나고 친구와 편의점 앞에 앉아 40분을 있었다. 아무것도 안 했다.',
+    '휴대폰 요금이 밀려서 엄마가 대신 내줬다. 미안함과 짜증이 반반이었다.',
+    '선생님이 내 이름을 잘못 불렀다. 정정하지 않았다.',
+    '머리를 잘못 잘라서 3주 동안 모자를 썼다. 여름이었다.',
+    '엄마가 내 방 문을 열지 않고 노크를 했다. 그게 좋았다.',
+    '선생님 몰래 만화책을 봤다. 들켰는데 안 혼났다. 그게 더 무서웠다.'
+  ],
+  a3:[
+    '자습실 내 자리는 1년 동안 같은 의자였다. 눌린 자국이 났다.',
+    '편의점 삼각김밥이 저녁이었다. 참치마요만 먹었다.',
+    'SNS에 올릴 사진이 없어서 하늘을 찍었다.',
+    '친구와 같은 대학에 가기로 했다. 아무도 그 약속을 지키지 않았다.',
+    '수학 문제를 30분 쳐다봤다. 답은 안 보이고 시계만 보였다.',
+    '부모님이 싸우는 소리를 이어폰으로 덮었다. 볼륨을 최대로 했다.',
+    '같은 버스를 타는 사람의 신발을 외웠다. 말은 한 번도 안 했다.',
+    '용돈이 모자라서 교통카드를 두 번 찍고 내렸다.',
+    '생일을 기억하는 사람이 셋이었다. 그중 하나는 은행이었다.',
+    '새벽에 라면을 끓였다. 냄새 때문에 엄마가 일어났다. 같이 먹었다.',
+    '좋아하는 노래를 300번 들었다. 그 가수는 은퇴했다.',
+    '교무실에 불이 새벽까지 켜져 있었다. 누가 있는지 몰랐고 안 물었다.'
+  ],
+  a4:[
+    '통장 잔액을 하루에 세 번 확인했다. 숫자는 안 변했다.',
+    '지하철 2호선에서 자서 종점까지 갔다.',
+    '친구 넷이서 안주 하나를 시키고 물만 마셨다.',
+    '월요일이 제일 싫었고, 일요일 밤이 그다음이었다.',
+    '첫 자취방에 곰팡이가 있었다. 벽지를 새로 발랐고 두 달 뒤 다시 왔다.',
+    '이력서 사진을 아홉 번 찍었다. 제일 잘 나온 건 두 번째였다.',
+    '취업 축하한다는 문자를 열두 통 받았다. 계약서는 한 장이었다.',
+    '점심값이 아까워서 김밥을 싸 갔다. 회사 사람들이 봤다. 다음 날부터 안 쌌다.',
+    '생일인데 아무도 몰랐다. 퇴근길에 편의점에서 케이크 하나를 샀다.',
+    '부모님 전화가 일주일에 한 번 왔다. 받으면 10분, 안 받으면 세 번 왔다.',
+    '아파서 하루를 쉬었다. 아무 일도 안 일어났다. 그게 서운했다.',
+    '새벽 2시에 배달 앱을 켰다가 껐다. 세 번 반복했다.',
+    '청첩장을 받았다. 이름을 세 번 읽었다. 내가 아는 그 사람이 맞았다.'
+  ],
+  a5:[
+    '월급날에 자동이체 목록을 확인했다. 남는 게 없었다.',
+    '결혼식 사회를 봐 달라는 부탁을 두 번 받았다. 두 번 다 거절했다.',
+    '학원가를 지나다 설명회 안내를 받았다. 강당이 꽉 찼다고 했다.',
+    '점심 메뉴를 정하는 데 12분을 썼다. 오늘도 같은 걸 먹었다.',
+    '엘리베이터에서 아는 사람을 만나지 않길 기도하며 기다렸다.',
+    '체중계에 올라갔다. 내려왔다. 다시 올라갔다. 숫자는 같았다.',
+    '주말에 아무것도 안 했다. 월요일에 그게 제일 후회됐다.',
+    '부모님이 보내준 반찬이 냉장고에서 일주일을 살았다.',
+    '동창 결혼식에서 15년 만에 만난 친구와 20분 동안 사는 얘기를 했다.',
+    '회사 화장실에서 10분을 앉아 있었다. 그게 하루의 휴식이었다.',
+    '새 차 냄새를 일주일 즐겼다. 여덟째 날 누가 주차장에서 문을 긁었다.',
+    '가족사진을 찍었다. 아무도 정면을 안 봤다. 그게 제일 마음에 들었다.'
+  ],
+  a6:[
+    '새벽에 깨서 폰을 봤다. 아무도 연락하지 않았다.',
+    '조카 시험지에 빨간 동그라미가 많았다. 옆에서 아무 말도 못 했다.',
+    '친구 넷이 모였는데 안경 쓴 사람이 셋이었다.',
+    '등산로에서 만난 노인이 나보다 빨랐다.',
+    '부모님 댁에 갈 때마다 냉장고를 확인했다. 만료된 반찬이 있었다.',
+    '대출 상환일이 기다려졌다. 그날만 통장이 깨끗했다.',
+    '15년 만에 치과를 갔다. 치료비가 240만 원이었다.',
+    '회식 2차에서 나만 집에 갔다. 다음 날 아무도 기억하지 못했다.',
+    '운동화를 샀다. 신발장에 새것이 네 켤레 있었다. 다 실패한 결심이었다.',
+    '단톡방에서 3년 동안 읽기만 했다. 나갔다가 다시 들어왔다.',
+    '누군가에게 “나중에”라고 말했다. 몇 번째인지 세다가 그만뒀다.',
+    '엄마가 내 이름을 부르는 소리가 예전과 같았다. 전화 너머였는데도.'
+  ],
+  a7:[
+    '몸이 하루에 한 번씩 무언가를 알려준다. 오늘은 왼쪽 무릎이었다.',
+    '젊은 직원이 내 이름을 부르는 게 아직 어색하다.',
+    '점심시간에 산책을 했다. 20분이 길게 느껴졌다.',
+    '친구가 건강검진에서 재검을 받았다. 나는 아직 안 받았다.',
+    '부모님 댁 전화번호가 아직 일곱 자리로 기억난다.',
+    '윗집 아이가 이사 갔다. 그 집 문이 한 달 동안 열려 있었다.',
+    '적금이 만기됐다. 이자가 40만 원이었다. 5년이었다.',
+    '동창회 사진을 보다가 내 얼굴을 두 번 찾았다.',
+    '회사 계단을 오르다가 한 번 쉬었다. 아무도 못 봤다.',
+    '와이셔츠 목이 닳았다. 새로 사기 아까워서 안쪽을 접었다.',
+    '새벽에 라디오를 들었다. 진행자가 나보다 어렸다.',
+    '명함을 받았다. 직함이 길어서 어디에 넣을지 몰랐다.'
+  ],
+  a8:[
+    '아침 뉴스가 늘 같은 순서다. 그래도 다 봤다.',
+    '아파트 게시판을 읽는 게 취미가 됐다.',
+    '비 오는 날은 나가지 않는다. 핑계가 생겼다.',
+    '장바구니를 들고 시장에 갔다. 값이 다 올랐다.',
+    '동네 아이가 나를 “할아버지”라고 부른다. 아니라고 하기엔 나이가 맞다.',
+    '전화가 오면 먼저 이름을 확인한다. 요즘은 모르는 번호가 대부분이다.',
+    '약통에 요일이 적혀 있다. 세 번째 칸을 자주 헷갈린다.',
+    '버스에서 자리가 나면 앉는다. 서 있는 게 부끄러워졌다.',
+    '옛날 노래가 좋다. 요즘 노래는 가사가 안 들린다.',
+    '옆집 부부가 부르는 소리가 들린다. “여보”라는 말은 이 나이에 잘 안 나온다.',
+    '텔레비전을 켜 두고 안 본다. 소리가 있어야 집이 산다.'
+  ],
+  a9:[
+    '커튼을 열었다. 날씨가 오늘 일정의 전부다.',
+    '신문을 끝까지 읽는 데 한 시간 걸린다. 읽을 게 없어서 두 번 읽는다.',
+    '산책로에 벤치가 몇 개인지 안다.',
+    '전화를 걸어놓고 할 말을 잊었다. 다시 걸었다.',
+    '가족사진을 지갑에 넣었다. 지갑은 잘 안 연다.',
+    '약 먹는 시간이 하루의 기준점이 됐다.',
+    '오래된 친구에게 전화했다. 안 받았다. 다음 날 다시 걸었다.',
+    '집 안에서 문을 두 번 잠갔다. 나갔다가 다시 들어왔다.',
+    '밤이 길다. 자다 깨서 다섯 시를 기다린다.',
+    '올해도 살아 있다. 그것으로 오늘은 충분하다.',
+    '텔레비전을 켜 두고 소파에서 잤다. 깨보니 채널이 바뀌어 있었다.',
+    '현관문 밖에서 누가 지나간다. 발소리만 듣고 누군지 안다.',
+    '냉장고를 열었다 닫았다. 할 일이 하나 줄었다.',
+    '오늘은 아무도 다치지 않았다. 뉴스가 그렇게 말했다.',
+    '오래된 수첩을 찾았다. 앞쪽에 모르는 번호가 하나 적혀 있었다.'
+  ]
+};
+
+var DEATH_LINES = [
+  {max:12, lines:['겨울에 열이 났다. 다음 날 아침, 방이 조용했다.','짧았다. 사진은 세 장 남았다.']},
+  {max:19, lines:['여름이었다. 병원 복도가 길었다.','아침에 학교에 가지 않았다. 아무도 이유를 묻지 못했다.']},
+  {max:29, lines:['한밤중에 전화가 갔다. 부모님은 그 전화를 평생 기억했다.','이사한 지 두 달이었다. 방 주인은 이름을 몰랐다.']},
+  {max:49, lines:['아침에 일어나지 않았다. 전날 밤에는 내일 할 일을 적어 두었다.','병원에 간 지 사흘 만이었다. 창밖에 나무가 하나 있었다.']},
+  {max:59, lines:['병원 침대에서 창밖을 봤다. 커튼이 반쯤 열려 있었다.','퇴원 날짜를 못 정했다. 의사가 말을 아꼈다.']},
+  {max:69, lines:['밤에 잠들어서 아침이 오지 않았다. 안경을 베개 옆에 벗어 두었다.','가족들이 다 모였다. 나는 그걸 알고 있었다.']},
+  {max:79, lines:['겨울 오후였다. 난방이 잘 돼서 방이 따뜻했다.','손을 한 번 잡았다. 다들 그 손을 기억한다.']},
+  {max:200, lines:['아침에 커튼을 열지 않아도 했다. 오늘은 쉬는 날이다.','긴 하루였다. 그리고 짧았다.']}
+];
+
+/* ============================================================
+   엔진
+   ============================================================ */
+var $ = function(id){ return document.getElementById(id); };
+var S = null;
+var autoOn = false, autoT = null;
+
+function rnd(n){ return Math.floor(Math.random()*n); }
+function pick(a){ return a[rnd(a.length)]; }
+function chance(p){ return Math.random() < p; }
+function clamp(v,a,b){ return v<a?a:(v>b?b:v); }
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function comma(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function money(m){
+  var neg = m < 0, v = Math.abs(Math.round(m)), s;
+  if(v >= 10000){
+    var e = Math.floor(v/10000), r = v%10000;
+    s = e + '억' + (r ? ' ' + comma(r) + '만' : '');
+  } else { s = comma(v) + '만'; }
+  return (neg ? '-' : '') + s + '원';
+}
+function moneyShort(m){
+  var neg = m < 0, v = Math.abs(Math.round(m)), s;
+  if(v >= 10000){ var e = Math.floor(v/10000), r = v%10000; s = e + '억' + (r ? ' ' + comma(r) + '만' : ''); }
+  else { s = comma(v) + '만'; }
+  return (neg ? '-' : '') + s;
+}
+
+/* ---------- 저장소 ---------- */
+function lsGet(k, dflt){
+  try{ var v = localStorage.getItem(k); return v === null ? dflt : JSON.parse(v); }catch(e){ return dflt; }
+}
+function lsSet(k, v){
+  try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){}
+}
+var KEY_BIRTHS = 'lifeKR.births.v1';
+var KEY_PAST = 'lifeKR.past.v1';
+
+/* ---------- 프로필 ---------- */
+function wpick(list){
+  var tot = 0, i;
+  for(i=0;i<list.length;i++) tot += (list[i].w || 1);
+  var r = Math.random()*tot;
+  for(i=0;i<list.length;i++){ r -= (list[i].w || 1); if(r <= 0) return list[i]; }
+  return list[list.length-1];
+}
+function makeProfile(){
+  var gender = chance(0.5) ? '남' : '여';
+  var surname = pick(SURNAMES);
+  var given = gender === '남' ? pick(MALE_NAMES) : pick(FEMALE_NAMES);
+  var home = wpick(HOMES);
+  var region = wpick(REGIONS);
+  var sibN = wpick([{n:0,w:24},{n:1,w:40},{n:2,w:26},{n:3,w:10}]).n;
+  var sibs = [], used = {};
+  for(var i=0;i<sibN;i++){
+    var pool = [];
+    if(gender === '남') pool = ['형','누나','여동생','남동생'];
+    else pool = ['오빠','언니','남동생','여동생'];
+    var w = pick(pool);
+    if(used[w]){ i--; continue; }
+    used[w] = 1; sibs.push(w);
+  }
+  var trait = pick(TRAITS);
+  var by = 1972 + rnd(33); // 1972 ~ 2004
+  var bm = 1 + rnd(12), bd = 1 + rnd(28);
+  return {
+    name: surname + given, surname: surname, gender: gender,
+    region: region, home: home, sibs: sibs, trait: trait,
+    parentJob: pick(PARENT_JOBS[home.key]),
+    birthYear: by, birthMonth: bm, birthDay: bd
+  };
+}
+
+function baseStats(p){
+  var st = {health:52, happy:52, know:50, rel:50};
+  var add = function(o){ if(!o) return; for(var k in o){ if(o.hasOwnProperty(k)) st[k] = (st[k]||0) + o[k]; } };
+  add(p.region.mod); add(p.home.mod); add(p.trait.e);
+  for(var k in st){ st[k] = clamp(Math.round(st[k]), 12, 92); }
+  return st;
+}
+
+function makeOthers(p){
+  return [
+    {key:'gangnam', name: p.surname + (chance(0.5)?'도현':'서아'), place:'서울 강남',
+     job:'아버지 회사 이사', deathAge: 84 + rnd(9),
+     line:'아버지 병원에서 태어나 아버지 돈으로 살았다. 마지막 3년은 그 돈으로 시간을 샀다.',
+     stages:['산후조리원에서 3주를 지냈다. 집은 아파트 34평이었다.',
+       '중학교 때 유학을 갈 뻔했다. 가지 않았다. 친구가 아까웠다고 했다.',
+       '아버지 회사에서 일을 배웠다. 월급은 따로 통장에 들어왔다.',
+       '아파트 두 채를 받았다. 세금을 평생에 처음으로 직접 계산했다.',
+       '건강검진을 1년에 두 번 받았다. 의사가 늘 친절했다.',
+       '요양병원 1인실. 창문이 넓었다.']},
+    {key:'rural', name:'김하린', place:'전북 김제',
+     job:'통역사', deathAge: 66 + rnd(12),
+     line:'두 개의 말로 한 번씩 살았다. 어느 쪽도 완벽하지 않았고, 그래서 둘 다 내 것이었다.',
+     stages:['어머니가 한국말을 배우는 동안 나는 두 개의 말을 배웠다.',
+       '누가 “너 외국인이지”라고 물었다. 스무 번쯤 들었다.',
+       '어머니가 하는 식당을 도왔다. 손님 절반은 단골이었다.',
+       '통역 자격증을 땄다. 공장과 병원 사이를 오갔다.',
+       '동네에서 제일 한국말을 잘하는 사람이 나였다.',
+       '텃밭에 고추를 심었다. 어머니가 심는 법을 가르쳐 줬다.']},
+    {key:'disability', name:'박지후', place:'경기 수원',
+     job:'자립생활센터 활동가', deathAge: 56 + rnd(15),
+     line:'태어나자마자 수술대에 올랐다. 걸을 수 있는 날을 세면서 그날들을 다 썼다.',
+     stages:['태어난 지 하루 만에 수술대에 올랐다. 의사가 부모님과 오래 이야기했다.',
+       '계단이 있는 학교를 다녔다. 3년 동안 같은 친구가 가방을 들어줬다.',
+       '자립생활센터에서 처음으로 혼자 살았다.',
+       '강의를 다녔다. 사람들 앞에서 내 몸을 설명하는 일이 직업이 됐다.',
+       '재활 운동을 20년 했다. 팔 힘이 예전만 못하다.',
+       '현관 앞에 경사로를 놓았다. 그 경사로를 8년 썼다.']},
+    {key:'abroad', name:'아르준', place:'인도 뭄바이',
+     job:'콜센터 상담원', deathAge: 58 + rnd(25),
+     line:'물이 오는 시간을 평생 기다렸다. 마지막에는 수도꼭지가 두 개였다.',
+     stages:['여섯 명이 한 방에서 살았다. 물은 하루 두 번 왔다.',
+       '형이 공장에 들어가고 나는 학교에 남았다. 그게 전부였다.',
+       '전화 상담 일을 했다. 영어로 말하는 게 제일 큰 재산이었다.',
+       '고향에 집을 지었다. 부모님이 마루에 앉아 마을을 봤다.',
+       '아들이 도시로 갔다. 나는 남았다.',
+       '수도꼭지가 두 개가 됐다. 하나는 마당에 있었다.']}
+  ];
+}
+
+function otherStage(o, age){
+  var i = age < 13 ? 0 : age < 20 ? 1 : age < 30 ? 2 : age < 50 ? 3 : age < 70 ? 4 : 5;
+  return o.stages[i];
+}
+
+/* ---------- 인생 시작 ---------- */
+var birthCount = 0;
+function startLife(p){
+  var now = new Date();
+  S = {
+    p: p, age: 0, year: p.birthYear,
+    stats: baseStats(p),
+    money: 0,
+    flags: {},
+    job: null,
+    used: {},
+    entries: [],
+    dead: false, cause: '',
+    pending: null,
+    lastFiller: '',
+    others: makeOthers(p),
+    startedAt: now.getTime()
+  };
+  birthCount = (lsGet(KEY_BIRTHS, 0) || 0) + 1;
+  lsSet(KEY_BIRTHS, birthCount);
+  showScreen('life');
+  addEntry('0세 · ' + S.year + '년', ['태어났다. 3.' + (1 + rnd(8)) + 'kg. 세상이 너무 밝아서 울었다.']);
+  addEntry('', [p.trait.n + '. ' + p.trait.d], 'note');
+  renderAll();
+}
+
+function head(){
+  return S.age + '세 · ' + S.year + '년';
+}
+
+function addEntry(header, lines, kind){
+  S.entries.push({age: S.age, year: S.year, header: header, lines: lines, kind: kind || 'event'});
+  if(S.entries.length > 60) S.entries.shift();
+}
+
+function addResult(text, delta){
+  var lines = [text];
+  S.entries.push({age: S.age, year: S.year, header: delta ? '결과 · ' + delta : '결과', lines: lines, kind:'result'});
+  if(S.entries.length > 60) S.entries.shift();
+}
+
+/* ---------- 효과 ---------- */
+var LABEL = {health:'건강', happy:'행복', know:'지식', rel:'관계', money:'돈'};
+function applyEffects(e){
+  if(!e) return '';
+  var out = [];
+  for(var k in e){
+    if(!e.hasOwnProperty(k)) continue;
+    var v = e[k];
+    if(k === 'money'){
+      S.money = Math.max(-20000, S.money + v);
+      out.push('돈 ' + (v > 0 ? '+' : '−') + comma(Math.abs(v)) + '만');
+    } else if(S.stats[k] !== undefined){
+      S.stats[k] = clamp(S.stats[k] + v, k === 'health' ? 6 : 0, 100);
+      out.push(LABEL[k] + ' ' + (v > 0 ? '+' : '−') + Math.abs(v));
+    }
+  }
+  return out.join(' · ');
+}
+
+/* ---------- 한 해 ---------- */
+function settle(){
+  var a = S.age;
+  if(a >= 30){
+    S.stats.health -= (a < 50 ? 0.22 : a < 65 ? 0.45 : a < 75 ? 0.8 : 1.5);
+  }
+  if(S.stats.happy < 25) S.stats.health -= 0.3;
+  if(S.stats.health > 92) S.stats.health = 92;
+  if(S.stats.health < 0) S.stats.health = 0;
+
+  if(a >= 20){
+    if(S.job && S.job.inc > 0){
+      var save = Math.round(S.job.inc * (S.flags.kid ? 0.28 : 0.38));
+      S.money += save;
+    } else if(!S.flags.student){
+      S.money -= 420;
+    }
+    if(S.flags.married) S.money -= 260;
+    if(S.flags.kid) S.money -= 380 * Math.min(S.flags.kid, 3);
+  }
+  if(a === 29 && !S.job && !S.flags.quit){
+    S.job = {title:'중소기업 사원', inc:3000};
+    addEntry(head(), ['결국 어딘가에 들어갔다. 사원증에 이름이 인쇄됐다. 3년 걸렸다.']);
+  }
+  if(a === 62 && S.job && S.job.inc > 0 && !S.flags.retired){
+    S.flags.retired = true;
+    S.job = {title:'연금생활자', inc:1400};
+    S.flags.edu = S.flags.edu || '';
+    addEntry(head(), ['정년이 왔다. 출입증을 반납했다. 카드가 안 찍히는 게 이상했다.']);
+  }
+  S.money = Math.round(S.money);
+  for(var k in S.stats){ S.stats[k] = clamp(Math.round(S.stats[k]*10)/10, 0, 100); }
+}
+
+function deathRisk(){
+  var a = S.age, h = S.stats.health, base;
+  if(a < 1) base = 0.0006;
+  else if(a < 15) base = 0.00007;
+  else if(a < 30) base = 0.0009;
+  else if(a < 45) base = 0.0017;
+  else if(a < 60) base = 0.0042;
+  else if(a < 70) base = 0.008;
+  else if(a < 80) base = 0.020;
+  else if(a < 90) base = 0.058;
+  else if(a < 100) base = 0.17;
+  else base = 0.45;
+  var hf = (100 - h) / 100;
+  var p = base * (0.35 + 1.7 * hf);
+  if(S.stats.happy < 22) p *= 1.25;
+  if(h <= 12) p *= 1.7;
+  return p;
+}
+
+function bandOf(age){
+  if(age < 6) return 'a0';
+  if(age < 13) return 'a1';
+  if(age < 16) return 'a2';
+  if(age < 20) return 'a3';
+  if(age < 30) return 'a4';
+  if(age < 40) return 'a5';
+  if(age < 50) return 'a6';
+  if(age < 60) return 'a7';
+  if(age < 70) return 'a8';
+  return 'a9';
+}
+
+function fillerLine(){
+  var pool = FILLER[bandOf(S.age)], t, guard = 0;
+  if(!S.recentFill) S.recentFill = [];
+  do{ t = pick(pool); guard++; } while(S.recentFill.indexOf(t) >= 0 && guard < 40);
+  S.recentFill.push(t);
+  while(S.recentFill.length > 6) S.recentFill.shift();
+  return t;
+}
+
+function pickEvent(){
+  var pool = [], total = 0, i, e;
+  for(i=0;i<EVENTS.length;i++){
+    e = EVENTS[i];
+    if(S.used[e.id]) continue;
+    if(S.age < e.ageMin || S.age > e.ageMax) continue;
+    if(e.cond && !e.cond(S)) continue;
+    var w = e.weight || 1;
+    pool.push({e:e, w:w}); total += w;
+  }
+  if(!pool.length) return null;
+  var r = Math.random() * total;
+  for(i=0;i<pool.length;i++){ r -= pool[i].w; if(r <= 0) return pool[i].e; }
+  return pool[pool.length-1].e;
+}
+
+function advance(){
+  if(!S || S.dead || S.pending) return;
+  clearTimeout(autoT);
+  S.age++; S.year++;
+  settle();
+
+  if(Math.random() < deathRisk()){ die(); return; }
+
+  var ev = pickEvent();
+  if(ev){
+    S.used[ev.id] = 1;
+    if(ev.fn) ev.fn(S);
+    var txt = typeof ev.text === 'function' ? ev.text(S) : ev.text;
+    var lines = Array.isArray(txt) ? txt : [txt];
+    addEntry(head(), lines);
+    if(ev.e) applyEffects(ev.e);
+    if(ev.choices && ev.choices.length){
+      var chs = [];
+      for(var i=0;i<ev.choices.length;i++){
+        var c = ev.choices[i];
+        if(c.cond && !c.cond(S)) continue;
+        chs.push(c);
+      }
+      if(chs.length){
+        S.pending = {ev: ev, choices: chs};
+        if(autoOn) setAuto(false);
+      }
+    }
+  } else {
+    addEntry(head(), [fillerLine()]);
+  }
+  renderAll();
+  scheduleAuto();
+}
+
+function choose(i){
+  if(!S || !S.pending) return;
+  var p = S.pending, c = p.choices[i];
+  if(!c) return;
+  var delta = applyEffects(c.e);
+  if(c.flags){ for(var k in c.flags){ if(c.flags.hasOwnProperty(k)) S.flags[k] = c.flags[k]; } }
+  if(c.job) S.job = c.job;
+  if(c.fn) c.fn(S);
+  var r = typeof c.r === 'function' ? c.r(S) : c.r;
+  addResult(r, delta);
+  S.pending = null;
+  renderAll();
+  scheduleAuto();
+}
+
+function die(){
+  S.dead = true;
+  setAuto(false);
+  var band = null;
+  for(var i=0;i<DEATH_LINES.length;i++){ if(S.age <= DEATH_LINES[i].max){ band = DEATH_LINES[i]; break; } }
+  if(!band) band = DEATH_LINES[DEATH_LINES.length-1];
+  var line = pick(band.lines);
+  addEntry(head(), [line], 'death');
+  renderAll();
+  $('btn-next').textContent = '인생 마무리';
+  $('btn-next').disabled = false;
+  $('choices').innerHTML = '';
+}
+
+/* ---------- 렌더 ---------- */
+function showScreen(name){
+  var ids = ['s-start','s-birth','s-life','s-end','s-past'];
+  for(var i=0;i<ids.length;i++){
+    var el = $(ids[i]);
+    if(!el) continue;
+    if(ids[i] === 's-' + name) el.classList.add('on');
+    else el.classList.remove('on');
+  }
+  window.scrollTo(0,0);
+}
+
+function renderHud(){
+  $('hud-name').textContent = S.p.name;
+  $('hud-age').textContent = S.age + '세';
+  var m = $('hud-money');
+  m.textContent = money(S.money);
+  if(S.money < 0) m.classList.add('neg'); else m.classList.remove('neg');
+}
+
+function renderStats(){
+  var order = [['건강','health'],['행복','happy'],['지식','know'],['관계','rel']];
+  var html = '';
+  for(var i=0;i<order.length;i++){
+    var k = order[i][1], v = Math.round(S.stats[k]);
+    html += '<div class="st' + (v <= 25 ? ' low' : '') + '">' +
+      '<span class="st-k">' + order[i][0] + '</span>' +
+      '<span class="st-v">' + v + '</span>' +
+      '<div class="track"><i style="width:' + v + '%"></i></div></div>';
+  }
+  $('stats').innerHTML = html;
+}
+
+function renderLog(){
+  var list = S.entries.slice(-16), html = '', i, j;
+  for(i=0;i<list.length;i++){
+    var en = list[i], last = (i === list.length - 1);
+    html += '<div class="entry' + (last ? ' last' : '') + ' ' + en.kind + '">';
+    if(en.header) html += '<div class="yh">' + esc(en.header) + '</div>';
+    for(j=0;j<en.lines.length;j++) html += '<p>' + esc(en.lines[j]) + '</p>';
+    html += '</div>';
+  }
+  var log = $('log');
+  log.innerHTML = html;
+  log.scrollTop = log.scrollHeight;
+}
+
+function renderChoices(){
+  var box = $('choices'), html = '', i;
+  if(S.pending){
+    var chs = S.pending.choices;
+    for(i=0;i<chs.length;i++){
+      html += '<button class="choice" data-i="' + i + '"><span class="num">' + (i+1) + '</span>' + esc(chs[i].label) + '</button>';
+    }
+  }
+  box.innerHTML = html;
+  var btns = box.querySelectorAll('button');
+  for(i=0;i<btns.length;i++){
+    btns[i].addEventListener('click', function(){
+      choose(parseInt(this.getAttribute('data-i'), 10));
+    });
+  }
+  var next = $('btn-next');
+  if(S.pending){ next.disabled = true; next.textContent = '선택하면 넘어갑니다'; }
+  else if(S.dead){ next.disabled = false; next.textContent = '인생 마무리'; }
+  else { next.disabled = false; next.textContent = '다음 해'; }
+}
+
+function renderAll(){
+  if(!S) return;
+  renderHud(); renderStats(); renderLog(); renderChoices();
+}
+
+/* ---------- 자동 진행 ---------- */
+function setAuto(v){
+  autoOn = !!v;
+  $('btn-auto').setAttribute('aria-pressed', autoOn ? 'true' : 'false');
+  if(!autoOn) clearTimeout(autoT); else scheduleAuto();
+}
+function scheduleAuto(){
+  clearTimeout(autoT);
+  if(!autoOn) return;
+  autoT = setTimeout(function(){
+    if(!S || S.dead || S.pending) return;
+    advance();
+  }, 1400);
+}
+
+/* ---------- 엿보기 ---------- */
+function openPeek(){
+  if(!S || S.dead) return;
+  var o = pick(S.others);
+  $('peek-name').textContent = o.name + ' · ' + o.place;
+  $('peek-meta').textContent = '당신과 같은 ' + S.year + '년생, ' + S.age + '세';
+  $('peek-body').textContent = otherStage(o, S.age);
+  $('peek').classList.add('on');
+  $('peek').setAttribute('aria-hidden','false');
+}
+function closePeek(){
+  $('peek').classList.remove('on');
+  $('peek').setAttribute('aria-hidden','true');
+}
+
+/* ---------- 결말 ---------- */
+function endFacts(){
+  var jobTitle = S.job ? S.job.title : (S.age < 20 ? '학생' : '무직');
+  var married = S.flags.married ? '함' : '안 함';
+  var kids = S.flags.kid ? S.flags.kid + '명' : '없음';
+  var house = S.flags.house || (S.money >= 40000 ? '아파트' : S.money >= 5000 ? '전세' : '월세');
+  return {jobTitle: jobTitle, married: married, kids: kids, house: house, assets: money(S.money)};
+}
+
+function gradeOf(){
+  var s = S.stats;
+  var score = s.happy*1.5 + s.rel*1.1 + s.know*0.5 + s.health*0.4 + Math.max(-20, Math.min(40, S.money/1200));
+  var g;
+  if(score >= 250) g = {g:'S', l:'인생을 두 번 산 셈' };
+  else if(score >= 210) g = {g:'A', l:'잘 살았다' };
+  else if(score >= 175) g = {g:'B', l:'평범하게 잘 살았다' };
+  else if(score >= 140) g = {g:'C', l:'그럭저럭 살았다' };
+  else g = {g:'D', l:'힘들었지만 살았다' };
+  return g;
+}
+
+function showEnding(){
+  closePeek();
+  setAuto(false);
+  var f = endFacts(), g = gradeOf();
+  $('end-title').textContent = '향년 ' + S.age + '세';
+  $('end-life').textContent = S.p.birthYear + '년 ' + S.p.birthMonth + '월 ' + S.p.birthDay + '일 — ' + S.year + '년 · ' + S.age + '년을 살았다';
+  $('end-verdict').textContent = '“' + verdictFor() + '”';
+  $('end-grade').textContent = g.g;
+  $('end-gradelabel').textContent = g.l;
+
+  $('end-facts').innerHTML =
+    '<div><span class="k">마지막 직업</span><span class="v">' + esc(f.jobTitle) + '</span></div>' +
+    '<div><span class="k">재산</span><span class="v">' + esc(f.assets) + '</span></div>' +
+    '<div><span class="k">결혼</span><span class="v">' + esc(f.married) + '</span></div>' +
+    '<div><span class="k">자녀</span><span class="v">' + esc(f.kids) + '</span></div>' +
+    '<div><span class="k">마지막 집</span><span class="v">' + esc(f.house) + '</span></div>' +
+    '<div><span class="k">태어난 곳</span><span class="v">' + esc(S.p.region.name) + '</span></div>';
+
+  var order = [['건강','health'],['행복','happy'],['지식','know'],['관계','rel']], sh = '';
+  for(var i=0;i<order.length;i++){
+    sh += '<div class="fs"><span class="k">' + order[i][0] + '</span><span class="v">' + Math.round(S.stats[order[i][1]]) + '</span></div>';
+  }
+  $('end-stats').innerHTML = sh;
+
+  var oh = '', list = S.others, j;
+  for(j=0;j<list.length;j++){
+    var o = list[j], tail;
+    if(o.deathAge > S.age) tail = '당신이 ' + S.age + '세에 죽은 뒤, 이 사람은 ' + (o.deathAge - S.age) + '년을 더 살았다.';
+    else if(o.deathAge < S.age) tail = '당신보다 ' + (S.age - o.deathAge) + '년 먼저 세상을 떠났다.';
+    else tail = '같은 해에 세상을 떠났다. 같은 날 태어났으니까.';
+    oh += '<div class="other"><div class="oh"><span class="on">' + esc(o.name) + '</span><span class="oa">향년 ' + o.deathAge + '세</span></div>' +
+      '<p class="op">' + esc(o.place) + ' · ' + esc(o.job) + '</p>' +
+      '<p>' + esc(o.line) + '</p>' +
+      '<p class="tail">' + esc(tail) + '</p></div>';
+  }
+  $('end-others').innerHTML = oh;
+
+  showScreen('end');
+  savePast();
+}
+
+function savePast(){
+  var list = lsGet(KEY_PAST, []);
+  if(!Array.isArray(list)) list = [];
+  list.unshift({
+    name: S.p.name, age: S.age, by: S.p.birthYear, dy: S.year,
+    line: verdictFor(), region: S.p.region.name, job: S.job ? S.job.title : '무직'
+  });
+  if(list.length > 10) list = list.slice(0,10);
+  lsSet(KEY_PAST, list);
+}
+
+function copyResult(){
+  var f = endFacts();
+  var txt = '[인생 한 판]\n' +
+    S.p.name + ' · ' + S.p.birthYear + '~' + S.year + ' (향년 ' + S.age + '세)\n' +
+    S.p.region.name + ' · 집안 ' + S.p.home.key + ' · ' + f.jobTitle + '\n' +
+    '건강 ' + Math.round(S.stats.health) + ' / 행복 ' + Math.round(S.stats.happy) + ' / 지식 ' + Math.round(S.stats.know) + ' / 관계 ' + Math.round(S.stats.rel) + '\n' +
+    '재산 ' + f.assets + ' · 결혼 ' + f.married + ' · 자녀 ' + f.kids + '\n' +
+    '“' + verdictFor() + '”\n' +
+    'https://safetytools-kr.github.io/life-kr/';
+  var done = function(){ $('btn-copy').textContent = '복사됨'; setTimeout(function(){ $('btn-copy').textContent = '결과 복사'; }, 1600); };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ fallbackCopy(txt, done); });
+  } else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done){
+  var ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta);
+  if(done) done();
+}
+
+/* ---------- 전생 기록 ---------- */
+function openPast(){
+  var list = lsGet(KEY_PAST, []);
+  if(!Array.isArray(list)) list = [];
+  var html = '';
+  if(!list.length){
+    html = '<p class="note" style="margin-top:0">아직 죽은 적이 없습니다.</p>';
+  } else {
+    for(var i=0;i<list.length;i++){
+      var it = list[i];
+      html += '<div class="pastitem"><div><div><b>' + esc(it.name) + '</b> · 향년 ' + it.age + '세</div>' +
+        '<div class="pl">' + esc(it.region || '') + ' · ' + esc(it.job || '') + '</div></div>' +
+        '<div class="pl">' + it.by + '–' + it.dy + '</div></div>';
+    }
+  }
+  $('past-list').innerHTML = html;
+  var bc = lsGet(KEY_BIRTHS, 0) || 0;
+  $('past-count').textContent = '이 브라우저에서 ' + bc + '번 태어났고, ' + list.length + '번 죽었습니다.';
+  showScreen('past');
+}
+
+/* ---------- 시작 화면 ---------- */
+function refreshStart(){
+  var bc = lsGet(KEY_BIRTHS, 0) || 0;
+  $('birth-count').textContent = bc === 0 ? '이 브라우저에서는 아직 아무도 태어나지 않았습니다' : '이 브라우저에서 ' + bc + '번 태어났습니다';
+  $('start-teaser').textContent = pick(TEASER_LINES);
+}
+
+/* ---------- 출생 화면 ---------- */
+var stagedProfile = null;
+function drawProfile(){
+  var p = stagedProfile = makeProfile();
+  $('b-name').textContent = p.name;
+  $('b-meta').textContent = p.gender + ' · ' + p.birthYear + '년 ' + p.birthMonth + '월 ' + p.birthDay + '일 · ' + p.region.name;
+  var sibs = p.sibs.length ? p.sibs.join(', ') : '외동';
+  $('b-facts').innerHTML =
+    '<li><span class="k">사는 곳</span><span class="v">' + esc(p.region.name) + '<br><span style="font-weight:400;color:#7C7263;font-size:13px">' + esc(p.region.home) + '</span></span></li>' +
+    '<li><span class="k">집안 형편</span><span class="v">' + p.home.key + '<br><span style="font-weight:400;color:#7C7263;font-size:13px">' + esc(p.home.desc) + '</span></span></li>' +
+    '<li><span class="k">부모 직업</span><span class="v">' + esc(p.parentJob) + '</span></li>' +
+    '<li><span class="k">형제</span><span class="v">' + esc(sibs) + '</span></li>' +
+    '<li><span class="k">타고난 것</span><span class="v">' + esc(p.trait.n) + '</span></li>';
+  $('b-note').innerHTML = '<b>' + esc(p.trait.n) + '</b> — ' + esc(p.trait.d);
+}
+
+/* ---------- 초기화 ---------- */
+function init(){
+  refreshStart();
+  $('btn-birth').addEventListener('click', function(){
+    drawProfile();
+    showScreen('birth');
+  });
+  $('btn-reroll').addEventListener('click', drawProfile);
+  $('btn-live').addEventListener('click', function(){
+    if(!stagedProfile) drawProfile();
+    startLife(stagedProfile);
+  });
+  $('btn-next').addEventListener('click', function(){
+    if(!S) return;
+    if(S.dead){ showEnding(); return; }
+    if(S.pending) return;
+    advance();
+  });
+  $('btn-auto').addEventListener('click', function(){ setAuto(!autoOn); });
+  $('btn-peek').addEventListener('click', openPeek);
+  $('peek').addEventListener('click', closePeek);
+  $('btn-again').addEventListener('click', function(){
+    S = null; setAuto(false);
+    drawProfile();
+    showScreen('birth');
+  });
+  $('btn-copy').addEventListener('click', copyResult);
+  $('btn-past').addEventListener('click', openPast);
+  $('btn-past2').addEventListener('click', openPast);
+  $('btn-past-back').addEventListener('click', function(){
+    if(S && S.dead) showScreen('end'); else if(S) showScreen('life'); else { refreshStart(); showScreen('start'); }
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape') closePeek();
+    if(!S || !S.pending) return;
+    var n = parseInt(e.key, 10);
+    if(n >= 1 && n <= S.pending.choices.length){
+      var el = document.getElementById('s-life');
+      if(el && el.classList.contains('on')) choose(n-1);
+    }
+  });
+}
+
+/* ============================================================
+   사건들
+   ============================================================ */
+var EVENTS = [
+
+/* ---------------- 0 ~ 6 ---------------- */
+{id:'b_first_memory', ageMin:2, ageMax:4, weight:4,
+ text:'첫 기억은 천장이다. 형광등에 죽은 벌레 한 마리가 붙어 있었다. 그게 그해 세상에서 제일 큰 문제라고 생각했다.'},
+
+{id:'b_first_word', ageMin:1, ageMax:2, weight:6,
+ text:'첫 단어가 나왔다. 거실이 조용해졌다. 어른들이 서로 눈을 봤다.',
+ choices:[
+  {label:'엄마', e:{rel:6,happy:4}, r:'엄마가 울었다. 아버지는 부엌에서 물을 마셨다. 그날 저녁 식탁이 유난히 밝았다.'},
+  {label:'아빠', e:{rel:4,happy:3}, r:'아버지가 어깨를 으쓱했다. 어머니가 “내가 더 많이 안았는데”라고 했다. 그 말은 30년 뒤에도 나온다.'},
+  {label:'돈', e:{money:5,happy:2,rel:-1}, r:'할아버지가 지폐 한 장을 쥐여주며 웃었다. “이놈 봐라.” 집안에서 20년간 회자되는 이야기가 됐다.'},
+  {label:'안 돼', e:{know:4,rel:-2}, r:'부모님이 웃음을 참았다. 첫 단어가 거절이었다. 성격은 그때 정해졌다고 한다.'}
+ ]},
+
+{id:'b_kindergarten', ageMin:4, ageMax:6, weight:6,
+ text:'유치원에서 장난감을 빼앗겼다. 상대는 나보다 머리 하나 컸다.',
+ choices:[
+  {label:'뺏어 온다', e:{health:-4,happy:6,rel:-4}, r:'이겼다. 그런데 선생님께 이르는 아이가 있었다. 그날 나는 두 번 혼났다.'},
+  {label:'운다', e:{happy:-3,rel:5}, r:'어머니가 왔다. 장난감은 돌아왔지만 아이들이 나를 봤다. 그 시선이 오래 남았다.'},
+  {label:'선생님께 이른다', e:{know:5,rel:-3,happy:2}, r:'선생님이 공평하게 정리했다. 그 아이가 “이기적”이라고 했다. 나는 그 말의 뜻을 몰랐다.'}
+ ]},
+
+{id:'b_parents_fight', ageMin:4, ageMax:7, weight:4,
+ text:'새벽에 부모님이 조용히 싸운다. 벽이 얇은 게 문제다. 나는 이불을 머리까지 덮고 숨을 세었다.'},
+
+{id:'b_grandma', ageMin:3, ageMax:6, weight:4,
+ text:'할머니가 주머니에서 지폐를 꺼냈다. 손이 떨렸다. “엄마한테는 말하지 마.” 세상에서 처음 받은 비밀과 용돈이었다.',
+ e:{money:3,rel:4,happy:3}},
+
+{id:'b_fever', ageMin:2, ageMax:5, weight:4,
+ text:'밤새 열이 39도까지 올랐다. 어머니가 젖은 수건을 여덟 번 갈았다. 새벽에 응급실에 갔고, 수액을 맞으며 손을 잡았다.',
+ e:{health:-4,rel:5}},
+
+{id:'b_tv', ageMin:4, ageMax:6, weight:3,
+ text:'리모컨을 잡으면 세상이 내 뜻대로 바뀌었다. 인생에서 가장 확실했던 권력이다.', e:{happy:3}},
+
+{id:'b_sibling', ageMin:3, ageMax:9, weight:5, cond:function(s){ return s.p.sibs.length > 0; },
+ text:function(s){
+   return '형제가 ' + s.p.sibs.join(', ') + '. 장난감은 늘 하나가 모자랐고, 어머니는 늘 같은 아이 편이었다.';
+ },
+ e:{rel:3,happy:-2}},
+
+{id:'b_first_lie', ageMin:5, ageMax:7, weight:4,
+ text:'과자가 땅에 떨어졌다. 주워 먹었다. 어머니가 “먹었지?”라고 물었다.',
+ choices:[
+  {label:'끝까지 부인한다', e:{know:2,happy:-2}, r:'입에 부스러기가 남아 있었다. 어머니는 웃으면서 화장지를 가져왔다. 거짓말은 실패했지만 혼나지는 않았다.'},
+  {label:'자백한다', e:{rel:4,happy:1}, r:'“또 그러면 안 돼.” 그게 전부였다. 그날 거짓말은 손해라는 걸 배웠다.'}
+ ]},
+
+{id:'b_grandpa', ageMin:5, ageMax:8, weight:3,
+ text:'할아버지 병문안. 문을 열자 병실 냄새가 났다. 처음 맡는 냄새였고 오래 기억했다. 할아버지는 내 이름을 두 번 불렀다.',
+ e:{happy:-2,rel:3}},
+
+/* ---------------- 7 ~ 12 ---------------- */
+{id:'e_entrance', ageMin:7, ageMax:7, weight:40,
+ text:'초등학교 입학. 교실에서 제일 먼저 친구가 된 건 뒷자리 남자였다. 이름은 30년 뒤에도 기억난다.',
+ e:{know:3,rel:4}},
+
+{id:'e_academy', ageMin:8, ageMax:10, weight:8,
+ text:'어머니가 학원 상담을 다녀왔다. “수학이 재밌대.” 내가 한 말은 아니었다.',
+ choices:[
+  {label:'학원에 간다', e:{know:7,happy:-5}, r:'일주일에 네 번. 선생님이 “이해했지?”라고 물으면 고개를 끄덕였다. 이해는 안 했다.'},
+  {label:'그냥 논다', e:{happy:7,know:-4,rel:4}, r:'동네 아이들과 6시까지 놀았다. 어머니가 한 번 더 물었고 나는 한 번 더 거절했다. 그 여름이 오래 남았다.'},
+  {label:'태권도장', e:{health:7,know:-1,happy:2}, r:'발차기를 배웠다. 운동은 재밌었고 수학은 여전히 어려웠다. 어머니는 반쯤 만족했다.'}
+ ]},
+
+{id:'e_lunchbox', ageMin:9, ageMax:11, weight:6,
+ text:'도시락 뚜껑에 김가루로 웃는 얼굴이 그려져 있었다. 어머니가 아침 6시에 그걸 했다.', e:{rel:6,happy:5}},
+
+{id:'e_pet', ageMin:9, ageMax:12, weight:5,
+ text:'길에서 새끼 고양이를 주웠다. 어머니는 안 된다고 했지만 상자와 수건은 가져다줬다.',
+ choices:[
+  {label:'데려온다', e:{happy:8,rel:4,money:-20}, r:'이름을 지었다. 한 달 동안 밤마다 울어서 다 같이 잠을 못 잤다. 아무도 항의하지 않았다.'},
+  {label:'돌려보낸다', e:{happy:-4,know:3}, r:'동물병원 앞에 두고 왔다. 따라오지 않았다. 그 등이 오래 기억났다.'}
+ ]},
+
+{id:'e_bully', ageMin:10, ageMax:12, weight:7,
+ text:'같은 반 애가 화장실에서 돈을 빼앗긴다. 걔는 아무한테도 말하지 않는다. 나만 안다.',
+ choices:[
+  {label:'나선다', e:{health:-6,rel:9,happy:6}, r:'맞았다. 코피가 났다. 그 애가 화장지를 건넸다. 20년 뒤 그 애 결혼식에 갔다.'},
+  {label:'선생님께 알린다', e:{know:4,rel:2,happy:3}, r:'선생님이 조사했다. 가해자는 전학 갔다. 그 애는 고맙다고 하지 않았지만 급식을 반씩 나눠 먹었다.'},
+  {label:'모른 척한다', e:{happy:-8,rel:-3}, r:'아무 일도 일어나지 않았다. 그 애는 학기 말에 전학 갔다. 화장실에서 마주친 눈을 아직 기억한다.'}
+ ]},
+
+{id:'e_pcroom', ageMin:10, ageMax:12, weight:4,
+ text:'PC방 30분에 1000원. 나는 그 30분을 위해 일주일을 계산했다.', e:{happy:5,money:-10}},
+
+{id:'e_crush', ageMin:11, ageMax:12, weight:5,
+ text:'짝이 바뀐 날, 손이 닿을까 봐 책상을 3센티미터 옮겼다. 걔는 몰랐다.',
+ choices:[
+  {label:'쪽지를 쓴다', e:{happy:4,rel:3,know:-1}, r:'답장이 왔다. “나도.” 두 글자였다. 일주일 동안 그 쪽지를 여덟 번 읽었다.'},
+  {label:'그냥 둔다', e:{know:4,happy:-2}, r:'그해가 끝나고 짝도 끝났다. 20년 뒤 단톡방에서 그 이름을 봤는데 아무 느낌이 없었다. 그게 조금 서운했다.'}
+ ]},
+
+{id:'e_rank', ageMin:9, ageMax:12, weight:4,
+ text:'첫 시험 성적표. 반 23등. 아버지는 아무 말도 안 하고 TV를 껐다. 그게 제일 무서웠다.', e:{know:2,happy:-4}},
+
+{id:'e_talent', ageMin:8, ageMax:11, weight:3,
+ text:'학예회. 나는 연극에서 나무 역할이었다. 대사는 “…”였다. 그래도 박수는 받았다.', e:{happy:4,rel:2}},
+
+{id:'e_allowance', ageMin:8, ageMax:12, weight:5,
+ text:'용돈 2000원. 쓸 데가 너무 많고 금액은 하나였다.',
+ choices:[
+  {label:'저금한다', e:{money:6,know:2}, r:'딱지에 500원씩 붙였다. 한 장을 다 채우는 데 두 달 걸렸다. 그 딱지를 지금도 어머니가 갖고 계신다.'},
+  {label:'군것질한다', e:{happy:5,health:-2}, r:'학교 앞 문방구에서 왕꿈틀이를 샀다. 그날 오후가 길었다.'},
+  {label:'게임 아이템', e:{happy:4,money:-3,know:1}, r:'캐릭터가 조금 강해졌다. 아무도 눈치채지 못했다. 나는 알았다.'}
+ ]},
+
+{id:'e_dad_work', ageMin:10, ageMax:12, weight:4,
+ text:'아버지가 새벽에 퇴근해서 소파에서 잤다. 발에서 기름 냄새가 났다. 그 냄새가 아버지 냄새였다.', e:{rel:5,happy:2}},
+
+{id:'e_move', ageMin:9, ageMax:12, weight:3,
+ text:'이사. 친구들에게 인사를 못 했다. 다음 날 아무 일도 없었다는 듯 새 학교가 시작됐다.', e:{rel:-4,happy:-3}},
+
+/* ---------------- 13 ~ 15 ---------------- */
+{id:'m_puberty', ageMin:13, ageMax:15, weight:8,
+ text:'사춘기가 왔다. 이유 없이 문을 닫고 이유 없이 화가 났다. 어머니는 문 앞에서 세 번 노크하고 돌아갔다.', e:{happy:-4,know:2}},
+
+{id:'m_phone', ageMin:13, ageMax:15, weight:6,
+ text:'휴대폰을 받았다. 문자 80자에 마음을 담는 기술을 배웠다. 답장이 오는 3초가 제일 길었다.',
+ choices:[
+  {label:'공부에 쓴다', e:{know:5,happy:-2}, r:'인강을 들었다. 절반은 졸았다. 그래도 어머니는 기특해했다.'},
+  {label:'친구랑 논다', e:{rel:7,happy:4,know:-3}, r:'새벽 2시까지 문자를 했다. 다음 날 시험은 망했다. 후회는 안 했다.'},
+  {label:'게임만 한다', e:{happy:5,health:-3,know:-2}, r:'랭크가 올랐다. 부모님은 요금서를 보고 랭크를 알았다.'}
+ ]},
+
+{id:'m_betray', ageMin:14, ageMax:15, weight:6,
+ text:'친구가 내 비밀을 반 전체에 말했다. 사과는 안 했다. “장난이었어.”',
+ choices:[
+  {label:'용서한다', e:{rel:3,know:2,happy:-2}, r:'다음 날 같이 급식을 먹었다. 그 애는 10년 뒤에야 “그때 미안했다”고 말했다.'},
+  {label:'손절한다', e:{rel:-5,happy:2,know:2}, r:'반에서 제일 조용한 자리에 앉았다. 혼자는 익숙해졌다. 그게 손해였는지는 아직도 모르겠다.'},
+  {label:'복수한다', e:{rel:-6,happy:4}, r:'그 애 비밀을 말했다. 반은 잠깐 술렁였고 둘 다 잃었다. 담임이 우리를 같은 자리에 앉혔다.'}
+ ]},
+
+{id:'m_smoke', ageMin:14, ageMax:16, weight:6,
+ text:'옥상에서 담배를 권했다. 한 대 피우면 어른이 되는 줄 알았다.',
+ choices:[
+  {label:'거절한다', e:{rel:-2,know:3,health:2}, r:'“애 같다”는 말을 들었다. 10년 뒤 그중 둘이 금연을 위해 병원에 다녔다.'},
+  {label:'피운다', e:{health:-6,happy:3,rel:2}, r:'30초 기침했다. 세상이 대단한 게 아니라는 걸 알았다. 그리고 10년 동안 못 끊었다.'},
+  {label:'한 모금만', e:{health:-2,happy:2}, r:'한 모금에서 멈췄다. 그것도 피운 건 피운 거다. 어른들은 웃었고 나는 아무것도 아니었다.'}
+ ]},
+
+{id:'m_cram', ageMin:13, ageMax:15, weight:5,
+ text:'학원, 학원, 학원. 하루에 건물 세 개를 갈아탔다. 엘리베이터에서 잠든 적이 있다.', e:{know:4,health:-4}},
+
+{id:'m_bus', ageMin:14, ageMax:16, weight:5,
+ text:'같은 버스 세 번째 칸. 걔가 내 쪽을 봤는지 아닌지로 하루가 결정됐다.',
+ choices:[
+  {label:'고백한다', e:{happy:5,rel:3,know:-1}, r:'“미안.” 한 마디였다. 세상이 끝났고, 일주일 뒤 다시 시작됐다.'},
+  {label:'좋아하는 걸로 만족한다', e:{happy:2,know:3}, r:'버스에서 내릴 때 한 번 웃었다. 그걸로 3년을 버텼다.'}
+ ]},
+
+{id:'m_family_trip', ageMin:13, ageMax:15, weight:3,
+ text:'가족여행. 아버지가 지도를 잘못 읽어서 두 시간을 헤맸다. 아무도 화내지 않았다. 그게 좋았다.', e:{rel:5,happy:4}},
+
+{id:'m_hagwon', ageMin:15, ageMax:16, weight:4,
+ text:'학원 원장이 성적표를 보더니 “가망 없다”고 했다. 성인 남자가 15살에게 한 말이었다.', e:{know:2,happy:-6}},
+
+/* ---------------- 16 ~ 19 ---------------- */
+{id:'h_track', ageMin:17, ageMax:17, weight:25,
+ text:'고2. 문과냐 이과냐. 취업하냐 대학이냐. 결정은 3일 안에 하라고 했다.',
+ choices:[
+  {label:'인문계', e:{know:3}, flags:{track:'인문'}, r:'역사를 선택했다. 아버지는 “취직은?”이라고 물었다. 나는 “그건 나중에”라고 했다.'},
+  {label:'자연계', e:{know:4,health:-2}, flags:{track:'자연'}, r:'미적분을 골랐다. 3개월 뒤 후회했지만 바꿀 수는 없었다.'},
+  {label:'특성화고 취업반', e:{know:2,money:10,rel:2}, flags:{track:'특성화', edu:'고졸'}, job:{title:'생산직 사원', inc:2600},
+   r:'2학년부터 현장 실습을 나갔다. 손이 거칠어졌다. 친구들은 교복을 입고 있었고 나는 작업복을 입었다.'}
+ ]},
+
+{id:'h_yaja', ageMin:17, ageMax:18, weight:4,
+ text:'야자 끝나고 11시. 편의점 삼각김밥을 데워 달라고 했다. 데워주는 게 그날 유일한 호의였다.', e:{know:3,happy:-2}},
+
+{id:'h_love100', ageMin:18, ageMax:18, weight:7, cond:function(s){ return !s.flags.love100; },
+ text:'수능 100일 전. 걔가 손을 잡았다. 나는 그 손을 놓고 “한 번만 더 공부하고”라고 말했다.',
+ choices:[
+  {label:'공부한다', e:{know:7,happy:-6,rel:-4}, flags:{love100:1}, r:'수능은 잘 봤다. 그 애는 졸업식에 오지 않았다. 두 개 중 하나는 얻었다.'},
+  {label:'손을 잡는다', e:{happy:9,know:-4,rel:7}, flags:{love100:2}, r:'그날 밤의 별이 기억난다. 모의고사는 3점 떨어졌고, 20년 뒤에도 그 애 이야기를 한다.'},
+  {label:'둘 다 한다', e:{know:2,happy:4,health:-3}, flags:{love100:3}, r:'둘 다 반만 했다. 둘 다 반만 됐다. 젊다는 건 그런 것이다.'}
+ ]},
+
+{id:'h_effort', ageMin:18, ageMax:18, weight:22,
+ text:'수능이 40일 남았다. 도서관 자리가 꽉 찼다. 어떤 선택을 하든 시간은 똑같이 간다.',
+ choices:[
+  {label:'밤을 새운다', e:{know:6,health:-7}, r:'새벽 3시에 편의점에 갔다. 같이 공부하던 사람이 커피를 사 줬다. 이름은 끝까지 몰랐다.'},
+  {label:'10시에 잔다', e:{know:3,happy:3,health:2}, r:'규칙적으로 했다. 어머니가 “요즘 얼굴이 좋다”고 했다. 성적도 조금 올랐다.'},
+  {label:'영화를 본다', e:{know:-5,happy:7}, r:'당일 오전에 영화를 봤다. 상영관에 다섯 명 있었다. 그중 하나가 나다.'}
+ ]},
+
+{id:'h_suneung_high', ageMin:19, ageMax:19, weight:70, cond:function(s){ return s.stats.know >= 72 && !s.flags.edu; },
+ text:'성적표를 열었다. 전국 상위 2%. 집에 처음으로 조용한 축하가 있었다. 아버지는 어깨를 두 번 두드리고 부엌으로 갔다.',
+ choices:[
+  {label:'이름난 대학에 등록한다', e:{know:5,money:-300}, flags:{edu:'4년제',univ:'서울'}, r:'등록금 600만 원. 학자금 대출 서류에 사인을 열두 번 했다. 캠퍼스 첫날 길을 세 번 물었다.'},
+  {label:'지방 대학에 등록한다', e:{know:2,money:-80}, flags:{edu:'4년제',univ:'지방'}, r:'아깝다는 말을 들었다. 아버지는 “집에서 가까운 게 낫다”고 했다. 실제 이유는 등록금이었다.'},
+  {label:'재수한다', e:{know:6,happy:-5,money:-120}, flags:{edu:'4년제',univ:'지방'}, r:'1년 더 했다. 성적은 8점 올랐고 대학은 비슷했다. 그 1년이 아까웠는지는 아직도 모르겠다.'}
+ ]},
+
+{id:'h_suneung_mid', ageMin:19, ageMax:19, weight:70, cond:function(s){ return s.stats.know >= 60 && s.stats.know < 72 && !s.flags.edu; },
+ text:'성적표. 지방 4년제는 갈 수 있었다. 등록금 고지서가 성적표보다 먼저 도착했다. 어머니가 봉투를 뜯지 않고 식탁에 놓았다.',
+ choices:[
+  {label:'지방 대학에 등록한다', e:{know:3,money:-150}, flags:{edu:'4년제',univ:'지방'}, r:'통학을 했다. 버스에서 매일 같은 사람을 봤다. 4년 동안 말은 한 번도 안 했다.'},
+  {label:'전문대에 등록한다', e:{know:2,money:-60}, flags:{edu:'전문대'}, r:'2년이면 취업된다는 말을 믿었다. 실제로 그랬다. 대신 4년제 친구들은 4년 동안 놀았다.'},
+  {label:'재수한다', e:{know:5,happy:-4,money:-100}, flags:{edu:'4년제',univ:'지방'}, r:'재수학원 3반이었다. 담임이 “올해는 다르다”고 했다. 작년에도 그랬다.'}
+ ]},
+
+{id:'h_suneung_low', ageMin:19, ageMax:19, weight:70, cond:function(s){ return s.stats.know < 60 && !s.flags.edu; },
+ text:'성적표를 접었다. 숫자가 하나도 기억나지 않는다. 기억나는 건 집에 가는 버스가 유난히 느렸다는 것뿐이다.',
+ choices:[
+  {label:'전문대에 등록한다', e:{know:3,money:-40}, flags:{edu:'전문대'}, r:'요리과에 들어갔다. 칼질이 재밌었다. 손에 흉터가 세 개 생겼다.'},
+  {label:'바로 취업한다', e:{rel:3,money:20}, flags:{edu:'고졸'}, job:{title:'생산직 사원', inc:2400}, r:'아버지 회사 옆 회사에 들어갔다. 첫 월급 180만 원. 아버지가 “고맙다”고 했다. 그 말은 처음이었다.'},
+  {label:'재수한다', e:{know:4,happy:-6}, flags:{edu:'전문대'}, r:'1년 더 했다. 성적은 8점 올랐고 결국 전문대에 갔다. 그 1년에 대한 말은 집에서 안 한다.'}
+ ]},
+
+{id:'h_parttime', ageMin:20, ageMax:21, weight:8, cond:function(s){ return s.flags.edu === '4년제' || s.flags.edu === '전문대'; },
+ text:'방학. 편의점 야간 시급 4천 원. 손님은 하루 셋이고 그중 둘은 매일 같은 사람이었다.',
+ choices:[
+  {label:'계속 다닌다', e:{money:40,rel:4,health:-3}, r:'한 달에 60만 원. 등록금에 보탰다. 계산대 앞에서 잠든 적이 있다.'},
+  {label:'그만두고 논다', e:{happy:5,know:2,money:-10}, r:'그 여름은 길었다. 친구들과 바다를 갔다. 등록금은 부모님이 냈다. 그게 마음에 걸렸다.'}
+ ]},
+
+{id:'h_dropout', ageMin:18, ageMax:19, weight:4, cond:function(s){ return s.flags.track !== '특성화'; },
+ text:'친구가 자퇴했다. “나는 대학 안 갈래.” 담임은 말리지 않았다. 3년 뒤 그 친구가 제일 먼저 차를 샀다.', e:{know:2,happy:-1}},
+
+{id:'h_drink', ageMin:19, ageMax:19, weight:6,
+ text:'첫 술. 막걸리 한 잔에 세상이 부드러워졌다. 그게 위험하다는 걸 이십 년쯤 뒤에 알았다.',
+ choices:[
+  {label:'많이 마신다', e:{happy:6,health:-6,rel:3}, r:'기억이 없다. 친구가 찍은 사진에 내가 있었다. 지금도 그 사진은 돌아다닌다.'},
+  {label:'한 잔만', e:{happy:2,rel:2}, r:'집에 일찍 들어갔다. 어머니가 놀란 얼굴로 문을 열었다. “벌써?”'},
+  {label:'안 마신다', e:{health:2,happy:-2,know:2}, r:'콜라를 마셨다. 친구들이 “아직 애”라고 했다. 20년 뒤 건강검진에서 내가 제일 깨끗했다.'}
+ ]},
+
+{id:'h_guitar', ageMin:16, ageMax:18, weight:3,
+ text:'기타를 샀다. 코드 세 개를 배우고 “이게 나다”라고 생각했다. 네 번째에서 멈췄다.', e:{happy:4,money:-15}},
+
+{id:'h_mom_ramen', ageMin:18, ageMax:19, weight:5,
+ text:'어머니가 새벽까지 안 주무시고 라면을 끓여줬다. “먹고 자.” 두 마디였는데 오래 남았다.', e:{rel:7,happy:4}},
+
+/* ---------------- 20 ~ 29 ---------------- */
+{id:'t_univ_start', ageMin:20, ageMax:20, weight:30, cond:function(s){ return s.flags.edu === '4년제'; },
+ text:'대학 첫 수업. 300명 강의실에서 교수님이 “출석은 안 부릅니다”라고 했다. 다음 주에 200명이 왔다.', e:{know:4,rel:5}},
+
+{id:'t_mt', ageMin:20, ageMax:22, weight:8, cond:function(s){ return s.flags.edu === '4년제' || s.flags.edu === '전문대'; },
+ text:'OT. 선배가 “대학은 놀러 오는 데”라고 했다. 반은 진담이었다.',
+ choices:[
+  {label:'술자리 따라간다', e:{rel:8,health:-5,happy:5}, r:'새벽 4시에 숙소로 돌아왔다. 발이 젖었다. 그날 밤에 만난 사람들과 20년을 갔다.'},
+  {label:'도서관에 간다', e:{know:6,rel:-4}, r:'과 도서관에서 4년을 보냈다. 졸업식에 아무도 박수를 쳐주지 않았다.'},
+  {label:'동아리 하나만', e:{rel:5,know:3,happy:3}, r:'사진 동아리. 어댑터 하나를 4년 동안 빌렸다. 그게 인생에서 제일 오래 쓴 물건이다.'}
+ ]},
+
+{id:'t_military', ageMin:20, ageMax:25, weight:30, cond:function(s){ return s.p.gender === '남' && !s.flags.mil; },
+ text:'징병검사. 1급. 인생에서 유일하게 1등급을 받은 날이었다.',
+ choices:[
+  {label:'현역 입대', e:{health:5,rel:4,happy:-3}, flags:{mil:'현역'}, r:'훈련소 첫날, 침대가 32개 있었다. 이름을 다 외우는 데 3주 걸렸다.'},
+  {label:'학사장교 지원', e:{know:4,rel:2,health:2}, flags:{mil:'장교'}, r:'합격했다. 명찰이 하나 더 생겼고 책임도 그만큼 생겼다.'},
+  {label:'산업기능요원', e:{money:50,know:2}, flags:{mil:'산업'}, r:'공장에서 3년을 보냈다. 친구들은 전역하고 복학했고 나는 계속 일했다.'}
+ ]},
+
+{id:'t_military_life', ageMin:21, ageMax:24, weight:10, cond:function(s){ return !!s.flags.mil; },
+ text:'군생활. 제일 많이 한 말은 “충성”이고 그다음이 “몇 호기예요”였다. 1년에 두 번 휴가를 나갔고, 나올 때마다 세상이 조금씩 바뀌어 있었다.', e:{health:4,rel:5,happy:-2}},
+
+{id:'t_breakup', ageMin:21, ageMax:27, weight:8, cond:function(s){ return !s.flags.partner; },
+ text:'군대 간 지 6개월. 문자가 왔다. “미안해.” 세 글자였다.',
+ choices:[
+  {label:'답장한다', e:{happy:-6,rel:-3,know:3}, r:'“알겠어.” 네 글자를 쓰는 데 40분 걸렸다. 그 뒤로 연락은 없었다.'},
+  {label:'무시한다', e:{happy:-4,know:2}, r:'읽음 표시도 안 했다. 6개월 뒤 휴가 때 그 애를 봤다. 다른 사람과 있었다.'},
+  {label:'기다린다', e:{happy:-8,rel:2}, r:'전역할 때까지 기다렸다. 돌아가 보니 없었다. 기다린 시간은 아무도 세어주지 않는다.'}
+ ]},
+
+{id:'t_job', ageMin:22, ageMax:28, weight:18, cond:function(s){ return !s.job; },
+ text:'이력서 47장. 면접 12번. 탈락 이유는 매번 달랐지만 결과는 같았다.',
+ choices:[
+  {label:'대기업만 노린다', e:{happy:-2,know:2},
+   fn:function(s){
+     if(s.stats.know >= 62 && Math.random() < 0.55){ s.job = JOBS.bigco; s.flags.got = 'big'; }
+     else { s.job = JOBS.sme; s.flags.got = 'sme'; }
+   },
+   r:function(s){
+     return s.flags.got === 'big'
+       ? '3차 면접까지 갔고 마지막에 붙었다. 사원증을 목에 걸고 집에 갔다. 어머니가 사진을 찍었다.'
+       : '최종 면접에서 떨어졌다. 한 달 뒤 중소기업에 들어갔다. 사원증은 똑같이 생겼다.';
+   }},
+  {label:'중소기업부터', e:{rel:4,happy:2,money:20}, flags:{},
+   fn:function(s){ s.job = JOBS.sme; s.flags.got = 'sme'; },
+   r:'사람이 아홉 명인 회사였다. 대표가 점심을 사 줬다. 1년 뒤 그 회사가 망했다.'},
+  {label:'공무원 시험', e:{know:5,happy:-4},
+   fn:function(s){
+     if(s.stats.know >= 55 && Math.random() < 0.45){ s.job = JOBS.public; s.flags.got = 'public'; }
+     else { s.job = JOBS.shop; s.flags.got = 'fail'; }
+   },
+   r:function(s){
+     return s.flags.got === 'public'
+       ? '3년 만에 붙었다. 합격자 명단에 내 이름이 있었다. 아버지가 명단을 세 번 확인했다.'
+       : '또 떨어졌다. 편의점 알바를 하면서 다음 시험을 준비했다. 그해를 3년 했다.';
+   }},
+  {label:'하고 싶은 일을 한다', e:{happy:6,know:-2},
+   fn:function(s){ s.job = Math.random() < 0.5 ? JOBS.shop : JOBS.free; s.flags.got = 'own'; },
+   r:'작은 가게를 열었다. 첫 달 매출이 82만 원이었다. 계산기를 두드리다가 웃었다. 웃을 수밖에 없었다.'}
+ ]},
+
+{id:'t_first_salary', ageMin:23, ageMax:30, weight:14, cond:function(s){ return !!s.job && !s.flags.firstPay; },
+ text:'첫 월급 218만 원. 통장에 찍힌 숫자를 다섯 번 봤다.',
+ choices:[
+  {label:'부모님께 드린다', e:{money:130,rel:8,happy:5}, flags:{firstPay:1}, r:'20만 원을 드렸다. 어머니가 봉투를 안 받으려고 했다. 결국 받으시고 그 돈으로 반찬을 사셨다.'},
+  {label:'신발을 산다', e:{money:140,happy:7}, flags:{firstPay:2}, r:'운동화 11만 원. 신발장에 넣을 때 라벨을 떼지 않았다. 일주일 동안 그 라벨이 보였다.'},
+  {label:'그냥 저축한다', e:{money:200,know:3}, flags:{firstPay:3}, r:'적금을 들었다. 1년 뒤 240만 원이 됐다. 이자가 6만 원이었다. 그래도 뿌듯했다.'}
+ ]},
+
+{id:'t_housing', ageMin:25, ageMax:30, weight:10, cond:function(s){ return !s.flags.house; },
+ text:'전세 1억. 통장에 400만 원. 부동산 아저씨가 “요즘 다 이래요”라고 했다.',
+ choices:[
+  {label:'빌라 전세', e:{money:-200,happy:2,health:-2}, flags:{house:'빌라 전세'}, r:'보증금 8000만 원. 대출을 받았다. 이사 날 비가 왔다. 박스가 다 젖었다.'},
+  {label:'오피스텔 월세', e:{money:-80,happy:4,know:2}, flags:{house:'오피스텔'}, r:'관리비가 생각보다 비쌌다. 대신 지하철역이 3분이었다. 그 3분이 5년을 편하게 했다.'},
+  {label:'고시원', e:{money:60,happy:-6,health:-3}, flags:{house:'고시원'}, r:'방 3평. 옆방 사람 기침 소리가 다 들렸다. 1년 살고 나왔다. 그 방에 대한 꿈을 아직 꾼다.'}
+ ]},
+
+{id:'t_dating', ageMin:25, ageMax:31, weight:9, cond:function(s){ return !s.flags.partner && !s.flags.married; },
+ text:'앱을 깔았다. 사진 고르는 데 두 시간, 대화는 세 줄. 그중 두 줄은 “안녕하세요”였다.',
+ choices:[
+  {label:'계속 해 본다', e:{rel:5,happy:2,money:-30}, flags:{partner:1}, r:'여섯 번째 만남에서 사람을 만났다. 커피를 두 잔 시키고 한 시간 반을 앉아 있었다. 다음 주에 또 보기로 했다.'},
+  {label:'지운다', e:{know:3,happy:-2}, r:'앱을 지웠다. 주말이 길어졌다. 그 길이 나쁘지 않았다.'},
+  {label:'소개를 받는다', e:{rel:7,money:-50}, flags:{partner:1}, r:'친구가 소개해 줬다. 첫 만남에 어머니 얘기를 40분 했다. 그게 이상하게 좋았다.'}
+ ]},
+
+{id:'t_night', ageMin:26, ageMax:33, weight:6, cond:function(s){ return !!s.flags.partner && !s.flags.night; },
+ text:'그날 밤, 두 사람은 다음 날 아침을 몰랐다. 창밖은 조용했고, 세상은 잠깐 두 사람만 있는 것처럼 보였다.',
+ choices:[
+  {label:'아침을 산다', e:{rel:8,happy:7,money:-5}, flags:{night:1}, r:'편의점에서 샌드위치 두 개와 커피 두 잔. 봉투에 영수증이 붙어 있었다. 그 영수증을 오래 갖고 있었다.'},
+  {label:'먼저 나간다', e:{rel:-4,happy:-2,know:2}, flags:{night:2}, r:'신발을 신고 조용히 문을 닫았다. 엘리베이터에서 후회했지만 다시 올라가지는 않았다.'}
+ ]},
+
+{id:'t_wedding_gift', ageMin:26, ageMax:33, weight:6,
+ text:'친구 결혼식. 축의금 봉투에 10만 원. 식장에서 15년 된 친구가 먼저 울었다. 신랑보다 먼저 울었다.', e:{money:-10,rel:4,happy:3}},
+
+{id:'t_coin', ageMin:25, ageMax:32, weight:7,
+ text:'친구가 코인을 권했다. “지금 안 사면 바보.” 통장을 열어 봤다. 420만 원이었다.',
+ choices:[
+  {label:'전부 넣는다', e:{money:-420},
+   fn:function(s){ if(Math.random() < 0.3){ s.money += 1400; s.flags.coin = 'win'; } else { s.money += 120; s.flags.coin = 'lose'; } },
+   r:function(s){ return s.flags.coin === 'win' ? '두 달 만에 1400만 원이 됐다. 팔았다. 그리고 한 달 뒤 그 코인이 세 배가 됐다.' : '두 달 만에 120만 원이 남았다. 친구는 “존버”라고 했다. 존버는 3년 했다.'; }},
+  {label:'소액만', e:{money:-100},
+   fn:function(s){ s.money += (Math.random()<0.5 ? 260 : -60); },
+   r:'20만 원어치. 한 달 동안 앱을 40번 열었다. 결론: 40번 열면 손해가 난다.'},
+  {label:'안 한다', e:{know:3,happy:-1}, r:'아무 일도 없었다. 1년 뒤 그 친구가 조용해졌다. 물어보지 않았다.'}
+ ]},
+
+{id:'t_lotto', ageMin:22, ageMax:35, weight:4,
+ text:'로또 5등 5000원. 세상이 잠깐 나를 주목했다.', e:{money:1,happy:3}},
+
+{id:'t_burnout', ageMin:26, ageMax:33, weight:8, cond:function(s){ return !!s.job; },
+ text:'3년 차. 퇴근하고 싶은 게 아니라 일어나고 싶지 않았다. 아침에 신발을 신다가 10분을 앉아 있었다.',
+ choices:[
+  {label:'그냥 버틴다', e:{health:-7,happy:-6,money:200}, r:'1년을 더 버텼다. 성과급이 나왔다. 그 돈으로 병원에 갔다.'},
+  {label:'한 달 쉰다', e:{money:-250,health:6,happy:8}, r:'휴직계를 냈다. 한 달 동안 아무것도 안 했다. 첫 주는 불안했고 둘째 주부터 살았다.'},
+  {label:'그만둔다', e:{happy:4,health:3,money:-40}, flags:{quit:1}, job:{title:'무직', inc:0}, r:'사표를 냈다. 마지막 날 사무실을 한 번 돌아봤다. 아무도 안 쳐다봤다. 그게 좋았다.'}
+ ]},
+
+{id:'t_groupchat', ageMin:23, ageMax:32, weight:3,
+ text:'단톡방에서 나갔다. 3일 뒤 아무도 묻지 않았다. 2주 뒤 누가 다시 초대했다. 나는 조용히 들어갔다.', e:{rel:-2,know:2}},
+
+{id:'t_grandma_funeral', ageMin:24, ageMax:32, weight:5,
+ text:'할머니 장례. 겨울이었고 상주는 아버지였다. 아버지가 30년 만에 우는 것을 봤다. 아버지는 화장실에서 울고 나와 손을 씻었다.',
+ e:{happy:-7,rel:6}},
+
+{id:'t_parents_help', ageMin:25, ageMax:32, weight:5, cond:function(s){ return s.p.home.key !== '하'; },
+ text:'부모님이 보증금을 보태준다고 했다. 통장을 보면서 오래 앉아 있었다. 숫자가 뭉개져 보였다.',
+ e:{money:500,rel:4,happy:-2}}
+];
+
+/* ---------- 30 ~ 39 ---------- */
+EVENTS = EVENTS.concat([
+
+{id:'s_promotion', ageMin:31, ageMax:38, weight:8, cond:function(s){ return !!s.job && !s.flags.quit; },
+ text:'과장 승진 명단에 내 이름이 없었다. 옆자리 후배는 있었다. 점심시간에 명단을 다시 봤는데 결과는 같았다.',
+ choices:[
+  {label:'항의한다', e:{happy:-2,rel:-4,know:2}, r:'부장실에서 20분을 이야기했다. “다음에 꼭”이라는 말을 들었다. 다음에도 없었다.'},
+  {label:'이직을 준비한다', e:{know:4,money:30}, flags:{jobhunt:1}, r:'자기소개서를 새로 썼다. 밤에만 했다. 아무도 몰랐다.'},
+  {label:'참는다', e:{happy:-5,health:-2,rel:2}, r:'아무 말도 안 했다. 1년 뒤 후배가 내 상사가 됐다. 후배는 점심을 사 줬다.'}
+ ]},
+
+{id:'s_marriage', ageMin:29, ageMax:36, weight:12, cond:function(s){ return !s.flags.married && !!s.flags.partner; },
+ text:'결혼 이야기가 나왔다. 상견례 후 계산은 아버지가 하셨다. 아버지는 영수증을 버리지 않았다.',
+ choices:[
+  {label:'결혼한다', e:{money:-1200,rel:9,happy:6,health:-2}, flags:{married:1},
+   r:'예식장에 200명이 왔다. 입장 음악이 두 번 끊겼다. 아무도 신경 쓰지 않았다. 나만 기억한다.'},
+  {label:'일 년 더 미룬다', e:{money:100,happy:2,rel:-3}, r:'미뤘다. 미루는 사이에 두 사람 다 조금씩 달라졌다. 결혼은 결국 했다. 다른 때에.'},
+  {label:'결혼하지 않는다', e:{rel:-5,happy:3,know:3}, flags:{nomarry:1}, r:'각자 집에서 살기로 했다. 어른들은 오래 이야기했지만 결정은 우리 것이다.'}
+ ]},
+
+{id:'s_kid_try', ageMin:31, ageMax:38, weight:10, cond:function(s){ return !!s.flags.married && !s.flags.kid; },
+ text:'아이가 생기면 지금 사는 집이 좁아진다. 계산을 세 번 했다. 숫자는 매번 조금씩 달랐다.',
+ choices:[
+  {label:'아이를 갖는다', e:{money:-200,happy:5}, flags:{kid:1,kidPending:1}, r:'계획을 세우고 계획대로 되지 않았다. 세 달 걸렸다. 그 세 달 동안 아무 말도 안 했다.'},
+  {label:'나중에', e:{happy:2,money:200}, r:'일 년만 더 벌기로 했다. 그 일 년은 두 번 더 미뤄졌다.'},
+  {label:'안 갖는다', e:{money:300,know:2,happy:2}, flags:{nokid:1}, r:'둘 다 그렇게 정했다. 명절 때마다 한 번씩 다시 물었다. 대답은 같았다.'}
+ ]},
+
+{id:'s_kid_birth', ageMin:32, ageMax:41, weight:40, cond:function(s){ return !!s.flags.kidPending; },
+ fn:function(s){ s.flags.kidPending = 0; s.flags.kidBorn = 1; },
+ text:'아이가 태어났다. 손가락이 다섯 개인 걸 네 번 확인했다. 우는 소리가 복도까지 갔다.',
+ e:{happy:10,rel:5,money:-200,health:-3}},
+
+{id:'s_nightfeed', ageMin:33, ageMax:42, weight:9, cond:function(s){ return !!s.flags.kidBorn; },
+ text:'밤에 세 번 깼다. 새벽 네 시에 아이를 안고 거실을 걸었다. 벽시계 소리가 유일한 소리였다.',
+ e:{health:-5,rel:4,happy:3}},
+
+{id:'s_health_check', ageMin:33, ageMax:42, weight:8, cond:function(s){ return !s.flags.checkup; },
+ text:'건강검진. 5년 미뤘다. 예약 화면에서 손가락이 멈췄다. 이유는 없었다. 그냥 무서웠다.',
+ choices:[
+  {label:'받는다', e:{health:6,money:-15,happy:-2}, flags:{checkup:1}, r:'결과는 정상. 의사가 “담배는 끊으세요”라고 했다. 안 피운다고 했더니 “그럼 술요”라고 했다.'},
+  {label:'미룬다', e:{happy:2,health:-6}, flags:{checkup:1}, r:'내년에 받기로 했다. 내년은 세 번 미뤄졌다.'}
+ ]},
+
+{id:'s_jeonse', ageMin:32, ageMax:41, weight:7, cond:function(s){ return !s.flags.ownHome; },
+ text:'전세가 두 배가 됐다. 집주인이 전화를 받지 않는다. 등기부등본을 인생에서 처음으로 떼 봤다.',
+ e:{money:-300,happy:-5,know:2}},
+
+{id:'s_switch', ageMin:33, ageMax:42, weight:8, cond:function(s){ return !!s.job && s.job.inc > 0 && !s.flags.quit; },
+ text:'헤드헌터 전화. 연봉 400만 원 인상, 출퇴근 1시간 증가. 고민할 시간은 하루였다.',
+ choices:[
+  {label:'이직한다', e:{happy:3,health:-4}, fn:function(s){ s.job = {title: s.job.title, inc: s.job.inc + 400}; },
+   r:'새 회사 첫날, 사원증 사진이 똑같았다. 3년 전 사진을 못 찾아서 다시 찍었다.'},
+  {label:'남는다', e:{happy:-1,rel:3}, r:'남았다. 다음 해 연봉이 150만 원 올랐다. 회사는 오래 다닌 사람에게 인색하다.'}
+ ]},
+
+{id:'s_loan', ageMin:33, ageMax:44, weight:8, cond:function(s){ return !s.flags.ownHome; },
+ text:'집을 산다. 대출 서류에 사인 27번. 기간은 30년. 마지막 사인할 때 손이 떨렸다.',
+ choices:[
+  {label:'산다', e:{money:-2500,happy:6,health:-2}, flags:{ownHome:1,house:'아파트'},
+   r:'이사 날 아이가 빈 방에서 소리를 질렀다. 메아리가 났다. 그게 제일 좋았다.'},
+  {label:'안 산다', e:{know:3,happy:-2,money:200}, r:'집값은 3년 뒤 두 배가 됐다. 배우자가 그것을 한 번도 말하지 않았다. 그게 더 아팠다.'}
+ ]},
+
+{id:'s_boss_dinner', ageMin:30, ageMax:39, weight:6, cond:function(s){ return !!s.job; },
+ text:'회식. 상사가 “너는 성격이 좋아서 문제야”라고 했다. 칭찬인지 아닌지 물어볼 수 없었다.',
+ choices:[
+  {label:'웃는다', e:{rel:3,happy:-2}, r:'웃었다. 상사도 웃었다. 술자리는 11시에 끝났다.'},
+  {label:'반박한다', e:{rel:-4,happy:3,know:2}, r:'“성격은 문제가 아닙니다.” 말해놓고 후회했다. 다음 날 상사는 더 친절했다. 그게 더 무서웠다.'},
+  {label:'건배한다', e:{rel:5,health:-3,happy:2}, r:'잔을 부딪혔다. 두 번째 술자리가 시작됐다. 새벽 2시에 집에 갔다.'}
+ ]},
+
+{id:'s_old_friend', ageMin:35, ageMax:44, weight:6,
+ text:'10년 만에 친구를 만났다. 30분은 괜찮았고 그 뒤로는 할 말이 없었다. 계산은 둘 다 하려고 했다.',
+ e:{rel:3,happy:2,money:-6}},
+
+{id:'s_weekend', ageMin:34, ageMax:42, weight:7,
+ text:'주말이 생겼다. 아무 계획이 없다. 아무 계획이 없다는 게 이렇게 무서운 줄 몰랐다.',
+ choices:[
+  {label:'등산', e:{health:8,happy:4,money:-20}, r:'등산화를 샀다. 첫 산에서 40분 만에 쉬었다. 정상에서 본 아파트 단지가 내 집이었다.'},
+  {label:'헬스장', e:{health:9,happy:-1,money:-40}, r:'3개월 등록했다. 1월에 다니고 3월에 안 갔다. 12월에 다시 등록했다.'},
+  {label:'잠', e:{health:4,happy:3}, r:'토요일 오후 3시까지 잤다. 눈을 봤는데 천장이 새로 도배된 것 같았다. 아니었다.'}
+ ]},
+
+{id:'s_first_step', ageMin:34, ageMax:44, weight:12, cond:function(s){ return !!s.flags.kidBorn; },
+ text:'아이가 세 걸음을 걸었다. 네 번째에 엉덩방아를 찧었고, 나는 혼자 박수를 쳤다. 아이는 울지 않고 나를 봤다.',
+ e:{happy:8,rel:6}},
+
+/* ---------- 40 ~ 49 ---------- */
+{id:'f_dad_hospital', ageMin:43, ageMax:51, weight:12, cond:function(s){ return !s.flags.dadGone; },
+ text:'아버지가 쓰러지셨다. 병원 복도 의자에서 사흘을 잤다. 옆자리 사람과 티슈를 빌려주고 받았다.',
+ choices:[
+  {label:'내가 간병한다', e:{health:-8,rel:8,money:-200}, r:'밤새 링거를 갈았다. 아버지가 잠결에 내 이름을 불렀다. 대답을 세 번 했다. 아버지는 안 들었을 것이다.'},
+  {label:'돈을 보낸다', e:{money:-500,happy:-4,rel:2}, r:'형편이 안 돼서 그랬다. 병원비는 해결됐다. 아버지는 “바쁘지?”라고만 물었다. 그게 오래 남았다.'},
+  {label:'형제와 나눈다', e:{rel:4,health:-4,money:-200}, cond:function(s){ return s.p.sibs.length > 0; },
+   r:'이틀씩 교대했다. 30년 만에 형과 밤을 새웠다. 어릴 때 이야기를 했다. 싸우지 않았다.'}
+ ]},
+
+{id:'f_kid_school', ageMin:42, ageMax:50, weight:9, cond:function(s){ return !!s.flags.kidBorn; },
+ text:'아이 학원비. 한 달에 87만 원. 계산하면서 웃음이 났다. 옆자리 학부모도 같이 웃었다.',
+ e:{money:-300,happy:-2,rel:3}},
+
+{id:'f_layoff', ageMin:45, ageMax:53, weight:9, cond:function(s){ return !!s.job && s.job.inc > 1500; },
+ text:'희망퇴직 공고. 근속 20년, 위로금 1년치. 사내 게시판에 붙었고 이틀 만에 반이 신청했다.',
+ choices:[
+  {label:'신청한다', e:{money:2600,happy:-4,know:2}, job:{title:'무직', inc:0}, flags:{quit:1, retired:1},
+   r:'마지막 날 짐을 상자 하나에 담았다. 20년인데 상자가 하나였다. 경비원이 “수고하셨습니다”라고 했다.'},
+  {label:'버틴다', e:{health:-6,happy:-5,money:100}, r:'버텼다. 3년 뒤 남은 사람은 열 명이었다. 그 열 명에 내가 있었다. 그것도 어떻게든 된 것이다.'}
+ ]},
+
+{id:'f_health', ageMin:44, ageMax:53, weight:9, cond:function(s){ return !s.flags.recheck; },
+ text:'검진 결과. 재검. 의사가 말을 아끼고 화면을 돌렸다. 그 동작이 답이었다.',
+ choices:[
+  {label:'바로 정밀검사', e:{money:-180,health:5,happy:-3}, flags:{recheck:1}, r:'큰 이상은 없었다. 의사가 “다행입니다”라고 했다. 나는 집에 가서 혼자 앉아 있었다.'},
+  {label:'일단 미룬다', e:{health:-9,happy:1}, flags:{recheck:1}, r:'바쁘다는 핑계를 만들었다. 그 핑계는 3년 갔다.'}
+ ]},
+
+{id:'f_midnight', ageMin:45, ageMax:52, weight:5,
+ text:'새벽에 깨서 천장을 본다. 30년 전 천장과 다를 게 없다. 그때는 이 천장이 왜 그렇게 무서웠는지 모르겠다.',
+ e:{know:3,happy:-3}},
+
+{id:'f_hike', ageMin:40, ageMax:49, weight:5,
+ text:'등산. 정상에서 먹은 김밥이 인생 최고의 요리였다. 밥알이 다 붙어 있었는데도 그랬다.',
+ e:{health:5,happy:5}},
+
+{id:'f_oldlove', ageMin:40, ageMax:48, weight:4,
+ text:'옛 연인의 소식을 들었다. 잘 산다고 했다. 나는 냉장고 문을 한참 열어 두고 있었다.',
+ e:{happy:-2,know:2}},
+
+{id:'f_repay', ageMin:40, ageMax:50, weight:5, cond:function(s){ return !!s.flags.ownHome; },
+ text:'대출 상환 20년. 계산해 보니 마지막 상환일이 내 61번째 생일이었다. 그날이 기다려졌다.',
+ e:{happy:-1,know:2}},
+
+{id:'f_diet', ageMin:40, ageMax:50, weight:4,
+ text:'체중계에 3kg이 늘었다. 2주 동안 계단을 탔다. 1kg이 빠졌고 다시 탔다. 계단은 그대로다.',
+ e:{health:3,happy:-1}},
+
+{id:'f_dog', ageMin:42, ageMax:52, weight:4, cond:function(s){ return !!s.flags.kidBorn; },
+ text:'강아지가 늙었다. 계단을 못 올라온다. 내가 안아서 올린다. 열다섯 살이었다.',
+ e:{rel:5,happy:3}},
+
+{id:'f_director', ageMin:40, ageMax:50, weight:6, cond:function(s){ return !!s.job && s.job.inc > 2000; },
+ text:'부장이 됐다. 회식에서 제일 먼저 들어가서 제일 마지막에 나온다. 계산은 누가 했는지 기억이 안 난다.',
+ e:{money:300,health:-4,rel:2}},
+
+{id:'f_kid_door', ageMin:45, ageMax:54, weight:6, cond:function(s){ return !!s.flags.kidBorn; },
+ text:'아이가 문을 닫는다. 노크를 세 번 했다. 30년 전 내가 그랬다. 복도가 똑같이 조용했다.',
+ e:{happy:-3,rel:3}},
+
+/* ---------- 50 ~ 59 ---------- */
+{id:'g_kid_univ', ageMin:50, ageMax:58, weight:9, cond:function(s){ return !!s.flags.kidBorn; },
+ text:'아이가 대학에 갔다. 등록금을 이체하고 잔액을 확인했다. 남은 돈으로는 이번 달이 빡빡했다.',
+ e:{money:-800,happy:3,rel:2}},
+
+{id:'g_dad_death', ageMin:52, ageMax:62, weight:14, cond:function(s){ return !s.flags.dadGone; },
+ fn:function(s){ s.flags.dadGone = 1; },
+ text:'아버지가 돌아가셨다. 병원비 정산서가 마지막 서류였다. 서류에 아버지 이름이 세 번 나왔다. 서명할 곳이 하나 있었다.',
+ choices:[
+  {label:'유품을 정리한다', e:{happy:-5,rel:5,know:2}, r:'옷 두 봉투, 서류 한 상자, 시계 하나. 시계는 안 가고 아직 내 서랍에 있다.'},
+  {label:'방을 그대로 둔다', e:{happy:-3,know:2}, r:'1년을 그대로 두었다. 1년 뒤 어머니가 조금씩 치우기 시작했다. 아무도 말하지 않았다.'}
+ ]},
+
+{id:'g_friend_death', ageMin:52, ageMax:60, weight:7,
+ text:'동창 하나가 갔다. 단톡방은 하루 종일 조용했고 사흘 뒤 다시 웃긴 영상이 올라왔다. 모두가 그랬다.',
+ e:{happy:-5,rel:2}},
+
+{id:'g_retire_plan', ageMin:55, ageMax:61, weight:8,
+ text:'은퇴가 얼마 남지 않았다. 계산기를 두드릴 일이 많아졌다. 숫자가 잘 안 맞는다.',
+ choices:[
+  {label:'연금을 늘린다', e:{money:-500,happy:3,know:2}, r:'연금저축을 늘렸다. 세액공제가 얼마인지 알아보는 데 사흘을 썼다.'},
+  {label:'부업을 시작한다', e:{money:200,health:-4,happy:2}, r:'주말에 작은 일을 시작했다. 처음으로 받은 부업 수입은 18만 원이었다. 그 18만 원이 월급보다 신기했다.'},
+  {label:'그냥 산다', e:{happy:4,money:-100}, r:'그냥 살기로 했다. 쓸 만큼 쓰고 남으면 남기는 거라고 했다. 적어도 그렇게 말했다.'}
+ ]},
+
+{id:'g_kid_wedding', ageMin:55, ageMax:64, weight:10, cond:function(s){ return !!s.flags.kidBorn && !s.flags.kidWed; },
+ text:'아이 결혼. 축의금 봉투를 두 번 확인했다. 20년 전 친구 결혼식과 같은 봉투였다. 글씨만 달랐다.',
+ fn:function(s){ s.flags.kidWed = 1; },
+ e:{money:-1500,happy:7,rel:3}},
+
+{id:'g_grandkid', ageMin:57, ageMax:66, weight:10, cond:function(s){ return !!s.flags.kidWed; },
+ text:'손주가 생겼다. 이름을 소리 내어 열 번 불렀다. 발음이 자꾸 틀렸다.',
+ e:{happy:9,rel:5}},
+
+{id:'g_body', ageMin:55, ageMax:62, weight:5,
+ text:'무릎이 지금을 알려준다. 계단 내려갈 때 소리가 난다. 올라갈 때는 더 크다.', e:{health:-5}},
+
+{id:'g_swim', ageMin:57, ageMax:64, weight:4,
+ text:'새벽 수영. 같은 시간 같은 사람 다섯. 그중 둘이 어느 날부터 안 나왔다. 아무도 이유를 몰랐다.',
+ e:{health:4,happy:2}},
+
+{id:'g_junior', ageMin:55, ageMax:62, weight:5, cond:function(s){ return !!s.job && s.job.inc > 0; },
+ text:'후배가 내 자리에 앉아 있다. 화가 나야 하는데 대견했다. 그게 더 이상했다.', e:{happy:2,know:2}},
+
+{id:'g_lotto', ageMin:50, ageMax:62, weight:3,
+ text:'로또를 산다. 냉장고에 적힌 번호 다섯 장이 붙어 있다. 올해는 한 장도 안 맞았다.', e:{money:-5,happy:1}},
+
+{id:'g_mom_memory', ageMin:52, ageMax:64, weight:8, cond:function(s){ return !s.flags.momGone; },
+ text:'어머니가 기억을 잊기 시작했다. 내 이름은 아직 기억했다. 어머니가 내 이름을 부르면 대답을 두 번 했다.',
+ e:{happy:-6,rel:5,health:-2}},
+
+{id:'g_retire_day', ageMin:59, ageMax:63, weight:15, cond:function(s){ return !!s.job && s.job.inc > 1500; },
+ text:'정년. 꽃다발과 액자. 액자에는 “노고에 감사”라고 쓰여 있었다. 액자는 창고에 넣었다. 자리가 없었다.',
+ e:{happy:-3,money:500,rel:2}},
+
+/* ---------- 60 ~ 69 ---------- */
+{id:'x_first_morning', ageMin:60, ageMax:66, weight:10,
+ text:'은퇴 후 첫 아침. 일어나서 할 일이 없었다. 평생 이 아침을 기다렸는데, 막상 오니까 시계를 세 번 봤다.',
+ e:{happy:2,know:2}},
+
+{id:'x_hobby', ageMin:60, ageMax:70, weight:8,
+ text:'시간이 생겼다. 문제는 시간이 너무 많다는 것이다. 취미를 하나 골라야 한다고 했다.',
+ choices:[
+  {label:'등산', e:{health:8,happy:5,money:-30}, r:'산을 12개 올랐다. 등산 스틱을 샀다. 더 이상 부끄럽지 않았다.'},
+  {label:'낚시', e:{happy:6,health:2,money:-60}, r:'세 시간을 앉아 있었다. 한 마리 잡았다. 사진을 찍었고 다음 날 다시 갔다.'},
+  {label:'장기', e:{know:4,rel:5,happy:3}, r:'동네 노인정에 갔다. 첫날에 일곱 판 졌다. 석 달 뒤에 한 판 이겼다. 그날 밤에 잠이 안 왔다.'},
+  {label:'서예', e:{know:5,happy:4}, r:'붓을 잡았다. “한결같음”을 썼다. 삐뚤었다. 30장을 더 썼다.'}
+ ]},
+
+{id:'x_spouse', ageMin:63, ageMax:72, weight:7, cond:function(s){ return !!s.flags.married && !s.flags.spouseGone; },
+ text:'배우자가 병원에 다닌다. 대기실 의자가 내 자리로 늘었다. 다른 사람들도 같은 자리에 앉는다.',
+ e:{happy:-4,rel:4,health:-2}},
+
+{id:'x_reunion', ageMin:62, ageMax:70, weight:6,
+ text:'동창회. 이름은 기억나는데 얼굴이 안 맞는다. 세 명이 나를 알아봤고 나는 한 명을 알아봤다.',
+ e:{rel:3,happy:2}},
+
+{id:'x_insurance', ageMin:60, ageMax:70, weight:4,
+ text:'보험을 정리했다. 30년 낸 돈보다 돌려받은 돈이 적었다. 창구 직원이 “다들 그러세요”라고 했다.',
+ e:{money:300,know:2}},
+
+{id:'x_grandkid_school', ageMin:62, ageMax:72, weight:6, cond:function(s){ return !!s.flags.kidWed; },
+ text:'손주를 유치원에 데려다줬다. 40년 전 아들을 데려다주던 길과 같았다. 아이는 손을 잡지 않았다. 뛰어갔다.',
+ e:{happy:6,rel:3}},
+
+{id:'x_mom_death', ageMin:60, ageMax:70, weight:12, cond:function(s){ return !s.flags.momGone; },
+ fn:function(s){ s.flags.momGone = 1; },
+ text:'어머니가 돌아가셨다. 안방이 갑자기 컸다. 냉장고에 반찬이 남아 있었다. 버리지 못해서 일주일을 두었다.',
+ e:{happy:-7,rel:3}},
+
+{id:'x_will', ageMin:65, ageMax:72, weight:7,
+ text:'유언장. 뭘 어떻게 나눌지 종이 앞에 앉았다. 펜을 들었다가 내려놓기를 세 번 했다.',
+ choices:[
+  {label:'공평하게', e:{rel:5,happy:2,know:2}, r:'계산기를 두드려 숫자를 맞췄다. 마지막에 “고맙다”라고 한 줄 썼다. 그 한 줄이 제일 오래 걸렸다.'},
+  {label:'효자에게 더', e:{rel:-4,happy:2}, r:'더 준다고 썼다. 쓰고 나서 그 종이를 다시 꺼내 보지 않았다.'},
+  {label:'아직 안 쓴다', e:{know:2,happy:-2}, r:'서랍에 넣었다. 서랍에는 그런 종이가 세 장 생겼다.'}
+ ]},
+
+{id:'x_country', ageMin:65, ageMax:73, weight:5, cond:function(s){ return s.money > 8000; },
+ text:'전원주택을 샀다. 첫해는 낭만이었다. 둘째 해는 풀과의 전쟁이었다. 풀은 해마다 이겼다.',
+ e:{money:-500,happy:4,health:-2}},
+
+{id:'x_security', ageMin:61, ageMax:70, weight:6, cond:function(s){ return !s.job || s.job.inc <= 0; },
+ text:'아파트 경비실이 사람을 찾았다. 하루 여섯 시간. 게시판을 읽는 게 일이 됐다. 입주민 절반이 나보다 젊었다.',
+ e:{money:400,happy:-2,rel:2}, job:{title:'경비원', inc:1200}},
+
+/* ---------- 70 ~ ---------- */
+{id:'z_morning', ageMin:70, ageMax:80, weight:8,
+ text:'아침에 일어나 커튼을 연다. 살아 있는 게 일이다. 오늘도 했으니 된 것이다.',
+ e:{happy:2,health:-1}},
+
+{id:'z_walk', ageMin:70, ageMax:82, weight:6,
+ text:'30분 걷고 30분 쉰다. 속도에 상관없이 그것도 산행이다. 벤치에 앉아 오는 사람을 본다.',
+ e:{health:2,happy:2}},
+
+{id:'z_spouse_death', ageMin:72, ageMax:90, weight:12, cond:function(s){ return !!s.flags.married && !s.flags.spouseGone; },
+ fn:function(s){ s.flags.spouseGone = 1; },
+ text:'배우자가 먼저 갔다. 집에 돌아오니 전등이 하나만 켜져 있었다. 그 뒤로 저녁을 한 사람분만 하게 된다. 계량이 안 된다.',
+ e:{happy:-10,rel:-4}},
+
+{id:'z_visit', ageMin:70, ageMax:90, weight:7, cond:function(s){ return !!s.flags.kidBorn; },
+ text:'손주들이 왔다. 두 시간 있었다. 그 두 시간에 3년이 줄었다. 갈 때 문 앞에서 세 번 손을 흔들었다.',
+ e:{happy:7,rel:3}},
+
+{id:'z_album', ageMin:70, ageMax:86, weight:6,
+ text:'사진첩을 연다. 어릴 때 얼굴은 기억나는데, 그때 내가 뭘 무서워했는지는 모른다.',
+ e:{know:3,happy:-1}},
+
+{id:'z_oldhouse', ageMin:72, ageMax:90, weight:4,
+ text:'살던 집에 갔다. 없어졌다. 아파트가 들어와 있었다. 경비실에 사진이 걸려 있지도 않았다.',
+ e:{happy:-3,know:2}},
+
+{id:'z_hospital', ageMin:75, ageMax:95, weight:7,
+ text:'병원에 다닌다. 의사가 자꾸 같은 질문을 한다. 나도 자꾸 같은 대답을 한다. 둘 다 서로를 기억하지 못한다.',
+ e:{health:-3,money:-100}},
+
+{id:'z_letter', ageMin:75, ageMax:92, weight:6,
+ text:'자식에게 편지를 쓴다. 펜을 들었는데 첫 줄이 안 써진다. 하고 싶은 말은 많은데 순서가 없다.',
+ choices:[
+  {label:'쓴다', e:{rel:6,happy:3}, r:'두 장을 썼다. “미안하다”가 세 번 나왔다. 봉투에 넣지 않고 책상에 두었다.'},
+  {label:'안 쓴다', e:{know:2,happy:-2}, r:'종이를 접어 서랍에 넣었다. 나중에 누가 읽을 것이다. 그걸로 됐다.'}
+ ]},
+
+{id:'z_birthday', ageMin:75, ageMax:94, weight:6, cond:function(s){ return !!s.flags.kidBorn; },
+ text:'생신. 촛불 아홉 개를 다 못 불었다. 아들이 대신 불었다. 케이크는 너무 달았다.',
+ e:{happy:5,rel:2}},
+
+{id:'z_dream', ageMin:70, ageMax:90, weight:6,
+ text:'꿈에서 어머니가 김밥을 싸고 있었다. 아침 여섯 시였다. 눈을 뜨니 여섯 시였다. 방은 조용했다.',
+ e:{rel:4,happy:3}},
+
+{id:'z_last', ageMin:86, ageMax:108, weight:9,
+ text:'요즘은 하루가 길고 시간이 짧다. 뭘 그렇게 살았나 싶고, 그래도 놓지 않았다.',
+ e:{know:2,happy:2}}
+]);
+
+/* ============================================================
+   엔딩 · 한 줄 평
+   ============================================================ */
+var TEASER_LINES = [
+  '평범함의 고수. 아무 일도 일어나지 않았고, 그게 다행이었다.',
+  '돈은 벌었고 시간은 없었다. 둘 다 후회했다.',
+  '한 번도 이기지 못했지만 한 번도 도망가지 않았다.',
+  '부모님께 못 다 한 말이 남았다. 다들 그렇다.',
+  '웃긴 사람은 오래 산다고들 한다. 사실이었다.',
+  '이름을 남기진 않았지만 밥값은 다 냈다.',
+  '사랑은 서툴렀고, 그래서 더 오래 갔다.',
+  '말년에야 자기가 뭘 좋아하는지 알았다. 늦지 않았다.'
+];
+
+var VERDICTS = [
+  {c:function(s){ return s.money > 150000 && s.stats.happy < 50; }, t:'돈은 벌었고 시간은 없었다. 둘 다 후회했다.'},
+  {c:function(s){ return s.money < 0 && s.stats.rel >= 70; }, t:'빚이 있었지만 빈소에는 사람이 많았다. 그것도 계산이다.'},
+  {c:function(s){ return s.flags.married && s.flags.kid && s.stats.happy >= 70; }, t:'가족이 전부라고 말하는 사람이었다. 실제로 그랬다.'},
+  {c:function(s){ return !s.flags.married && s.stats.know >= 70; }, t:'혼자 남은 게 아니라 혼자 있기로 한 것이다. 차이는 아무도 안 물어봤다.'},
+  {c:function(s){ return s.stats.health <= 30; }, t:'건강을 팔아 돈을 벌고, 돈을 팔아 건강을 샀다. 수수료만 냈다.'},
+  {c:function(s){ return s.stats.rel <= 35; }, t:'말을 아꼈더니 사람이 없었다. 아낀 게 아니라 준 게 없었다.'},
+  {c:function(s){ return s.stats.happy >= 80; }, t:'웃긴 사람은 오래 산다고들 한다. 사실이었다.'},
+  {c:function(s){ return s.stats.know >= 85; }, t:'세상은 그를 몰랐고, 그는 세상을 알 필요가 없었다.'},
+  {c:function(s){ return s.money > 100000 && s.flags.kid; }, t:'남긴 건 아파트 한 채와 자식들. 자식들은 아파트를 먼저 봤다.'},
+  {c:function(s){ return s.money > 100000 && !s.flags.kid; }, t:'돈은 남았고 물려줄 사람이 없었다. 그래서 마지막에 다 썼다. 다 쓰지도 못했다.'},
+  {c:function(s){ return s.flags.edu === '고졸'; }, t:'대학은 안 갔지만 밥값은 다 냈다.'},
+  {c:function(s){ return s.flags.quit && s.stats.happy >= 55; }, t:'한 번은 회사를 그만두었다. 그날이 제일 무서웠고, 제일 후회가 없었다.'},
+  {c:function(s){ return s.flags.married && s.flags.spouseGone; }, t:'한 사람을 오래 사랑했다. 그것으로 충분했다.'},
+  {c:function(s){ return s.flags.kid && s.stats.happy < 50; }, t:'자식에게 다 줬다. 받는 법은 안 가르쳤다. 그것도 유산이다.'},
+  {c:function(s){ return s.stats.rel >= 78; }, t:'남에게 잘했고 자기한테는 못 했다. 아무도 불평하지 않았다. 그게 문제였다.'},
+  {c:function(s){ return s.stats.know <= 40; }, t:'책은 안 읽었고 뉴스는 안 봤다. 그래서 세상에 잘 속았다. 나쁘지 않았다.'},
+  {c:function(s){ return s.age >= 90; }, t:'오래 살았다. 이게 장점인지 단점인지 마지막까지 결론을 못 냈다.'},
+  {c:function(s){ return s.age <= 52; }, t:'짧았다. 대신 급하게 살았다. 아무것도 낭비하지 않았다.'},
+  {c:function(s){ return s.flags.track === '특성화'; }, t:'손으로 벌었다. 그 손이 마지막까지 남았다.'},
+  {c:function(s){ return s.flags.nomarry; }, t:'하지 않은 선택들을 후회하지 않기로 했다. 그게 제일 어려운 일이었다.'},
+  {c:function(s){ return s.flags.nokid; }, t:'아이가 없어서 명절이 조용했다. 조용한 게 좋았다고 스스로에게 말했다.'}
+];
+
+var GENERIC_VERDICTS = [
+  '평범함의 고수. 아무 일도 일어나지 않았고, 그게 다행이었다.',
+  '한 번도 이기지 못했지만 한 번도 도망가지 않았다.',
+  '부모님께 못 다 한 말이 남았다. 다들 그렇다.',
+  '이름을 남기진 않았지만 밥값은 다 냈다.',
+  '사랑은 서툴렀고, 그래서 더 오래 갔다.',
+  '말년에야 자기가 뭘 좋아하는지 알았다. 늦지 않았다.',
+  '세상은 그를 몰랐고, 그는 세상을 알 필요가 없었다.',
+  '산 것도 번 것도 없는데 이상하게 아깝지 않았다.'
+];
+
+function verdictFor(){
+  var hits = [], i;
+  for(i=0;i<VERDICTS.length;i++){ if(VERDICTS[i].c(S)) hits.push(VERDICTS[i].t); }
+  if(hits.length) return pick(hits);
+  return pick(GENERIC_VERDICTS);
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+
+})();
+</script>
+</body>
+</html>
