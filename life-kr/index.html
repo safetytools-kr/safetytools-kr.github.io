@@ -280,7 +280,6 @@ hr.hair{border:none;border-top:1px solid var(--line);margin:20px 0}
     </div>
     <div class="stats" id="stats"></div>
     <div class="log" id="log"></div>
-    <p class="sr-only" id="sr" aria-live="polite"></p>
     <div class="choices" id="choices"></div>
     <div class="ctrls">
       <button id="btn-next" class="btn primary">다음 해</button>
@@ -327,6 +326,8 @@ hr.hair{border:none;border-top:1px solid var(--line);margin:20px 0}
       <button id="btn-past-back" class="btn ghost" style="width:100%;margin-top:18px">돌아가기</button>
     </div>
   </section>
+
+  <p class="sr-only" id="sr" role="status" aria-live="polite"></p>
 
   <div class="peek" id="peek" role="dialog" aria-modal="true" aria-label="남의 인생 엿보기">
     <div class="card">
