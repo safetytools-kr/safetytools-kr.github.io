@@ -11,6 +11,10 @@
 <meta property="og:title" content="인생 한 판">
 <meta property="og:description" content="태어나서 죽을 때까지, 선택은 당신 몫.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://safetytools-kr.github.io/life-kr/hero.png">
+<meta property="og:image:width" content="960">
+<meta property="og:image:height" content="1440">
+<meta property="og:image:alt" content="인생 한 판 일러스트">
 <style>
 :root{
   --paper:#F4EEE2;
@@ -60,7 +64,10 @@ body::before{
   font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--accent);
   margin:0 0 10px;text-transform:uppercase;
 }
-#s-start{justify-content:flex-start;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 44px) 0 calc(env(safe-area-inset-bottom) + 14px)}
+#s-start{justify-content:flex-start;overflow-y:auto;padding:calc(env(safe-area-inset-top) + 18px) 0 calc(env(safe-area-inset-bottom) + 14px)}
+.hero{flex:0 1 auto;width:100%;aspect-ratio:8/5;min-height:150px;max-height:260px;margin:0 0 20px;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#E8DCC6}
+.hero picture{display:block;height:100%}
+.hero img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 8%}
 .start-top h1{
   font-family:Georgia,"Nanum Myeongjo","Apple SD Gothic Neo","Noto Serif KR",serif;
   font-size:clamp(46px,14vw,64px);font-weight:800;line-height:1.02;
@@ -168,6 +175,8 @@ body::before{
 .ctrls .side{display:flex;gap:6px;flex:0 0 auto}
 .ctrls .side .btn{min-width:0;padding:10px 11px;font-size:13px;white-space:nowrap;flex:0 0 auto}
 .ctrls .side .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.ctrls .side .btn.speed{min-width:44px;padding-left:0;padding-right:0;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:0.01em}
+.ctrls .side .btn.speed[data-on="1"]{border-color:var(--accent);color:var(--accent)}
 
 /* ---------- end ---------- */
 #s-end{padding:calc(env(safe-area-inset-top) + 30px) 0 calc(env(safe-area-inset-bottom) + 20px)}
@@ -221,6 +230,10 @@ hr.hair{border:none;border-top:1px solid var(--line);margin:20px 0}
 .peek p.pbody{margin:0;font-size:15.5px;line-height:1.65;word-break:keep-all}
 .peek .pfoot{font-size:11.5px;color:#9A9081;margin:12px 0 0}
 
+@media (max-width:350px){
+  .ctrls .side .btn{padding-left:8px;padding-right:8px}
+  #btn-next{padding-left:10px;padding-right:10px}
+}
 @media (max-width:360px){
   body{font-size:16px}
   .entry p{font-size:16px}
@@ -236,6 +249,12 @@ hr.hair{border:none;border-top:1px solid var(--line);margin:20px 0}
 <div id="app">
 
   <section id="s-start" class="screen on" aria-label="시작 화면">
+    <div class="hero">
+      <picture>
+        <source srcset="./hero.webp" type="image/webp">
+        <img src="./hero.png" alt="인생 한 판 일러스트" width="960" height="1440" fetchpriority="high" decoding="async">
+      </picture>
+    </div>
     <div class="start-top">
       <p class="kicker">한국 인생 시뮬레이터</p>
       <h1>인생 한 판</h1>
@@ -289,6 +308,7 @@ hr.hair{border:none;border-top:1px solid var(--line);margin:20px 0}
       <button id="btn-next" class="btn primary">다음 해</button>
       <div class="side">
         <button id="btn-auto" class="btn ghost" aria-pressed="false">자동</button>
+        <button id="btn-speed" class="btn ghost speed" data-on="0" aria-label="자동 속도 1배, 누르면 2배">1×</button>
         <button id="btn-peek" class="btn ghost">엿보기</button>
       </div>
     </div>
@@ -568,6 +588,13 @@ var DEATH_LINES = [
    ============================================================ */
 var $ = function(id){ return document.getElementById(id); };
 var S = null;
+var AUTO_STEPS = [
+  {label:'1×', ms:1400, spoken:'1배'},
+  {label:'2×', ms:700, spoken:'2배'},
+  {label:'4×', ms:300, spoken:'4배'}
+];
+var KEY_AUTO_SPEED = 'lifeKR.autoSpeed.v1';
+var autoSpeed = 0;
 var autoOn = false, autoT = null;
 
 function rnd(n){ return Math.floor(Math.random()*n); }
@@ -972,8 +999,11 @@ function renderChoices(){
       choose(parseInt(this.getAttribute('data-i'), 10));
     });
   }
-  var next = $('btn-next');
-  if(S.pending){ next.disabled = true; next.textContent = '선택하면 넘어갑니다'; }
+  var next = $('btn-next'), pend = !!S.pending, hideAuto = pend ? 'none' : '';
+  /* 선택지에서는 자동·속도가 할 일이 없어 자리를 비워 준다(버튼 글자가 줄바꿈되지 않도록) */
+  $('btn-auto').style.display = hideAuto;
+  $('btn-speed').style.display = hideAuto;
+  if(pend){ next.disabled = true; next.textContent = '선택하면 넘어갑니다'; }
   else if(S.dead){ next.disabled = false; next.textContent = '인생 마무리'; }
   else { next.disabled = false; next.textContent = '다음 해'; }
 }
@@ -987,9 +1017,33 @@ function renderAll(){
 
 /* ---------- 자동 진행 ---------- */
 function setAuto(v){
+  if(v && S && S.dead) v = false;   /* 사망 뒤에는 자동이 켜진 채로 남지 않게 */
   autoOn = !!v;
   $('btn-auto').setAttribute('aria-pressed', autoOn ? 'true' : 'false');
   if(!autoOn) clearTimeout(autoT); else scheduleAuto();
+}
+function autoMs(){ return AUTO_STEPS[autoSpeed].ms; }
+function renderSpeed(){
+  var b = $('btn-speed');
+  if(!b) return;
+  var cur = AUTO_STEPS[autoSpeed], nxt = AUTO_STEPS[(autoSpeed + 1) % AUTO_STEPS.length];
+  b.textContent = cur.label;
+  b.setAttribute('data-on', autoSpeed ? '1' : '0');
+  b.setAttribute('aria-label', '자동 속도 ' + cur.spoken + ', 누르면 ' + nxt.spoken);
+  b.setAttribute('title', '자동 속도 ' + cur.label);
+}
+function loadAutoSpeed(){
+  var v = lsGet(KEY_AUTO_SPEED, 0);
+  var i = (typeof v === 'number' && v === Math.floor(v)) ? v : 0;
+  if(i < 0 || i >= AUTO_STEPS.length) i = 0;
+  autoSpeed = i;
+  renderSpeed();
+}
+function cycleAutoSpeed(){
+  autoSpeed = (autoSpeed + 1) % AUTO_STEPS.length;
+  lsSet(KEY_AUTO_SPEED, autoSpeed);
+  renderSpeed();
+  if(autoOn) scheduleAuto();
 }
 function scheduleAuto(){
   clearTimeout(autoT);
@@ -997,7 +1051,7 @@ function scheduleAuto(){
   autoT = setTimeout(function(){
     if(!S || S.dead || S.pending) return;
     advance();
-  }, 1400);
+  }, autoMs());
 }
 
 /* ---------- 엿보기 ---------- */
@@ -1158,6 +1212,7 @@ function drawProfile(){
 
 /* ---------- 초기화 ---------- */
 function init(){
+  loadAutoSpeed();
   refreshStart();
   $('btn-birth').addEventListener('click', function(){
     drawProfile();
@@ -1175,6 +1230,7 @@ function init(){
     advance();
   });
   $('btn-auto').addEventListener('click', function(){ setAuto(!autoOn); });
+  $('btn-speed').addEventListener('click', cycleAutoSpeed);
   $('btn-peek').addEventListener('click', openPeek);
   $('peek').addEventListener('click', closePeek);
   $('btn-again').addEventListener('click', function(){
