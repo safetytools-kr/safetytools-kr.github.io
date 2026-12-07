@@ -49,6 +49,8 @@ body::before{
 .screen{display:none;flex:1;min-height:0;flex-direction:column}
 .screen.on{display:flex;animation:fadein .34s ease both}
 .screen.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:24px}
+.screen.scroll > *{flex:0 0 auto}
+#s-birth > *{flex-shrink:0}
 @keyframes fadein{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
 /* ---------- start ---------- */
@@ -112,9 +114,10 @@ body::before{
 .bname{font-size:38px;font-weight:800;letter-spacing:-0.03em;line-height:1.1;margin:0 0 4px}
 .bmeta{font-size:13.5px;color:var(--sub);margin:0 0 18px}
 .facts{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
-.facts li{display:flex;justify-content:space-between;gap:14px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.facts li{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px;align-items:start}
 .facts .k{color:var(--sub);font-size:13.5px;white-space:nowrap;flex:0 0 auto;padding-top:2px}
-.facts .v{font-weight:600;text-align:right;word-break:keep-all}
+.facts .v{font-weight:600;text-align:left;word-break:keep-all}
+.facts .v em{display:block;font-style:normal;font-weight:400;color:var(--sub);font-size:13px;line-height:1.5;margin-top:3px}
 .note{font-size:14px;color:#4A4238;margin:14px 2px 0;word-break:keep-all;line-height:1.6}
 .note b{color:var(--accent)}
 
@@ -136,8 +139,8 @@ body::before{
 .st.low .track i{background:var(--bad)}
 .log{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:6px 2px 8px;scrollbar-width:none}
 .log::-webkit-scrollbar{width:0}
-.entry{margin:0 0 16px;opacity:.38;transition:opacity .45s ease}
-.entry.last{opacity:1}
+.entry{margin:0 0 16px;opacity:.5;transition:opacity .45s ease}
+.entry.last,.entry.prev{opacity:1}
 .entry .yh{font-size:11.5px;color:var(--sub);letter-spacing:.04em;margin:0 0 5px;font-variant-numeric:tabular-nums}
 .entry p{margin:0 0 8px;font-size:17px;line-height:1.66;word-break:keep-all;color:#211C15}
 .entry.result{opacity:.9;border-left:2px solid var(--accent);padding-left:12px;margin-top:-4px}
@@ -158,7 +161,7 @@ body::before{
 .ctrls{display:flex;gap:8px;align-items:stretch;padding-top:6px}
 .ctrls .btn{flex:1}
 .ctrls .side{display:flex;gap:6px;flex:0 0 auto}
-.ctrls .side .btn{min-width:0;padding:10px 12px;font-size:13px}
+.ctrls .side .btn{min-width:0;padding:10px 11px;font-size:13px;white-space:nowrap;flex:0 0 auto}
 .ctrls .side .btn[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
 
 /* ---------- end ---------- */
@@ -307,7 +310,6 @@ hr.hair{border:none;border-top:1px solid var(--line);margin:20px 0}
         <button id="btn-copy" class="btn ghost">결과 복사</button>
         <button id="btn-past2" class="btn ghost">전생 기록</button>
       </div>
-      <button id="btn-pastlives" class="linkish" hidden>전생 기록</button>
     </div>
     <hr class="hair">
     <p class="tiny muted">실제 인물·단체와 무관한 가상 이야기입니다. 15세 이용가.<br>선택과 기록은 이 브라우저에만 남습니다.</p>
@@ -930,8 +932,8 @@ function renderStats(){
 function renderLog(){
   var list = S.entries.slice(-16), html = '', i, j;
   for(i=0;i<list.length;i++){
-    var en = list[i], last = (i === list.length - 1);
-    html += '<div class="entry' + (last ? ' last' : '') + ' ' + en.kind + '">';
+    var en = list[i], last = (i === list.length - 1), prev = (i === list.length - 2);
+    html += '<div class="entry' + (last ? ' last' : (prev ? ' prev' : '')) + ' ' + en.kind + '">';
     if(en.header) html += '<div class="yh">' + esc(en.header) + '</div>';
     for(j=0;j<en.lines.length;j++) html += '<p>' + esc(en.lines[j]) + '</p>';
     html += '</div>';
@@ -1129,8 +1131,8 @@ function drawProfile(){
   $('b-meta').textContent = p.gender + ' · ' + p.birthYear + '년 ' + p.birthMonth + '월 ' + p.birthDay + '일 · ' + p.region.name;
   var sibs = p.sibs.length ? p.sibs.join(', ') : '외동';
   $('b-facts').innerHTML =
-    '<li><span class="k">사는 곳</span><span class="v">' + esc(p.region.name) + '<br><span style="font-weight:400;color:#7C7263;font-size:13px">' + esc(p.region.home) + '</span></span></li>' +
-    '<li><span class="k">집안 형편</span><span class="v">' + p.home.key + '<br><span style="font-weight:400;color:#7C7263;font-size:13px">' + esc(p.home.desc) + '</span></span></li>' +
+    '<li><span class="k">사는 곳</span><span class="v">' + esc(p.region.name) + '<em>' + esc(p.region.home) + '</em></span></li>' +
+    '<li><span class="k">집안 형편</span><span class="v">' + p.home.key + '<em>' + esc(p.home.desc) + '</em></span></li>' +
     '<li><span class="k">부모 직업</span><span class="v">' + esc(p.parentJob) + '</span></li>' +
     '<li><span class="k">형제</span><span class="v">' + esc(sibs) + '</span></li>' +
     '<li><span class="k">타고난 것</span><span class="v">' + esc(p.trait.n) + '</span></li>';
