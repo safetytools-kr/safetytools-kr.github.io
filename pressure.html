@@ -592,7 +592,8 @@
   function num(v, d) {
     if (!isFinite(v)) return '-';
     var s = v.toFixed(d == null ? 3 : d);
-    return s.replace(/\.?0+$/, function (m) { return m.indexOf('.') === 0 ? '' : m; });
+    if (s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    return s;
   }
   function numFixed(v, d) {
     if (!isFinite(v)) return '-';
