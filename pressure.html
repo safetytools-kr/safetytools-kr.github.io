@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>압력용기 안전검사 대상 판정기 | 세이프티툴즈 SafetyTools</title>
+  <meta name="description" content="설계압력·사용압력과 내용적(또는 동체 안지름·길이)을 입력하면 산업안전보건법 시행령 제78조제1항제5호, 안전검사 절차에 관한 고시 별표1 제5호 기준으로 압력용기 안전검사 대상 여부를 판정합니다. 검사 주기(최초 3년·이후 2년·PSM 4년)와 검사 범위도 함께 확인하세요. 무료.">
+  <meta name="keywords" content="압력용기, 안전검사, 안전검사 대상, 압력용기 안전검사, 설계압력, 사용압력, 내용적, 안전검사 주기, 공정안전보고서, PSM, 산업안전보건법 제93조, 별표1 제5호, 압력용기 판정, 안전검사 절차에 관한 고시">
+  <meta name="author" content="SafetyTools">
+  <meta name="naver-site-verification" content="f81363db5ac560be8457c3b7a4648926fcea162b" />
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#10b981">
+  <link rel="canonical" href="https://safetytools-kr.github.io/pressure.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="세이프티툴즈 SafetyTools">
+  <meta property="og:title" content="압력용기 안전검사 대상 판정기 | 세이프티툴즈">
+  <meta property="og:description" content="설계압력·사용압력·내용적만 넣으면 압력용기 안전검사 대상 여부를 법령 기준으로 판정하고 검사 주기·범위까지 보여 줍니다.">
+  <meta property="og:url" content="https://safetytools-kr.github.io/pressure.html">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="압력용기 안전검사 대상 판정기 | 세이프티툴즈">
+  <meta name="twitter:description" content="설계압력·사용압력·내용적으로 압력용기 안전검사 대상 여부를 판정하고 검사 주기와 범위를 확인하세요.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "압력용기 안전검사 대상 판정기",
+    "url": "https://safetytools-kr.github.io/pressure.html",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "ko-KR",
+    "description": "설계압력·사용압력과 내용적을 입력하면 산업안전보건법 시행령 제78조제1항제5호 및 안전검사 절차에 관한 고시 별표1 제5호 기준으로 압력용기의 안전검사 대상 여부를 판정하고, 검사 주기와 검사 범위를 안내하는 무료 도구입니다.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+    "isPartOf": { "@type": "WebSite", "name": "세이프티툴즈 SafetyTools", "url": "https://safetytools-kr.github.io/" }
+  }
+  </script>
+  <style>
+    :root {
+      --primary: #10b981;
+      --primary-dark: #059669;
+      --primary-light: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --blue: #2563eb;
+      --blue-light: #eff6ff;
+      --blue-border: #bfdbfe;
+      --amber: #b45309;
+      --amber-light: #fffbeb;
+      --amber-border: #fde68a;
+      --slate-50: #f8fafc;
+      --slate-100: #f1f5f9;
+      --slate-200: #e2e8f0;
+      --slate-300: #cbd5e1;
+      --slate-400: #94a3b8;
+      --slate-500: #64748b;
+      --slate-600: #475569;
+      --slate-700: #334155;
+      --slate-800: #1e293b;
+      --slate-900: #0f172a;
+      --red: #ef4444;
+      --red-light: #fef2f2;
+      --red-border: #fecaca;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+      --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.07), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-800);
+      line-height: 1.55;
+      padding-bottom: calc(40px + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
+    header { background: white; border-bottom: 1px solid var(--slate-200); position: sticky; top: 0; z-index: 50; }
+    .header-inner { max-width: 900px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--slate-900); }
+    .brand-icon { width: 34px; height: 34px; display: grid; place-items: center; background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: 10px; font-size: 18px; }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.2px; }
+    .brand-badge { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 700; color: var(--primary-dark); background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: 9999px; padding: 2px 8px; vertical-align: middle; }
+    .nav-tabs { display: flex; gap: 6px; background: white; padding: 0 12px 10px; overflow-x: auto; max-width: 900px; margin: 0 auto; }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .nav-tabs a {
+      flex: 0 0 auto; text-decoration: none; font-size: 13px; font-weight: 600; color: var(--slate-600);
+      background: var(--slate-100); border: 1px solid var(--slate-200); border-radius: 9999px; padding: 7px 13px;
+    }
+    .nav-tabs a.active { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
+    .hero { margin: 4px 0 14px; }
+    .hero h1 { font-size: 22px; line-height: 1.35; letter-spacing: -0.5px; color: var(--slate-900); }
+    .hero p { margin-top: 8px; font-size: 14px; color: var(--slate-600); }
+    .card { background: white; border: 1px solid var(--slate-200); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 16px; margin-bottom: 14px; }
+    .card-title { font-size: 15px; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 7px; }
+    .card-desc { margin-top: 6px; font-size: 13px; color: var(--slate-500); }
+    .notice {
+      background: var(--amber-light); border: 1px solid var(--amber-border); border-radius: var(--radius);
+      padding: 12px 14px; font-size: 12.5px; color: #78350f; margin-bottom: 14px;
+    }
+    .notice b { color: #7c2d12; }
+    .notice ul { margin: 6px 0 0 16px; }
+    .notice li { margin-top: 3px; }
+    .muted { color: var(--slate-500); font-size: 12px; }
+    /* 입력 요소 */
+    .field { margin-top: 12px; }
+    .lbl { display: block; font-size: 12.5px; font-weight: 700; color: var(--slate-600); margin-bottom: 6px; }
+    .lbl small { font-weight: 600; color: var(--slate-400); }
+    .inp {
+      width: 100%; font-family: inherit; font-size: 15px; font-weight: 700; color: var(--slate-900);
+      background: white; border: 1px solid var(--slate-300); border-radius: 10px; padding: 11px 12px;
+    }
+    .inp:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    select.inp { font-weight: 600; font-size: 14px; padding-right: 8px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row { display: flex; gap: 8px; align-items: stretch; }
+    .row .inp { flex: 1 1 auto; min-width: 0; }
+    .row .suffix { flex: 0 0 auto; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; color: var(--slate-500); background: var(--slate-100); border: 1px solid var(--slate-200); border-radius: 10px; padding: 0 10px; }
+    .seg { display: inline-flex; border: 1px solid var(--slate-200); border-radius: 10px; overflow: hidden; background: var(--slate-100); }
+    .seg button {
+      appearance: none; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700;
+      color: var(--slate-600); padding: 9px 14px; cursor: pointer;
+    }
+    .seg button.on { background: white; color: var(--slate-900); box-shadow: var(--shadow-sm); }
+    .opts { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .opt {
+      display: flex; gap: 9px; align-items: flex-start; cursor: pointer;
+      border: 1px solid var(--slate-200); border-radius: 10px; padding: 10px 12px; background: white;
+      font-size: 13.5px; color: var(--slate-700); transition: border-color .12s, background .12s;
+    }
+    .opt input { margin-top: 3px; accent-color: var(--primary); flex: 0 0 auto; }
+    .opt b { color: var(--slate-900); font-weight: 700; }
+    .opt small { display: block; margin-top: 2px; color: var(--slate-500); font-size: 12px; line-height: 1.45; }
+    .opt.on { border-color: var(--primary-border); background: var(--primary-light); }
+    .chks { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+    .chk {
+      display: flex; gap: 9px; align-items: flex-start; cursor: pointer;
+      border: 1px solid var(--slate-200); border-radius: 10px; padding: 10px 12px; background: white;
+      font-size: 13px; color: var(--slate-700); line-height: 1.5;
+    }
+    .chk input { margin-top: 2px; accent-color: var(--primary); flex: 0 0 auto; }
+    .chk small { display: block; margin-top: 2px; color: var(--slate-500); font-size: 11.5px; }
+    .chk.on { border-color: var(--primary-border); background: var(--primary-light); }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+    .btn {
+      appearance: none; border: 1px solid var(--slate-200); background: white; color: var(--slate-700);
+      border-radius: 10px; padding: 9px 13px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+    }
+    .btn:hover { border-color: var(--slate-300); background: var(--slate-50); }
+    /* 결과 */
+    .badge-big {
+      display: flex; align-items: center; gap: 10px; border-radius: var(--radius); padding: 14px 16px;
+      font-size: 17px; font-weight: 900; letter-spacing: -0.3px; border: 1px solid;
+    }
+    .badge-big .ico { font-size: 22px; }
+    .badge-big.subject { background: var(--red-light); border-color: var(--red-border); color: #b91c1c; }
+    .badge-big.excluded { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
+    .badge-big.other { background: var(--amber-light); border-color: var(--amber-border); color: var(--amber); }
+    .badge-big .sub { display: block; font-size: 11.5px; font-weight: 700; opacity: .8; margin-top: 2px; letter-spacing: 0; }
+    .kv { display: grid; grid-template-columns: 128px 1fr; gap: 6px 10px; font-size: 13px; }
+    .kv dt { color: var(--slate-500); font-weight: 700; }
+    .kv dd { color: var(--slate-800); }
+    .sec-h { margin-top: 16px; font-size: 13px; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 6px; }
+    .reasons { margin: 8px 0 0 0; list-style: none; display: flex; flex-direction: column; gap: 8px; }
+    .reasons li { border-left: 3px solid var(--slate-300); padding: 2px 0 2px 10px; font-size: 13px; color: var(--slate-700); line-height: 1.6; }
+    .reasons li.r-excl { border-color: var(--primary); }
+    .reasons li.r-subject { border-color: var(--red); }
+    .reasons li.r-other { border-color: #f59e0b; }
+    .reasons .clause { display: inline-block; font-size: 11px; font-weight: 800; color: var(--slate-500); background: var(--slate-100); border: 1px solid var(--slate-200); border-radius: 6px; padding: 1px 6px; margin-right: 5px; }
+    .tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+    .tbl th, .tbl td { border: 1px solid var(--slate-200); padding: 7px 9px; text-align: left; vertical-align: top; line-height: 1.5; }
+    .tbl th { background: var(--slate-50); font-weight: 800; color: var(--slate-700); white-space: nowrap; }
+    .tbl td.c { white-space: nowrap; font-weight: 800; }
+    .tbl td.pass { color: var(--primary-dark); }
+    .tbl td.fail { color: #b91c1c; }
+    .tbl td.chk2 { color: var(--amber); }
+    .pill { display: inline-block; font-size: 11px; font-weight: 800; border-radius: 9999px; padding: 2px 9px; border: 1px solid; }
+    .pill.ok { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
+    .pill.no { background: var(--red-light); border-color: var(--red-border); color: #b91c1c; }
+    .pill.mid { background: var(--amber-light); border-color: var(--amber-border); color: var(--amber); }
+    .pill.info { background: var(--blue-light); border-color: var(--blue-border); color: var(--blue); }
+    .warnbox { margin-top: 12px; background: var(--amber-light); border: 1px solid var(--amber-border); color: #78350f; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; line-height: 1.6; }
+    .legal-none {
+      margin-top: 10px; background: #fff7ed; border: 1px solid #fdba74; border-left: 4px solid #ea580c;
+      border-radius: 10px; padding: 11px 13px; font-size: 12.5px; line-height: 1.65; color: #7c2d12;
+    }
+    .legal-none .hd { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 900; color: #c2410c; margin-bottom: 4px; letter-spacing: -0.2px; }
+    .legal-none b { color: #9a3412; }
+    .errbox { margin-top: 12px; background: var(--red-light); border: 1px solid var(--red-border); color: #991b1b; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; }
+    .cycle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .cycle { border: 1px solid var(--slate-200); border-radius: 10px; padding: 10px 12px; background: var(--slate-50); }
+    .cycle .t { font-size: 11.5px; font-weight: 800; color: var(--slate-500); }
+    .cycle .v { font-size: 14px; font-weight: 800; color: var(--slate-900); margin-top: 3px; }
+    .cycle .s { font-size: 11.5px; color: var(--slate-500); margin-top: 2px; }
+    .cycle.psm { background: var(--blue-light); border-color: var(--blue-border); }
+    .cycle.psm .v { color: var(--blue); }
+    ul.dot { margin: 8px 0 0 18px; font-size: 12.5px; color: var(--slate-600); line-height: 1.75; }
+    ul.dot li { margin-top: 2px; }
+    .prose { font-size: 13px; color: var(--slate-600); line-height: 1.8; }
+    .prose p { margin-top: 9px; }
+    .prose p:first-child { margin-top: 0; }
+    .prose b { color: var(--slate-800); }
+    .prose h3 { font-size: 13.5px; font-weight: 800; color: var(--slate-900); margin-top: 16px; }
+    .site-footer { max-width: 900px; margin: 8px auto 0; padding: 18px 16px 28px; border-top: 1px solid var(--slate-200); font-size: 12px; line-height: 1.8; color: var(--slate-500); }
+    .site-footer a { color: var(--slate-600); text-decoration: none; border-bottom: 1px solid var(--slate-300); }
+    .site-footer a:hover { color: var(--primary-dark); }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; font-weight: 600; }
+    @media (max-width: 560px) {
+      .hero h1 { font-size: 19px; }
+      .kv { grid-template-columns: 108px 1fr; }
+      .grid-2 { grid-template-columns: 1fr; }
+      .cycle-grid { grid-template-columns: 1fr; }
+      .badge-big { font-size: 15.5px; }
+      .tbl { font-size: 12px; }
+    }
+  </style>
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P74R8VQV7W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-P74R8VQV7W');
+  </script>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="/" class="brand">
+      <div class="brand-icon">⛑️</div>
+      <div>
+        <span class="brand-title">SafetyTools</span>
+        <span class="brand-badge">산안 실무 도구</span>
+      </div>
+    </a>
+    <span style="font-size:12px;color:var(--slate-400);">압력용기 판정</span>
+  </div>
+  <nav class="nav-tabs">
+    <a href="/">📊 계산기·진단</a>
+    <a href="hood.html">📷 후드·플랜지 분석</a>
+    <a href="pressure.html" class="active">🏺 압력용기 안전검사</a>
+    <a href="inquiry.html">✉️ 건의·문의</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <section class="hero">
+    <h1>압력용기 안전검사 대상 판정기</h1>
+    <p>설계압력·사용압력과 <b>내용적</b>(또는 동체 안지름·길이)을 넣으면 <b>산업안전보건법상 안전검사 대상인지</b> 바로 판정합니다. 대상이면 <b>검사 주기(최초 3년·이후 2년 / PSM 4년)</b>와 검사 범위까지 함께 보여 줍니다.</p>
+  </section>
+
+  <div class="notice" role="note">
+    <b>꼭 읽어 주세요</b>
+    <ul>
+      <li>이 판정은 <b>산업안전보건법 제93조</b>, 같은 법 시행령 제78조제1항제5호, 시행규칙 제126조, 고용노동부 고시 <b>「안전검사 절차에 관한 고시」(제2026-50호) 별표 1 제5호</b>의 규격 기준을 그대로 계산한 <b>참고용 결과</b>입니다.</li>
+      <li>실제 적용에서는 설계도면·용기 명판의 <b>설계압력(MAWP)</b>과 운전 조건을 확인하고, 최종 판단은 <b>안전검사기관(한국산업안전보건공단 등)</b>과 관할 고용노동관서의 확인을 거치세요.</li>
+      <li>입력값은 서버로 전송되지 않고 <b>브라우저 안에서만</b> 계산됩니다.</li>
+    </ul>
+  </div>
+
+  <!-- 1. 취급 유체 -->
+  <div class="card">
+    <div class="card-title">1️⃣ 취급 유체</div>
+    <div class="card-desc">별표 1 제5호 가목은 <b>화학공정 유체취급 용기</b>와 <b>그 밖의 공정에 사용하는 용기(공기 또는 질소취급용기)</b>를 대상으로 합니다. 먼저 어떤 유체를 담는 용기인지 고르세요.</div>
+    <div class="opts" id="fluidGroup">
+      <label class="opt"><input type="radio" name="fluid" value="chem" checked>
+        <span><b>화학공정 유체</b><small>증발·흡수·증류·건조·흡착 등 화학공정에서 유체를 저장·분리·이송·혼합하는 탑류, 반응기, 열교환기, 저장용기 등 (위험물질 취급 포함)</small></span>
+      </label>
+      <label class="opt"><input type="radio" name="fluid" value="air">
+        <span><b>공기 · 질소</b><small>에어리시버(공기탱크), 질소 저장탱크 등 그 밖의 공정에서 공기 또는 질소를 취급하는 용기</small></span>
+      </label>
+      <label class="opt"><input type="radio" name="fluid" value="water60">
+        <span><b>60℃ 이하의 물만 취급</b><small>사용온도 60℃ 이하의 물만 담는 용기 (인화점 85℃ 이상 수용액에 미량 첨가제가 섞인 경우 포함) → 별표 1 제5호 가목 4)로 제외</small></span>
+      </label>
+      <label class="opt"><input type="radio" name="fluid" value="other">
+        <span><b>기타(물 60℃ 초과 · 스팀 · 오일 등)</b><small>위 어디에도 해당하지 않는 유체 → 산안법 별표 1 제5호 가목의 적용 범위 밖. 「에너지이용 합리화법」·「고압가스 안전관리법」 등 다른 법령 검사 대상 여부를 확인하세요.</small></span>
+      </label>
+    </div>
+  </div>
+
+  <!-- 2. 압력 -->
+  <div class="card">
+    <div class="card-title">2️⃣ 압력</div>
+    <div class="card-desc">명판이나 설계도면에 적힌 값을 넣으세요. 단위는 언제든 바꿀 수 있고, 값은 자동으로 환산됩니다. <b>1 MPa ≈ 10.197 kgf/㎠</b></div>
+    <div class="field">
+      <span class="lbl">압력 단위</span>
+      <div class="seg" id="unitSeg">
+        <button type="button" data-unit="mpa" class="on">MPa</button>
+        <button type="button" data-unit="kgf">kgf/㎠</button>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="field">
+        <label class="lbl" for="dp">설계압력 <small>(게이지 압력)</small></label>
+        <div class="row">
+          <input class="inp" id="dp" type="number" inputmode="decimal" step="any" min="0" placeholder="예: 0.5">
+          <span class="suffix" id="dpUnit">MPa</span>
+        </div>
+      </div>
+      <div class="field">
+        <label class="lbl" for="up">사용압력 <small>(운전 압력)</small></label>
+        <div class="row">
+          <input class="inp" id="up" type="number" inputmode="decimal" step="any" min="0" placeholder="예: 0.4">
+          <span class="suffix" id="upUnit">MPa</span>
+        </div>
+      </div>
+    </div>
+    <div class="muted" style="margin-top:8px;">
+      판정 기준: 설계압력 <b>0.2 MPa 초과</b>이면 대상 검토, 사용압력 <b>2 kgf/㎠(=약 0.196 MPa) 미만</b>이면 제외. 사용압력을 비우면 설계압력과 같은 값으로 계산합니다.
+    </div>
+  </div>
+
+  <!-- 3. 내용적 -->
+  <div class="card">
+    <div class="card-title">3️⃣ 용기 크기 · 내용적</div>
+    <div class="card-desc">내용적을 직접 넣거나, 동체 치수로 계산할 수 있습니다. 제외 조건 14)의 <b>사용압력 × 내용적</b> 판정에 쓰입니다.</div>
+    <div class="field">
+      <span class="lbl">입력 방법</span>
+      <div class="seg" id="volSeg">
+        <button type="button" data-mode="direct" class="on">내용적 직접 입력</button>
+        <button type="button" data-mode="dim">치수로 계산</button>
+      </div>
+    </div>
+
+    <div id="volDirect">
+      <div class="field">
+        <label class="lbl" for="vol">내용적</label>
+        <div class="row" style="max-width:320px;">
+          <input class="inp" id="vol" type="number" inputmode="decimal" step="any" min="0" placeholder="예: 0.5">
+          <select class="inp" id="volUnit" style="width:88px;flex:0 0 auto;"><option value="m3">m³</option><option value="l">L</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div id="volDim" style="display:none;">
+      <div class="grid-2">
+        <div class="field">
+          <label class="lbl" for="dia">동체 안지름 <small>(내경)</small></label>
+          <div class="row"><input class="inp" id="dia" type="number" inputmode="decimal" step="any" min="0" placeholder="예: 800"><span class="suffix">mm</span></div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="len">동체 길이 <small>(직관부)</small></label>
+          <div class="row"><input class="inp" id="len" type="number" inputmode="decimal" step="any" min="0" placeholder="예: 1500"><span class="suffix">mm</span></div>
+        </div>
+      </div>
+      <div class="chks">
+        <label class="chk"><input type="checkbox" id="heads"><span>경판(헤드) 2개 포함 — 2:1 타원형으로 가정해 체적을 더합니다.<small>실제 내용적은 경판 형상(접시형·2:1 타원형·반구형)에 따라 달라집니다. 정확한 값은 용기 도면의 내용적을 직접 입력하세요.</small></span></label>
+      </div>
+      <div class="muted" id="dimOut" style="margin-top:8px;">동체 치수를 입력하면 내용적을 계산합니다.</div>
+    </div>
+  </div>
+
+  <!-- 4. 제외 조건 -->
+  <div class="card">
+    <div class="card-title">4️⃣ 제외 조건 확인</div>
+    <div class="card-desc">해당되는 항목이 있으면 대부분 검사 대상에서 빠집니다. 모르면 그대로 두세요.</div>
+
+    <div class="field">
+      <label class="lbl" for="vtype">용기 형태 · 용도</label>
+      <select class="inp" id="vtype">
+        <option value="normal">일반 압력용기(탱크·반응기·열교환기 등)</option>
+        <option value="plate">판형(plate type) 열교환기</option>
+        <option value="fin">핀형(fin type) 공기냉각기</option>
+        <option value="accum">축압기(accumulator)</option>
+        <option value="cyl">유압·수압·공압 실린더 / 오일 주입·배출기</option>
+        <option value="mini">소형 공기압축기(왕복동 압축장치 일체형)의 구성품</option>
+        <option value="tank">차량용 탱크로리</option>
+        <option value="human">사람을 수용하는 압력용기</option>
+        <option value="carry">제품을 담아 판매·공급하는 운반용 용기</option>
+        <option value="pipe">배관 및 배관구성품(유량 계측·제어 목적)</option>
+        <option value="sil">소음기 · 스트레이너(필터 포함)</option>
+        <option value="nuke">원자력 용기</option>
+        <option value="cond">수냉식 관형 응축기</option>
+        <option value="heater">공정용 직화식 튜브형 가열기</option>
+        <option value="exp">산업용 이외에서 사용하는 밀폐형 팽창탱크</option>
+        <option value="comp">안전검사 대상 기계·기구의 구성품</option>
+      </select>
+    </div>
+
+    <div class="chks">
+      <label class="chk"><input type="checkbox" id="c150"><span>가장 큰 치수가 <b>150 mm 이하</b>입니다 — 안지름·폭·높이·단면 대각선 중 가장 큰 값 (관을 쓰는 경우 호칭지름 150A 이하).<small>별표 1 제5호 가목 1) — 용기 길이·압력과 무관하게 제외</small></span></label>
+      <label class="chk"><input type="checkbox" id="compo"><span><b>기계·기구의 구성품</b>입니다.<small>별표 1 제5호 가목 14) 가) — 사용압력×내용적이 0.1 미만일 때만 제외</small></span></label>
+      <label class="chk"><input type="checkbox" id="aux"><span><b>펌프·압축기 등 가압장치의 부속설비</b>로서 밀봉·윤활·열교환 목적입니다.<small>별표 1 제5호 가목 14) 나) — 사용압력×내용적이 0.1 미만일 때만 제외</small></span></label>
+      <label class="chk"><input type="checkbox" id="process"><span>취급유체가 <b>해당 공정의 유체이거나 안전보건규칙 별표 1의 위험물질</b>입니다.<small>위 14) 가)·나)의 제외가 적용되지 않습니다(제외 배제). 이 경우 작은 구성품이라도 검사 대상이 될 수 있습니다.</small></span></label>
+      <label class="chk"><input type="checkbox" id="otherLaw"><span><b>「고압가스 안전관리법」 등 다른 법령</b>에서 안전성을 확인받았거나 제외되는 용기입니다.<small>별표 1 제5호 가목 21) — 산안법 안전검사 대상에서는 빠지지만, 해당 법령의 검사 의무는 따로 확인해야 합니다.</small></span></label>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn" data-preset="air">예시: 에어리시버</button>
+      <button type="button" class="btn" data-preset="plate">예시: 판형 열교환기</button>
+      <button type="button" class="btn" data-preset="cyl">예시: 유압 실린더</button>
+      <button type="button" class="btn" data-preset="reset">↺ 초기화</button>
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div class="card" id="resultCard">
+    <div class="card-title">✅ 판정 결과</div>
+    <div class="muted" id="needInput" style="margin-top:8px;">설계압력과 내용적을 입력하면 판정이 표시됩니다. (사용압력은 비우면 설계압력으로 계산)</div>
+
+    <div id="out" style="display:none;">
+      <div class="badge-big" id="badge"><span class="ico">🏺</span><span id="badgeText">-</span></div>
+
+      <div class="legal-none">
+        <div class="hd">⚖️ 이 판정에는 법적 효력이 없습니다</div>
+        본 판정 결과는 입력값을 바탕으로 한 <b>참고용 자가진단이며, 법적 효력이 없습니다.</b> 실제 안전검사 대상 여부와 타법(고압가스 안전관리법·에너지이용 합리화법 등) 적용·면제 여부는 <b>안전보건공단(KOSHA)</b> 또는 공인 안전검사기관의 공식 확인을 받으시기 바랍니다.
+      </div>
+
+      <dl class="kv" style="margin-top:14px;">
+        <dt>사용압력 × 내용적</dt><dd id="pvOut">-</dd>
+        <dt>설계압력</dt><dd id="dpOut">-</dd>
+        <dt>내용적</dt><dd id="volOut">-</dd>
+      </dl>
+
+      <div class="sec-h">📌 판정 근거</div>
+      <ul class="reasons" id="reasons"></ul>
+
+      <div class="sec-h">🔎 조건별 점검</div>
+      <table class="tbl" id="condTbl">
+        <thead><tr><th>확인 항목</th><th>기준</th><th>결과</th></tr></thead>
+        <tbody></tbody>
+      </table>
+
+      <div id="subjectBox" style="display:none;">
+        <div class="sec-h">🗓️ 안전검사 주기 <span class="pill info">시행규칙 제126조제1항제3호</span></div>
+        <div class="cycle-grid">
+          <div class="cycle"><div class="t">최초 안전검사</div><div class="v">설치 완료일부터 3년 이내</div><div class="s">사업장에 설치가 끝난 날부터 기산</div></div>
+          <div class="cycle"><div class="t">이후 정기 검사</div><div class="v">2년마다</div><div class="s">최초 검사일 기준 2년 주기</div></div>
+          <div class="cycle psm"><div class="t">공정안전보고서(PSM) 제출·확인 압력용기</div><div class="v">4년마다</div><div class="s">공정안전보고서를 제출해 확인을 받은 압력용기</div></div>
+          <div class="cycle"><div class="t">검사 합격 후</div><div class="v">합격표시 부착</div><div class="s">시행규칙 별표 16의 방법으로 표시</div></div>
+        </div>
+
+        <div class="sec-h">📐 검사 범위 <span class="pill info">별표 1 제5호 나목</span></div>
+        <ul class="dot">
+          <li>용접 접속으로 외부 배관과 연결된 경우 — <b>첫 번째 원주방향 용접이음까지</b></li>
+          <li>나사 접속으로 연결된 경우 — <b>첫 번째 나사이음까지</b></li>
+          <li>플랜지 접속으로 연결된 경우 — <b>첫 번째 플랜지면까지</b></li>
+          <li>부착물을 직접 내압부에 용접하는 경우 — <b>그 용접 이음부까지</b></li>
+          <li>맨홀·핸드홀 등 압력을 받는 <b>덮개판, 용접이음, 볼트·너트, 개스킷</b> 포함</li>
+        </ul>
+        <div class="warnbox">
+          안전검사는 고용노동부장관이 지정한 <b>안전검사기관</b>에서 받습니다. 검사 시 설계도면, 제작·설치 관련 서류, 압력계·안전밸브 등 부속설비 상태를 함께 확인하므로 미리 준비하세요.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 법령 요약 -->
+  <div class="card">
+    <div class="card-title">📚 법령 원문 요약 — 압력용기(별표 1 제5호)</div>
+    <div class="prose">
+      <p><b>가. 대상</b> — 화학공정 유체취급용기 또는 그 밖의 공정에 사용하는 용기(공기 또는 질소취급용기)로서 <b>설계압력이 게이지 압력으로 0.2 MPa(2 kgf/㎠)을 초과</b>하는 경우. 다만 다음 중 어느 하나에 해당하는 용기는 제외합니다.</p>
+    </div>
+    <table class="tbl">
+      <thead><tr><th style="width:52px;">호</th><th>제외되는 용기</th></tr></thead>
+      <tbody>
+        <tr><td class="c">1)</td><td>용기의 길이·압력과 관계없이 <b>안지름·폭·높이·단면 대각선 길이가 150 mm 이하</b>(관을 쓰는 경우 호칭지름 150A 이하)인 용기</td></tr>
+        <tr><td class="c">2)</td><td><b>원자력 용기</b></td></tr>
+        <tr><td class="c">3)</td><td><b>수냉식 관형 응축기</b>(동체측에 냉각수가 흐르고 관측 사용압력이 동체측보다 낮은 경우)</td></tr>
+        <tr><td class="c">4)</td><td><b>사용온도 60℃ 이하의 물만 취급하는 용기</b>(대기압하에서 수용액 인화점이 85℃ 이상이면 물에 미량의 첨가제가 있어도 됨)</td></tr>
+        <tr><td class="c">5)</td><td><b>판형(plate type) 열교환기</b></td></tr>
+        <tr><td class="c">6)</td><td><b>핀형(fin type) 공기냉각기</b></td></tr>
+        <tr><td class="c">7)</td><td><b>축압기(accumulator)</b></td></tr>
+        <tr><td class="c">8)</td><td><b>유압·수압·공압 실린더 및 오일 주입·배출기</b></td></tr>
+        <tr><td class="c">9)</td><td><b>사람을 수용하는 압력용기</b></td></tr>
+        <tr><td class="c">10)</td><td><b>차량용 탱크로리</b></td></tr>
+        <tr><td class="c">11)</td><td><b>배관</b> 및 유량 계측·제어 등 목적으로 사용되는 <b>배관구성품</b></td></tr>
+        <tr><td class="c">12)</td><td><b>소음기·스트레이너(필터 포함)</b>로서 ① 플랜지 부착용 용접부 이외에 용접이음매가 없는 것 또는 ② 동체 바깥지름 320 mm 이하이면서 배관접속부 호칭지름이 동체 바깥지름의 1/2 이상인 것</td></tr>
+        <tr><td class="c">13)</td><td>기계·기구의 일부가 압력용기의 <b>동체·경판 등 압력을 받는 부분</b>을 이루는 것</td></tr>
+        <tr><td class="c">14)</td><td><b>사용압력(MPa) × 내용적(㎥) &lt; 0.1</b>인 것으로서 ① <b>기계·기구의 구성품</b>이거나 ② <b>펌프·압축기 등 가압장치의 부속설비</b>로서 밀봉·윤활·열교환 목적인 것(취급유체가 해당 공정의 유체 또는 안전보건규칙 별표 1의 위험물질이 아닌 경우에 한함)</td></tr>
+        <tr><td class="c">15)</td><td><b>제품을 담아 판매·공급하는 것을 목적으로 하는 운반용 용기</b></td></tr>
+        <tr><td class="c">16)</td><td><b>공정용 직화식 튜브형 가열기</b></td></tr>
+        <tr><td class="c">17)</td><td><b>산업용 이외에서 사용하는 밀폐형 팽창탱크</b></td></tr>
+        <tr><td class="c">18)</td><td><b>안전검사 대상 기계·기구의 구성품</b>인 것</td></tr>
+        <tr><td class="c">19)</td><td><b>소형 공기압축기</b>(압력용기 상부에 왕복동 압축장치를 고정·부착한 형태)의 <b>구성품</b>인 것</td></tr>
+        <tr><td class="c">20)</td><td><b>사용압력이 2 kgf/㎠ 미만</b>(약 0.196 MPa)인 압력용기</td></tr>
+        <tr><td class="c">21)</td><td><b>「고압가스 안전관리법」 등 다른 법령</b>에서 안전성을 확인받거나 제외된 용기</td></tr>
+      </tbody>
+    </table>
+    <div class="muted" style="margin-top:8px;">근거: 「산업안전보건법」 제93조 · 같은 법 시행령 제78조제1항제5호 · 같은 법 시행규칙 제126조 · 고용노동부 고시 「안전검사 절차에 관한 고시」(제2026-50호) 별표 1 제5호</div>
+  </div>
+
+  <!-- 검사 주기 -->
+  <div class="card">
+    <div class="card-title">🗓️ 압력용기 안전검사 주기 정리</div>
+    <table class="tbl">
+      <thead><tr><th>구분</th><th>최초 검사</th><th>이후 검사</th></tr></thead>
+      <tbody>
+        <tr><td class="c">일반 압력용기</td><td>사업장에 <b>설치가 끝난 날부터 3년 이내</b></td><td><b>2년마다</b></td></tr>
+        <tr><td class="c">공정안전보고서(PSM) 제출·확인 압력용기</td><td colspan="2"><b>4년마다</b> (시행규칙 제126조제1항제3호 괄호)</td></tr>
+      </tbody>
+    </table>
+    <div class="prose">
+      <p>검사 주기는 <b>크레인·리프트처럼 사용 이력이 아니라 설치 시점</b>을 기준으로 삼습니다. 중고 용기를 옮겨 설치한 경우에도 <b>현 사업장에 설치가 끝난 날</b>부터 기산하는 것이 원칙이므로, 이전 사용 이력과 무관하게 최초 검사를 받아야 합니다. 검사를 받지 않고 사용하면 법 제93조 위반으로 과태료·사용중지 명령 대상이 될 수 있습니다.</p>
+    </div>
+  </div>
+
+  <!-- 헷갈리는 사례 -->
+  <div class="card">
+    <div class="card-title">🧭 자주 헷갈리는 판정 사례</div>
+    <div class="prose">
+      <h3>1. 에어리시버(공기탱크) — 대상</h3>
+      <p>공기를 담는 용기는 「그 밖의 공정에 사용하는 용기(공기 또는 질소취급용기)」에 해당합니다. 설계압력이 0.2 MPa를 넘고 사용압력이 2 kgf/㎠ 이상이면 검사 대상입니다. 예: 설계압력 0.9 MPa, 사용압력 0.8 MPa, 내용적 1 ㎥ → 사용압력×내용적 0.8 MPa·㎥로 0.1 이상이므로 <b>대상</b>.</p>
+      <h3>2. 판형 열교환기 — 제외</h3>
+      <p>아무리 압력이 높아도 <b>판형(plate type) 열교환기는 별표 1 제5호 가목 5)로 제외</b>됩니다. 다만 판형이 아닌 <b>원통 다관형(쉘앤튜브) 열교환기</b>는 제외 목록에 없으므로 대상이 될 수 있습니다. 형태 명칭을 정확히 확인하세요.</p>
+      <h3>3. 유압·공압 실린더 — 제외</h3>
+      <p>실린더는 8)로 제외됩니다. 실린더에 붙은 작은 어큐뮬레이터(축압기)도 7)로 제외되지만, <b>공정 유체를 저장하는 별도 압력용기</b>는 별개로 판정해야 합니다.</p>
+      <h3>4. 사용압력×내용적이 0.1 미만인 부속설비 — 조건부 제외</h3>
+      <p>펌프·압축기의 밀봉·윤활·열교환용 소형 용기는 14)로 제외되지만, <b>취급유체가 공정 유체이거나 위험물질이면 제외되지 않습니다.</b> 예: 사용압력 0.4 MPa, 내용적 0.1 ㎥(0.04 MPa·㎥)라도 공정 유체를 담으면 <b>대상</b>입니다.</p>
+      <h3>5. 60℃ 이하 냉각수 탱크 — 제외</h3>
+      <p>사용온도 60℃ 이하의 물만 담으면 4)로 제외됩니다. 그러나 <b>같은 탱크라도 60℃를 넘는 온수</b>나 스팀을 쓰면 이 제외가 적용되지 않으므로, 산안법 적용 범위와 「에너지이용 합리화법」 검사 대상 여부를 함께 확인하세요.</p>
+      <h3>6. 고압가스 용기 — 타법 확인</h3>
+      <p>「고압가스 안전관리법」에 따라 안전성을 확인받거나 제외되는 용기는 21)로 산안법 안전검사 대상에서 빠집니다. 다만 고압가스법상의 검사·재검사 주기는 별도로 지켜야 합니다.</p>
+    </div>
+  </div>
+
+  <!-- 주의사항 -->
+  <div class="card">
+    <div class="card-title">⚠️ 주의사항</div>
+    <div class="legal-none" style="margin-top:10px;">
+      <div class="hd">⚖️ 법적 효력 안내</div>
+      본 판정 결과는 입력값을 바탕으로 한 <b>참고용 자가진단이며, 법적 효력이 없습니다.</b> 실제 안전검사 대상 여부와 타법(고압가스 안전관리법·에너지이용 합리화법 등) 적용·면제 여부는 <b>안전보건공단(KOSHA)</b> 또는 공인 안전검사기관의 공식 확인을 받으시기 바랍니다.
+    </div>
+    <ul class="dot">
+      <li><b>설계압력과 사용압력을 구분</b>하세요. 대상 여부는 <b>설계압력</b>(0.2 MPa 초과)으로, 사용압력 기준 제외(20호)와 0.1 MPa·㎥ 판정은 <b>사용압력</b>으로 봅니다.</li>
+      <li>고시는 설계압력 기준을 <b>0.2 MPa</b>, 사용압력 기준을 <b>2 kgf/㎠</b>로 적고 있습니다. 2 kgf/㎠는 약 0.196 MPa이라 <b>0.196~0.2 MPa 구간</b>에서는 표기 단위에 따라 판정이 갈릴 수 있으므로, 이 구간은 검사기관에 확인하는 것이 안전합니다.</li>
+      <li>내용적은 <b>용기 내부 체적(경판 포함)</b>입니다. 동체 치수로 계산한 값은 근사치이므로, 도면·명판의 내용적을 우선 사용하세요.</li>
+      <li>여기서 판정하는 것은 <b>산업안전보건법상 안전검사 대상 여부</b>입니다. 안전인증·자율안전확인 대상 여부, 「고압가스 안전관리법」·「에너지이용 합리화법」 검사 대상 여부는 별개로 확인해야 합니다.</li>
+      <li>이 도구의 결과는 일반적 기준에 따른 <b>참고 자료이며 법적 효력이 없습니다.</b> 최종 판단은 <b>안전보건공단(KOSHA)·안전검사기관과 관할 고용노동관서의 유권해석</b>에 따릅니다.</li>
+    </ul>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="/">홈</a>
+    <a href="hood.html">후드·플랜지 분석</a>
+    <a href="pressure.html">압력용기 안전검사</a>
+    <a href="inquiry.html">건의·문의</a>
+    <a href="privacy.html">개인정보처리방침</a>
+  </div>
+  <div id="today-visitors" class="visitor-line" hidden style="margin-bottom:6px;">오늘 방문 <b id="today-count">0</b>명</div>
+  <div>본 사이트의 판정 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다.</div>
+  <div>© 2026 SafetyTools. All rights reserved.</div>
+</footer>
+
+<script src="assets/site.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  /* 1 MPa = 10.197162 kgf/㎠ */
+  var KG = 10.197162;
+  var UP_MIN_MPA = 2 / KG;   // 2 kgf/㎠ ≈ 0.19613 MPa (별표1 제5호 가목 20호)
+  var DP_MIN_MPA = 0.2;      // 0.2 MPa 초과 (별표1 제5호 가목 본문)
+  var PV_MIN = 0.1;          // 사용압력(MPa) × 내용적(㎥)
+
+  var state = {
+    fluid: 'chem',
+    unit: 'mpa',
+    volMode: 'direct'
+  };
+
+  var TYPE_EXCL = {
+    plate:  { no: '5)',  name: '판형(plate type) 열교환기' },
+    fin:    { no: '6)',  name: '핀형(fin type) 공기냉각기' },
+    accum:  { no: '7)',  name: '축압기(accumulator)' },
+    cyl:    { no: '8)',  name: '유압·수압·공압 실린더 또는 오일 주입·배출기' },
+    mini:   { no: '19)', name: '소형 공기압축기(왕복동 압축장치 일체형)의 구성품' },
+    tank:   { no: '10)', name: '차량용 탱크로리' },
+    human:  { no: '9)',  name: '사람을 수용하는 압력용기' },
+    carry:  { no: '15)', name: '제품을 담아 판매·공급하는 운반용 용기' },
+    pipe:   { no: '11)', name: '배관 및 배관구성품' },
+    sil:    { no: '12)', name: '소음기·스트레이너(필터 포함)' },
+    nuke:   { no: '2)',  name: '원자력 용기' },
+    cond:   { no: '3)',  name: '수냉식 관형 응축기' },
+    heater: { no: '16)', name: '공정용 직화식 튜브형 가열기' },
+    exp:    { no: '17)', name: '산업용 이외에서 사용하는 밀폐형 팽창탱크' },
+    comp:   { no: '18)', name: '안전검사 대상 기계·구기·기구의 구성품' }
+  };
+  TYPE_EXCL.comp.name = '안전검사 대상 기계·기구의 구성품';
+
+  function $(id) { return document.getElementById(id); }
+  function val(id) { var v = parseFloat($(id).value); return isFinite(v) ? v : NaN; }
+  function num(v, d) {
+    if (!isFinite(v)) return '-';
+    var s = v.toFixed(d == null ? 3 : d);
+    return s.replace(/\.?0+$/, function (m) { return m.indexOf('.') === 0 ? '' : m; });
+  }
+  function numFixed(v, d) {
+    if (!isFinite(v)) return '-';
+    return v.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+
+  /* ---------------- 단위 ---------------- */
+  function toMPa(v) { return state.unit === 'mpa' ? v : v / KG; }
+  function fromMPa(v) { return state.unit === 'mpa' ? v : v * KG; }
+  function unitLabel() { return state.unit === 'mpa' ? 'MPa' : 'kgf/㎠'; }
+
+  function pressureToDisplay(v) {
+    /* 현재 단위로 보기 좋게 반올림 (입력칸 값은 건드리지 않음) */
+    if (!isFinite(v)) return '-';
+    if (state.unit === 'mpa') return num(v, 3) + ' MPa';
+    return num(v, 2) + ' kgf/㎠';
+  }
+
+  /* ---------------- 내용적 ---------------- */
+  function volumeM3() {
+    if (state.volMode === 'direct') {
+      var v = val('vol');
+      if (!isFinite(v) || v <= 0) return null;
+      return $('volUnit').value === 'm3' ? v : v / 1000;
+    }
+    var d = val('dia'), l = val('len');
+    if (!isFinite(d) || d <= 0 || !isFinite(l) || l <= 0) return null;
+    var D = d / 1000, L = l / 1000;
+    var vol = Math.PI / 4 * D * D * L;
+    if ($('heads').checked) vol += 2 * (Math.PI * Math.pow(D, 3) / 24);
+    return vol;
+  }
+
+  /* ---------------- 판정 ---------------- */
+  function judge() {
+    var dpIn = val('dp'), upIn = val('up');
+    var VOL = volumeM3();
+    if (!isFinite(dpIn) || dpIn <= 0 || VOL === null) return null;
+
+    var DPM = toMPa(dpIn);
+    var upGiven = isFinite(upIn) && upIn > 0;
+    var UPM = upGiven ? toMPa(upIn) : DPM;
+    var PV = UPM * VOL;
+
+    var type = $('vtype').value;
+    var c150 = $('c150').checked;
+    var compo = $('compo').checked;
+    var aux = $('aux').checked;
+    var process = $('process').checked;
+    var otherLaw = $('otherLaw').checked;
+
+    var reasons = [];      // {kind:'excl'|'subject'|'other', clause:'', text:''}
+    var rows = [];         // {label, crit, verdict:'pass'|'fail'|'chk', note}
+    var badge = 'subject'; // subject | excluded | other
+    var push = function (kind, clause, text) { reasons.push({ kind: kind, clause: clause, text: text }); };
+
+    /* 1) 취급 유체 */
+    if (state.fluid === 'water60') {
+      badge = 'excluded';
+      push('excl', '가목 4)', '사용온도 60℃ 이하의 물만 취급하는 용기(대기압하 수용액 인화점 85℃ 이상인 경우 미량 첨가제 포함)는 안전검사 대상에서 제외됩니다.');
+      rows.push({ label: '취급 유체', crit: '화학공정 유체·공기·질소', verdict: 'fail', note: '60℃ 이하의 물만 취급 → 제외' });
+    } else if (state.fluid === 'other') {
+      if (badge === 'subject') badge = 'other';
+      push('other', '가목 본문', '화학공정 유체나 공기·질소취급 용기가 아니면 별표 1 제5호 가목의 대상 범위에 들지 않습니다. 물 60℃ 초과·스팀·오일 등은 「에너지이용 합리화법」·「고압가스 안전관리법」 등 다른 법령의 검사 대상일 수 있으니 확인이 필요합니다.');
+      rows.push({ label: '취급 유체', crit: '화학공정 유체·공기·질소', verdict: 'chk', note: '적용 범위 밖 → 다른 법령 확인' });
+    } else {
+      rows.push({ label: '취급 유체', crit: '화학공정 유체·공기·질소', verdict: 'pass', note: state.fluid === 'chem' ? '화학공정 유체취급 용기' : '공기·질소취급 용기' });
+    }
+
+    /* 2) 설계압력 */
+    if (DPM > DP_MIN_MPA) {
+      rows.push({ label: '설계압력', crit: '0.2 MPa 초과', verdict: 'pass', note: pressureToDisplay(DPM) + ' → 초과' });
+    } else {
+      if (badge === 'subject') badge = 'excluded';
+      push('excl', '가목 본문', '설계압력 ' + pressureToDisplay(DPM) + '은(는) 게이지 압력 0.2 MPa(2 kgf/㎠)를 초과하지 않아 압력용기 안전검사 대상 범위에 들지 않습니다.');
+      rows.push({ label: '설계압력', crit: '0.2 MPa 초과', verdict: 'fail', note: pressureToDisplay(DPM) + ' → 미달' });
+    }
+
+    /* 3) 사용압력 */
+    if (UPM < UP_MIN_MPA - 1e-9) {
+      if (badge === 'subject') badge = 'excluded';
+      push('excl', '가목 20)', '사용압력 ' + pressureToDisplay(UPM) + '은(는) 2 kgf/㎠(=약 0.196 MPa) 미만이므로 제외됩니다.');
+      rows.push({ label: '사용압력', crit: '2 kgf/㎠ 이상', verdict: 'fail', note: pressureToDisplay(UPM) + (upGiven ? ' → 미만' : ' (설계압력으로 계산) → 미만') });
+    } else {
+      rows.push({ label: '사용압력', crit: '2 kgf/㎠ 이상', verdict: 'pass', note: pressureToDisplay(UPM) + (upGiven ? '' : ' (설계압력으로 대체)') });
+    }
+
+    /* 4) 최소 치수 150mm */
+    if (c150) {
+      if (badge === 'subject') badge = 'excluded';
+      push('excl', '가목 1)', '안지름·폭·높이·단면 대각선 길이가 150 mm(관은 호칭지름 150A) 이하인 용기는 용기의 길이·압력과 관계없이 제외됩니다.');
+      rows.push({ label: '최소 치수', crit: '150 mm 초과', verdict: 'fail', note: '150 mm 이하 → 제외' });
+    } else {
+      rows.push({ label: '최소 치수', crit: '150 mm 초과', verdict: 'pass', note: '150 mm 이하 아님' });
+    }
+
+    /* 5) 형태·용도 */
+    var tx = TYPE_EXCL[type];
+    if (tx) {
+      if (badge === 'subject') badge = 'excluded';
+      push('excl', '가목 ' + tx.no, tx.name + '은(는) 별표 1 제5호 가목 ' + tx.no + '에 따라 검사 대상에서 제외됩니다.');
+      rows.push({ label: '형태·용도', crit: '제외 대상 형태가 아님', verdict: 'fail', note: tx.name + ' → 제외' });
+    } else {
+      rows.push({ label: '형태·용도', crit: '제외 대상 형태가 아님', verdict: 'pass', note: '일반 압력용기' });
+    }
+
+    /* 6) 사용압력 × 내용적 */
+    var pvTxt = num(UPM, 3) + ' MPa × ' + num(VOL, 3) + ' ㎥ = ' + num(PV, 3) + ' MPa·㎥';
+    var small = PV < PV_MIN;
+    var partOk = (compo || aux) && !process;
+    if (small && partOk) {
+      if (badge === 'subject') badge = 'excluded';
+      push('excl', '가목 14)', '사용압력×내용적이 ' + num(PV, 3) + ' MPa·㎥로 0.1 미만이고, ' +
+        (compo ? '기계·기구의 구성품' : '') + (compo && aux ? '이면서 ' : '') + (aux ? '펌프·압축기 등 가압장치의 부속설비(밀봉·윤활·열교환 목적)' : '') +
+        '에 해당하며 취급유체가 공정 유체·위험물질이 아니므로 제외됩니다.');
+      rows.push({ label: '사용압력×내용적', crit: '0.1 MPa·㎥ 이상이면 검토', verdict: 'fail', note: pvTxt + ' → 0.1 미만 + 구성품/부속설비 → 제외' });
+    } else if (small && (compo || aux) && process) {
+      rows.push({ label: '사용압력×내용적', crit: '0.1 MPa·㎥ 이상이면 검토', verdict: 'chk', note: pvTxt + ' → 0.1 미만이지만 공정 유체·위험물질 취급이라 14) 제외 배제' });
+      push('other', '가목 14) 단서', '사용압력×내용적은 0.1 미만이지만 취급유체가 해당 공정의 유체 또는 위험물질이어서 14)의 제외가 적용되지 않습니다. 구성품·부속설비라도 검사 대상이 될 수 있으니 검사기관 확인이 필요합니다.');
+    } else {
+      rows.push({ label: '사용압력×내용적', crit: '0.1 MPa·㎥ 미만이면 14) 검토', verdict: 'pass', note: pvTxt + ' → 0.1 이상' });
+    }
+
+    /* 7) 다른 법령 */
+    if (otherLaw) {
+      if (badge !== 'other') {
+        if (badge === 'subject') badge = 'other';
+      }
+      push('other', '가목 21)', '「고압가스 안전관리법」 등 다른 법령에서 안전성을 확인받거나 제외되는 용기는 산안법 안전검사 대상에서는 빠집니다. 다만 해당 법령의 검사·재검사 주기는 별도로 확인해야 합니다.');
+      rows.push({ label: '다른 법령 적용', crit: '타법 검사 대상 아님', verdict: 'chk', note: '타법 적용 → 산안법 대상 제외, 타법 검사 확인' });
+    } else {
+      rows.push({ label: '다른 법령 적용', crit: '타법 검사 대상 아님', verdict: 'pass', note: '해당 없음' });
+    }
+
+    if (badge === 'subject') {
+      push('subject', '가목 본문', '설계압력이 0.2 MPa를 초과하고, 위 제외 항목 중 어느 것에도 해당하지 않아 <b>안전검사 대상</b>입니다.');
+    }
+
+    return {
+      badge: badge, reasons: reasons, rows: rows,
+      DPM: DPM, UPM: UPM, VOL: VOL, PV: PV, upGiven: upGiven,
+      edge: (DPM > UP_MIN_MPA && DPM <= DP_MIN_MPA + 1e-9) || (UPM > UP_MIN_MPA && UPM <= DP_MIN_MPA + 1e-9)
+    };
+  }
+
+  /* ---------------- 화면 반영 ---------------- */
+  var BADGE = {
+    subject:  { cls: 'subject',  ico: '⚠️', text: '안전검사 대상', sub: '설치 3년 이내 최초 검사 · 이후 2년마다(PSM 4년)' },
+    excluded: { cls: 'excluded', ico: '✅', text: '안전검사 대상 제외', sub: '아래 근거 조항으로 제외됩니다' },
+    other:    { cls: 'other',     ico: '🔁', text: '타법 확인 필요(고압가스법 등)', sub: '산안법 안전검사 대상과 별개로 다른 법령 검사 여부를 확인하세요' }
+  };
+
+  function render() {
+    /* 단위 표시 */
+    $('dpUnit').textContent = unitLabel();
+    $('upUnit').textContent = unitLabel();
+
+    /* 치수 모드 안내 */
+    if (state.volMode === 'dim') {
+      var v = volumeM3();
+      $('dimOut').innerHTML = v === null
+        ? '동체 치수를 입력하면 내용적을 계산합니다.'
+        : '계산된 내용적: <b style="color:var(--slate-800)">' + num(v, 4) + ' ㎥</b> (' + numFixed(v * 1000, 1) + ' L)' + ($('heads').checked ? ' — 동체 + 2:1 타원형 경판 2개' : ' — 동체(직관부)만');
+    }
+
+    var r = judge();
+    if (!r) {
+      $('needInput').style.display = 'block';
+      $('out').style.display = 'none';
+      return;
+    }
+    $('needInput').style.display = 'none';
+    $('out').style.display = 'block';
+
+    var b = BADGE[r.badge];
+    var badgeEl = $('badge');
+    badgeEl.className = 'badge-big ' + b.cls;
+    badgeEl.innerHTML = '<span class="ico">' + b.ico + '</span><span>' + b.text + '<span class="sub">' + b.sub + '</span></span>';
+
+    $('pvOut').innerHTML = '<b>' + num(r.PV, 3) + '</b> MPa·㎥ <span class="muted">(사용압력 ' + num(r.UPM, 3) + ' MPa × 내용적 ' + num(r.VOL, 3) + ' ㎥)</span>' +
+      (r.PV < PV_MIN ? ' <span class="pill mid">0.1 미만</span>' : ' <span class="pill ok">0.1 이상</span>');
+    $('dpOut').textContent = pressureToDisplay(r.DPM) + (state.unit === 'mpa' ? ' (≈ ' + num(r.DPM * KG, 2) + ' kgf/㎠)' : ' (≈ ' + num(r.DPM, 3) + ' MPa)');
+    $('volOut').textContent = num(r.VOL, 4) + ' ㎥ (' + numFixed(r.VOL * 1000, 1) + ' L)';
+
+    var ul = $('reasons');
+    ul.innerHTML = '';
+    r.reasons.forEach(function (x) {
+      var li = document.createElement('li');
+      li.className = 'r-' + x.kind;
+      li.innerHTML = '<span class="clause">' + x.clause + '</span>' + x.text;
+      ul.appendChild(li);
+    });
+    if (r.edge) {
+      var li2 = document.createElement('li');
+      li2.className = 'r-other';
+      li2.innerHTML = '<span class="clause">경계값</span>입력값이 0.196~0.2 MPa 구간에 있어 고시의 2 kgf/㎠(0.196 MPa) 기준과 0.2 MPa 표기가 갈릴 수 있습니다. 검사기관에 확인하세요.';
+      ul.appendChild(li2);
+    }
+
+    var tb = $('condTbl').querySelector('tbody');
+    tb.innerHTML = '';
+    r.rows.forEach(function (row) {
+      var tr = document.createElement('tr');
+      var vd = row.verdict === 'pass' ? '<span class="pill ok">통과</span>'
+             : row.verdict === 'fail' ? '<span class="pill no">제외</span>'
+             : '<span class="pill mid">확인</span>';
+      var cls = row.verdict === 'pass' ? 'pass' : row.verdict === 'fail' ? 'fail' : 'chk2';
+      tr.innerHTML = '<td>' + row.label + '</td><td class="muted">' + row.crit + '</td><td class="' + cls + '">' + vd + '<div style="font-weight:600;color:var(--slate-600);font-size:11.5px;margin-top:3px;white-space:normal;">' + row.note + '</div></td>';
+      tb.appendChild(tr);
+    });
+
+    $('subjectBox').style.display = r.badge === 'subject' ? 'block' : 'none';
+  }
+
+  /* ---------------- 이벤트 ---------------- */
+  function syncOpts() {
+    document.querySelectorAll('.opt').forEach(function (lab) {
+      var inp = lab.querySelector('input');
+      lab.classList.toggle('on', !!inp && inp.checked);
+    });
+    document.querySelectorAll('.chk').forEach(function (lab) {
+      var inp = lab.querySelector('input');
+      lab.classList.toggle('on', !!inp && inp.checked);
+    });
+  }
+
+  document.querySelectorAll('input[name="fluid"]').forEach(function (inp) {
+    inp.addEventListener('change', function () {
+      state.fluid = inp.value;
+      syncOpts(); render();
+    });
+  });
+
+  $('unitSeg').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-unit]');
+    if (!btn) return;
+    var next = btn.getAttribute('data-unit');
+    if (next === state.unit) return;
+    /* 입력값을 새 단위로 환산해 그대로 보여 줌 */
+    ['dp', 'up'].forEach(function (id) {
+      var v = parseFloat($(id).value);
+      if (isFinite(v) && v > 0) {
+        var mpa = toMPa(v);
+        var conv = next === 'mpa' ? mpa : mpa * KG;
+        $(id).value = String(Math.round(conv * 1000) / 1000);
+      }
+    });
+    state.unit = next;
+    this.querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-unit') === next);
+    });
+    render();
+  });
+
+  $('volSeg').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-mode]');
+    if (!btn) return;
+    state.volMode = btn.getAttribute('data-mode');
+    this.querySelectorAll('button').forEach(function (b) {
+      b.classList.toggle('on', b.getAttribute('data-mode') === state.volMode);
+    });
+    $('volDirect').style.display = state.volMode === 'direct' ? 'block' : 'none';
+    $('volDim').style.display = state.volMode === 'dim' ? 'block' : 'none';
+    render();
+  });
+
+  ['dp', 'up', 'vol', 'dia', 'len'].forEach(function (id) {
+    $(id).addEventListener('input', render);
+  });
+  ['volUnit', 'vtype'].forEach(function (id) {
+    $(id).addEventListener('change', render);
+  });
+  ['heads', 'c150', 'compo', 'aux', 'process', 'otherLaw'].forEach(function (id) {
+    $(id).addEventListener('change', function () { syncOpts(); render(); });
+  });
+
+  /* 예시 채우기 */
+  var PRESETS = {
+    air:   { fluid: 'air', unit: 'mpa', dp: 0.9, up: 0.8, vol: 1, volUnit: 'm3', type: 'normal', c150: false, compo: false, aux: false, process: false, otherLaw: false },
+    plate: { fluid: 'chem', unit: 'mpa', dp: 1.0, up: 0.9, vol: 0.12, volUnit: 'm3', type: 'plate', c150: false, compo: false, aux: false, process: false, otherLaw: false },
+    cyl:   { fluid: 'air', unit: 'mpa', dp: 1.5, up: 1.2, vol: 0.004, volUnit: 'm3', type: 'cyl', c150: false, compo: false, aux: false, process: false, otherLaw: false }
+  };
+
+  document.querySelectorAll('button[data-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-preset');
+      if (key === 'reset') {
+        $('dp').value = ''; $('up').value = ''; $('vol').value = '';
+        $('dia').value = ''; $('len').value = '';
+        $('volUnit').value = 'm3'; $('vtype').value = 'normal';
+        ['heads', 'c150', 'compo', 'aux', 'process', 'otherLaw'].forEach(function (id) { $(id).checked = false; });
+        document.querySelector('input[name="fluid"][value="chem"]').checked = true;
+        state.fluid = 'chem';
+        state.unit = 'mpa';
+        $('unitSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-unit') === 'mpa'); });
+        state.volMode = 'direct';
+        $('volSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === 'direct'); });
+        $('volDirect').style.display = 'block'; $('volDim').style.display = 'none';
+        syncOpts(); render();
+        return;
+      }
+      var p = PRESETS[key];
+      if (!p) return;
+      $('dp').value = p.dp; $('up').value = p.up;
+      $('vol').value = p.vol; $('volUnit').value = p.volUnit;
+      $('vtype').value = p.type;
+      $('c150').checked = p.c150; $('compo').checked = p.compo; $('aux').checked = p.aux;
+      $('process').checked = p.process; $('otherLaw').checked = p.otherLaw;
+      document.querySelector('input[name="fluid"][value="' + p.fluid + '"]').checked = true;
+      state.fluid = p.fluid;
+      state.unit = 'mpa';
+      $('unitSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-unit') === 'mpa'); });
+      state.volMode = 'direct';
+      $('volSeg').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-mode') === 'direct'); });
+      $('volDirect').style.display = 'block'; $('volDim').style.display = 'none';
+      syncOpts(); render();
+      $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
+
+  syncOpts();
+  render();
+})();
+</script>
+</body>
+</html>
