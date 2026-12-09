@@ -656,15 +656,17 @@
     var reasons = [];      // {kind:'excl'|'subject'|'other', clause:'', text:''}
     var rows = [];         // {label, crit, verdict:'pass'|'fail'|'chk', note}
     var badge = 'subject'; // subject | excluded | other
+    var defExcl = false;   // 확정 제외 사유(설계·사용압력, 치수, 형태, 14호)
+    var softOther = false; // 적용범위 밖 또는 다른 법령 확인 필요
     var push = function (kind, clause, text) { reasons.push({ kind: kind, clause: clause, text: text }); };
 
     /* 1) 취급 유체 */
     if (state.fluid === 'water60') {
-      badge = 'excluded';
+      defExcl = true;
       push('excl', '가목 4)', '사용온도 60℃ 이하의 물만 취급하는 용기(대기압하 수용액 인화점 85℃ 이상인 경우 미량 첨가제 포함)는 안전검사 대상에서 제외됩니다.');
       rows.push({ label: '취급 유체', crit: '화학공정 유체·공기·질소', verdict: 'fail', note: '60℃ 이하의 물만 취급 → 제외' });
     } else if (state.fluid === 'other') {
-      if (badge === 'subject') badge = 'other';
+      softOther = true;
       push('other', '가목 본문', '화학공정 유체나 공기·질소취급 용기가 아니면 별표 1 제5호 가목의 대상 범위에 들지 않습니다. 물 60℃ 초과·스팀·오일 등은 「에너지이용 합리화법」·「고압가스 안전관리법」 등 다른 법령의 검사 대상일 수 있으니 확인이 필요합니다.');
       rows.push({ label: '취급 유체', crit: '화학공정 유체·공기·질소', verdict: 'chk', note: '적용 범위 밖 → 다른 법령 확인' });
     } else {
@@ -675,14 +677,14 @@
     if (DPM > DP_MIN_MPA) {
       rows.push({ label: '설계압력', crit: '0.2 MPa 초과', verdict: 'pass', note: pressureToDisplay(DPM) + ' → 초과' });
     } else {
-      if (badge === 'subject') badge = 'excluded';
+      defExcl = true;
       push('excl', '가목 본문', '설계압력이 0.2 MPa(2 kgf/㎠)를 초과하지 않습니다(입력값 ' + pressureToDisplay(DPM) + '). 따라서 압력용기 안전검사 대상 범위에 들지 않습니다.');
       rows.push({ label: '설계압력', crit: '0.2 MPa 초과', verdict: 'fail', note: pressureToDisplay(DPM) + ' → 미달' });
     }
 
     /* 3) 사용압력 */
     if (UPM < UP_MIN_MPA - 1e-9) {
-      if (badge === 'subject') badge = 'excluded';
+      defExcl = true;
       push('excl', '가목 20)', '사용압력이 2 kgf/㎠(=약 0.196 MPa) 미만입니다(입력값 ' + pressureToDisplay(UPM) + '). 별표 1 제5호 가목 20)에 따라 제외됩니다.');
       rows.push({ label: '사용압력', crit: '2 kgf/㎠ 이상', verdict: 'fail', note: pressureToDisplay(UPM) + (upGiven ? ' → 미만' : ' (설계압력으로 계산) → 미만') });
     } else {
@@ -691,7 +693,7 @@
 
     /* 4) 최소 치수 150mm */
     if (c150) {
-      if (badge === 'subject') badge = 'excluded';
+      defExcl = true;
       push('excl', '가목 1)', '안지름·폭·높이·단면 대각선 길이가 150 mm(관은 호칭지름 150A) 이하인 용기는 용기의 길이·압력과 관계없이 제외됩니다.');
       rows.push({ label: '최소 치수', crit: '150 mm 초과', verdict: 'fail', note: '150 mm 이하 → 제외' });
     } else {
@@ -701,7 +703,7 @@
     /* 5) 형태·용도 */
     var tx = TYPE_EXCL[type];
     if (tx) {
-      if (badge === 'subject') badge = 'excluded';
+      defExcl = true;
       push('excl', '가목 ' + tx.no, tx.name + josa(tx.name, '은', '는') + ' 별표 1 제5호 가목 ' + tx.no + '에 따라 검사 대상에서 제외됩니다.');
       rows.push({ label: '형태·용도', crit: '제외 대상 형태가 아님', verdict: 'fail', note: tx.name + ' → 제외' });
     } else {
@@ -713,12 +715,13 @@
     var small = PV < PV_MIN;
     var partOk = (compo || aux) && !process;
     if (small && partOk) {
-      if (badge === 'subject') badge = 'excluded';
+      defExcl = true;
       push('excl', '가목 14)', '사용압력×내용적이 ' + num(PV, 3) + ' MPa·㎥로 0.1 미만이고, ' +
         (compo ? '기계·기구의 구성품' : '') + (compo && aux ? '이면서 ' : '') + (aux ? '펌프·압축기 등 가압장치의 부속설비(밀봉·윤활·열교환 목적)' : '') +
         '에 해당하며 취급유체가 공정 유체·위험물질이 아니므로 제외됩니다.');
       rows.push({ label: '사용압력×내용적', crit: '0.1 MPa·㎥ 이상이면 검토', verdict: 'fail', note: pvTxt + ' → 0.1 미만 + 구성품/부속설비 → 제외' });
     } else if (small && (compo || aux) && process) {
+      softOther = true;
       rows.push({ label: '사용압력×내용적', crit: '0.1 MPa·㎥ 이상이면 검토', verdict: 'chk', note: pvTxt + ' → 0.1 미만이지만 공정 유체·위험물질 취급이라 14) 제외 배제' });
       push('other', '가목 14) 단서', '사용압력×내용적은 0.1 미만이지만 취급유체가 해당 공정의 유체 또는 위험물질이어서 14)의 제외가 적용되지 않습니다. 구성품·부속설비라도 검사 대상이 될 수 있으니 검사기관 확인이 필요합니다.');
     } else {
@@ -727,14 +730,16 @@
 
     /* 7) 다른 법령 */
     if (otherLaw) {
-      if (badge !== 'other') {
-        if (badge === 'subject') badge = 'other';
-      }
+      softOther = true;
       push('other', '가목 21)', '「고압가스 안전관리법」 등 다른 법령에서 안전성을 확인받거나 제외되는 용기는 산안법 안전검사 대상에서는 빠집니다. 다만 해당 법령의 검사·재검사 주기는 별도로 확인해야 합니다.');
       rows.push({ label: '다른 법령 적용', crit: '타법 검사 대상 아님', verdict: 'chk', note: '타법 적용 → 산안법 대상 제외, 타법 검사 확인' });
     } else {
       rows.push({ label: '다른 법령 적용', crit: '타법 검사 대상 아님', verdict: 'pass', note: '해당 없음' });
     }
+
+    if (defExcl) badge = 'excluded';
+    else if (softOther) badge = 'other';
+    else badge = 'subject';
 
     if (badge === 'subject') {
       push('subject', '가목 본문', '설계압력이 0.2 MPa를 초과하고, 위 제외 항목 중 어느 것에도 해당하지 않아 <b>안전검사 대상</b>입니다.');
