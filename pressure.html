@@ -599,6 +599,14 @@
     if (!isFinite(v)) return '-';
     return v.toLocaleString('ko-KR', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
+  /* 마지막 글자의 받침 여부에 따라 조사를 고른다 */
+  function hasJong(s) {
+    var t = String(s).trim();
+    var c = t.charCodeAt(t.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) return (c - 0xAC00) % 28 !== 0;
+    return false;
+  }
+  function josa(s, withJong, noJong) { return hasJong(s) ? withJong : noJong; }
 
   /* ---------------- 단위 ---------------- */
   function toMPa(v) { return state.unit === 'mpa' ? v : v / KG; }
@@ -668,14 +676,14 @@
       rows.push({ label: '설계압력', crit: '0.2 MPa 초과', verdict: 'pass', note: pressureToDisplay(DPM) + ' → 초과' });
     } else {
       if (badge === 'subject') badge = 'excluded';
-      push('excl', '가목 본문', '설계압력 ' + pressureToDisplay(DPM) + '은(는) 게이지 압력 0.2 MPa(2 kgf/㎠)를 초과하지 않아 압력용기 안전검사 대상 범위에 들지 않습니다.');
+      push('excl', '가목 본문', '설계압력이 0.2 MPa(2 kgf/㎠)를 초과하지 않습니다(입력값 ' + pressureToDisplay(DPM) + '). 따라서 압력용기 안전검사 대상 범위에 들지 않습니다.');
       rows.push({ label: '설계압력', crit: '0.2 MPa 초과', verdict: 'fail', note: pressureToDisplay(DPM) + ' → 미달' });
     }
 
     /* 3) 사용압력 */
     if (UPM < UP_MIN_MPA - 1e-9) {
       if (badge === 'subject') badge = 'excluded';
-      push('excl', '가목 20)', '사용압력 ' + pressureToDisplay(UPM) + '은(는) 2 kgf/㎠(=약 0.196 MPa) 미만이므로 제외됩니다.');
+      push('excl', '가목 20)', '사용압력이 2 kgf/㎠(=약 0.196 MPa) 미만입니다(입력값 ' + pressureToDisplay(UPM) + '). 별표 1 제5호 가목 20)에 따라 제외됩니다.');
       rows.push({ label: '사용압력', crit: '2 kgf/㎠ 이상', verdict: 'fail', note: pressureToDisplay(UPM) + (upGiven ? ' → 미만' : ' (설계압력으로 계산) → 미만') });
     } else {
       rows.push({ label: '사용압력', crit: '2 kgf/㎠ 이상', verdict: 'pass', note: pressureToDisplay(UPM) + (upGiven ? '' : ' (설계압력으로 대체)') });
@@ -694,7 +702,7 @@
     var tx = TYPE_EXCL[type];
     if (tx) {
       if (badge === 'subject') badge = 'excluded';
-      push('excl', '가목 ' + tx.no, tx.name + '은(는) 별표 1 제5호 가목 ' + tx.no + '에 따라 검사 대상에서 제외됩니다.');
+      push('excl', '가목 ' + tx.no, tx.name + josa(tx.name, '은', '는') + ' 별표 1 제5호 가목 ' + tx.no + '에 따라 검사 대상에서 제외됩니다.');
       rows.push({ label: '형태·용도', crit: '제외 대상 형태가 아님', verdict: 'fail', note: tx.name + ' → 제외' });
     } else {
       rows.push({ label: '형태·용도', crit: '제외 대상 형태가 아님', verdict: 'pass', note: '일반 압력용기' });
