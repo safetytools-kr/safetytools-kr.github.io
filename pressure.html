@@ -111,6 +111,9 @@
       background: white; border: 1px solid var(--slate-300); border-radius: 10px; padding: 11px 12px;
     }
     .inp:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    input[type=number]::-webkit-outer-spin-button,
+    input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type=number] { -moz-appearance: textfield; appearance: textfield; }
     select.inp { font-weight: 600; font-size: 14px; padding-right: 8px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .row { display: flex; gap: 8px; align-items: stretch; }
@@ -605,7 +608,7 @@
     /* 현재 단위로 보기 좋게 반올림 (입력칸 값은 건드리지 않음) */
     if (!isFinite(v)) return '-';
     if (state.unit === 'mpa') return num(v, 3) + ' MPa';
-    return num(v, 2) + ' kgf/㎠';
+    return num(v * KG, 2) + ' kgf/㎠';
   }
 
   /* ---------------- 내용적 ---------------- */
