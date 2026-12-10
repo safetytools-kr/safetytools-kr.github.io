@@ -17,73 +17,11 @@
   <meta property="og:description" content="기능 제안, 계산 오류 신고, 화면 오류 제보를 담당자에게 바로 보냅니다.">
   <meta property="og:url" content="https://safetytools-kr.github.io/inquiry.html">
   <meta property="og:locale" content="ko_KR">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="assets/style.css?v=2.0">
   <style>
-    :root {
-      --primary: #10b981;
-      --primary-dark: #059669;
-      --primary-light: #ecfdf5;
-      --primary-border: #a7f3d0;
-      --blue: #2563eb;
-      --blue-light: #eff6ff;
-      --blue-border: #bfdbfe;
-      --slate-50: #f8fafc;
-      --slate-100: #f1f5f9;
-      --slate-200: #e2e8f0;
-      --slate-300: #cbd5e1;
-      --slate-400: #94a3b8;
-      --slate-500: #64748b;
-      --slate-600: #475569;
-      --slate-700: #334155;
-      --slate-800: #1e293b;
-      --slate-900: #0f172a;
-      --red: #ef4444;
-      --red-light: #fef2f2;
-      --red-border: #fecaca;
-      --amber-light: #fffbeb;
-      --amber-border: #fde68a;
-      --radius: 12px;
-      --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
-    body {
-      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Malgun Gothic", sans-serif;
-      background-color: var(--slate-100); color: var(--slate-800); line-height: 1.55;
-      padding-bottom: calc(40px + env(safe-area-inset-bottom)); min-height: 100vh;
-    }
-    .container { max-width: 900px; margin: 0 auto; padding: 16px; }
-    header { background: white; border-bottom: 1px solid var(--slate-200); position: sticky; top: 0; z-index: 50; }
-    .header-inner { max-width: 900px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
-    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--slate-900); }
-    .brand-icon { width: 34px; height: 34px; display: grid; place-items: center; background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: 10px; font-size: 18px; }
-    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.2px; }
-    .brand-badge { display: inline-block; margin-left: 6px; font-size: 10px; font-weight: 700; color: var(--primary-dark); background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: 9999px; padding: 2px 8px; vertical-align: middle; }
-    .nav-tabs { display: flex; gap: 6px; background: white; padding: 0 12px 10px; overflow-x: auto; max-width: 900px; margin: 0 auto; }
-    .nav-tabs::-webkit-scrollbar { display: none; }
-    .nav-tabs a { flex: 0 0 auto; text-decoration: none; font-size: 13px; font-weight: 600; color: var(--slate-600); background: var(--slate-100); border: 1px solid var(--slate-200); border-radius: 9999px; padding: 7px 13px; }
-    .nav-tabs a.active { background: var(--primary-light); border-color: var(--primary-border); color: var(--primary-dark); }
-    .hero { margin: 4px 0 14px; }
-    .hero h1 { font-size: 22px; line-height: 1.35; letter-spacing: -0.5px; color: var(--slate-900); }
-    .hero p { margin-top: 8px; font-size: 14px; color: var(--slate-600); }
-    .card { background: white; border: 1px solid var(--slate-200); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 16px; margin-bottom: 14px; }
-    .card-title { font-size: 15px; font-weight: 800; color: var(--slate-900); }
-    .card-desc { margin-top: 6px; font-size: 13px; color: var(--slate-500); }
     .form-group { margin-top: 14px; }
-    .form-group label { display: block; font-size: 13px; font-weight: 700; color: var(--slate-700); margin-bottom: 6px; }
-    .form-group .hint { font-weight: 500; color: var(--slate-400); font-size: 11.5px; margin-left: 4px; }
-    input[type=text], input[type=email], select, textarea {
-      width: 100%; font-family: inherit; font-size: 14px; color: var(--slate-800);
-      background: white; border: 1px solid var(--slate-300); border-radius: 10px; padding: 11px 12px;
-    }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16,185,129,.14); }
     textarea { min-height: 150px; resize: vertical; line-height: 1.6; }
-    .btn {
-      appearance: none; border: 1px solid var(--slate-200); background: white; color: var(--slate-700);
-      border-radius: 10px; padding: 11px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
-      display: inline-flex; align-items: center; gap: 7px; font-family: inherit;
-    }
-    .btn.primary { background: var(--primary); border-color: var(--primary); color: white; }
-    .btn.primary:hover { background: var(--primary-dark); }
-    .btn:disabled { opacity: .6; cursor: not-allowed; }
     .privacy { margin-top: 14px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 10px; padding: 11px 13px; font-size: 12px; color: var(--slate-500); line-height: 1.7; }
     .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
     .result { display: none; border-radius: var(--radius); padding: 16px; font-size: 14px; margin-bottom: 14px; }
@@ -93,10 +31,6 @@
     .result b { display: block; font-size: 15px; margin-bottom: 4px; }
     .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .site-footer { max-width: 900px; margin: 8px auto 0; padding: 18px 16px 28px; border-top: 1px solid var(--slate-200); font-size: 12px; line-height: 1.8; color: var(--slate-500); }
-    .site-footer a { color: var(--slate-600); text-decoration: none; border-bottom: 1px solid var(--slate-300); }
-    .footer-links { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 8px; font-weight: 600; }
-    @media (max-width: 560px) { .hero h1 { font-size: 19px; } }
   </style>
   <!-- Google Analytics (GA4) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-P74R8VQV7W"></script>
@@ -118,7 +52,7 @@
         <span class="brand-badge">산안 실무 도구</span>
       </div>
     </a>
-    <span style="font-size:12px;color:var(--slate-400);">건의·문의</span>
+    <span class="header-meta">건의·문의</span>
   </div>
   <nav class="nav-tabs">
     <a href="/">📊 계산기·진단</a>
