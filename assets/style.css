@@ -272,7 +272,7 @@ header {
   gap: 6px;
 }
 
-label {
+.form-group > label {
   font-size: 13px;
   font-weight: 700;
   color: var(--slate-700);
