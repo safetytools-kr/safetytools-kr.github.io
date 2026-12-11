@@ -1,9 +1,40 @@
-/* SafetyTools 공통 스크립트 — 백엔드 주소 + 오늘 방문자 수 */
+/* SafetyTools 공통 스크립트 — 상단 내비 스크롤 위치 + 백엔드 주소 + 오늘 방문자 수 */
 (function () {
   // 배포 후 Apps Script 웹앱 주소로 채웁니다.
   var API = 'https://script.google.com/macros/s/AKfycbyGUTByVHnKC55RgDc7ieEnJY-rjOqgN2NbWCadajIoPPL2nqIId_XpUV_kvHIaGUlN/exec';
   var CONFIGURED = API.indexOf('PLACEHOLDER') < 0;
   window.SAFETYTOOLS_API = CONFIGURED ? API : '';
+
+  /* ---- 상단·서브 탭: 선택된 탭이 모바일 가로 스크롤에서 잘리지 않도록 가운데로 ---- */
+  function centerBar(bar) {
+    var el = typeof bar === 'string' ? document.querySelector(bar) : bar;
+    if (!el) return;
+    var active = el.querySelector('.active');
+    if (!active) return;
+    if (el.scrollWidth <= el.clientWidth + 1) { el.scrollLeft = 0; return; }
+    var er = el.getBoundingClientRect();
+    var ar = active.getBoundingClientRect();
+    el.scrollLeft += (ar.left - er.left) - (er.width - ar.width) / 2;
+  }
+
+  function centerAll() {
+    document.querySelectorAll('.nav-tabs, .sub-nav-tabs').forEach(function (el) { centerBar(el); });
+  }
+
+  window.SafetyNav = { center: centerBar, centerAll: centerAll };
+
+  function bootNav() {
+    centerAll();
+    setTimeout(centerAll, 80);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootNav);
+  } else {
+    bootNav();
+  }
+  window.addEventListener('load', bootNav);
+  window.addEventListener('resize', centerAll);
 
   function $(id) { return document.getElementById(id); }
 

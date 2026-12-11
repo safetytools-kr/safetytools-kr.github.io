@@ -144,7 +144,8 @@ header {
 }
 
 .tab-btn,
-.nav-tabs a {
+.nav-tabs a,
+.sub-nav-tabs button {
   flex: 0 0 auto;
   text-decoration: none;
   background: var(--slate-100);
@@ -165,18 +166,50 @@ header {
 }
 
 .tab-btn:hover,
-.nav-tabs a:hover {
+.nav-tabs a:hover,
+.sub-nav-tabs button:hover {
   background: white;
   border-color: var(--slate-300);
   color: var(--slate-900);
 }
 
 .tab-btn.active,
-.nav-tabs a.active {
+.nav-tabs a.active,
+.sub-nav-tabs button.active {
   background: var(--slate-900);
   color: white;
   border-color: var(--slate-900);
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+}
+
+/* 2단 서브 탭 (안전인증·안전검사 대상품) — 1단 상단바와 같은 알약형 가로 스크롤 */
+.sub-nav-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px 8px;
+  max-width: 940px;
+  margin: 0 auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  border-top: 1px solid var(--slate-200);
+}
+.sub-nav-tabs::-webkit-scrollbar { display: none; }
+.sub-nav-tabs:empty { display: none; }
+
+.sub-nav-tabs button {
+  font-size: 12.5px;
+  padding: 6px 11px;
+  font-weight: 600;
+}
+
+@media (min-width: 760px) {
+  .sub-nav-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
 }
 
 .nav-link {

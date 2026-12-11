@@ -39,7 +39,7 @@
   }
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=2.0">
+  <link rel="stylesheet" href="assets/style.css?v=3.0">
   <!-- Google Analytics (GA4) -->
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-P74R8VQV7W"></script>
   <script>
@@ -64,19 +64,19 @@
       <span class="header-meta">v2.0</span>
     </div>
     <!-- Tabs -->
-    <div class="nav-tabs">
-      <button class="tab-btn active" data-tab="about" onclick="switchTab('about')">ℹ️ 소개·안내</button>
-      <button class="tab-btn" data-tab="calc" onclick="switchTab('calc')">📊 재해율 계산기</button>
-      <button class="tab-btn" data-tab="appoint" onclick="switchTab('appoint')">📋 관리자 선임 진단</button>
-      <button class="tab-btn" data-tab="special" onclick="switchTab('special')">🔍 특별안전교육 작업검색</button>
-      <button class="tab-btn" data-tab="penalty" onclick="switchTab('penalty')">⚖️ 과태료·법정기준</button>
-      <a class="nav-link" href="inspection.html">🛠️ 안전인증·안전검사 판정</a>
-      <a class="nav-link" href="law-changes.html">📜 개정법령 비교</a>
-      <a class="nav-link" href="hood.html">📷 후드·플랜지 사진 분석</a>
-      <a class="nav-link" href="pressure.html">🏺 압력용기 안전검사</a>
-      <a class="nav-link" href="msds.html">🧪 MSDS 분석·경고표지</a>
-      <a class="nav-link" href="inquiry.html">✉️ 건의·문의</a>
-    </div>
+    <nav class="nav-tabs" aria-label="주 메뉴">
+      <a href="#about" data-tab="about" class="active">ℹ️ 소개·안내</a>
+      <a href="#calc" data-tab="calc">📊 재해율 계산기</a>
+      <a href="#appoint" data-tab="appoint">📋 관리자 선임 진단</a>
+      <a href="#special" data-tab="special">🔍 특별안전교육</a>
+      <a href="#penalty" data-tab="penalty">⚖️ 과태료·법정기준</a>
+      <a href="inspection.html">🛠️ 안전인증·안전검사</a>
+      <a href="law-changes.html">📜 개정법령 비교</a>
+      <a href="hood.html">📷 후드·플랜지</a>
+      <a href="pressure.html">🏺 압력용기</a>
+      <a href="msds.html">🧪 MSDS·경고표지</a>
+      <a href="inquiry.html">✉️ 건의·문의</a>
+    </nav>
   </header>
 
   <div class="container">
@@ -450,17 +450,27 @@
 
   <div id="toast">알림</div>
 
-  <script src="assets/site.js"></script>
+  <script src="assets/site.js?v=3.0"></script>
 
   <script>
-    // Tab switching
-    function switchTab(tabKey, el) {
-      const btn = el || document.querySelector('.tab-btn[data-tab="' + tabKey + '"]');
-      document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
-      if (btn) btn.classList.add('active');
+    // Tab switching (URL 해시 연동: index.html#calc 처럼 들어와도 해당 탭이 열림)
+    var TAB_KEYS = ['about', 'calc', 'appoint', 'special', 'penalty'];
+
+    function switchTab(tabKey, opts) {
+      opts = opts || {};
+      if (TAB_KEYS.indexOf(tabKey) < 0) return;
+      var btn = document.querySelector('.nav-tabs [data-tab="' + tabKey + '"]');
+      document.querySelectorAll('.nav-tabs [data-tab]').forEach(function (b) {
+        b.classList.remove('active');
+        b.removeAttribute('aria-current');
+      });
+      if (btn) {
+        btn.classList.add('active');
+        btn.setAttribute('aria-current', 'page');
+      }
 
       document.querySelectorAll('.tab-section').forEach(function (sec) { sec.classList.remove('active'); });
-      const target = document.getElementById('sec-' + tabKey);
+      var target = document.getElementById('sec-' + tabKey);
       if (target) target.classList.add('active');
 
       if (tabKey === 'appoint') {
@@ -468,7 +478,22 @@
       } else if (tabKey === 'special') {
         renderSpecialTasks(specialTasks);
       }
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (opts.syncHash !== false && location.hash !== '#' + tabKey) {
+        history.replaceState(null, '', '#' + tabKey);
+      }
+      if (window.SafetyNav) window.SafetyNav.center('.nav-tabs');
+
+      if (opts.scroll === false) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    function tabFromHash() {
+      var key = (location.hash || '').replace(/^#/, '');
+      return TAB_KEYS.indexOf(key) >= 0 ? key : null;
     }
 
     // Toast
@@ -1055,6 +1080,27 @@ ${cards}
       renderSpecialTasks(specialTasks);
       document.querySelectorAll('[data-go]').forEach(function (b) {
         b.addEventListener('click', function () { switchTab(b.dataset.go); });
+      });
+
+      // 1단 상단바 — 11개 순서는 그대로 두고 active 위치만 바꿉니다.
+      document.querySelectorAll('.nav-tabs a[data-tab]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+          if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+          e.preventDefault();
+          switchTab(a.dataset.tab);
+        });
+      });
+
+      var initial = tabFromHash();
+      if (initial) {
+        switchTab(initial, { scroll: false });
+      } else if (window.SafetyNav) {
+        window.SafetyNav.center('.nav-tabs');
+      }
+
+      window.addEventListener('hashchange', function () {
+        var key = tabFromHash();
+        if (key) switchTab(key, { scroll: false, syncHash: false });
       });
     });
   </script>

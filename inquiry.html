@@ -18,7 +18,7 @@
   <meta property="og:url" content="https://safetytools.app/inquiry.html">
   <meta property="og:locale" content="ko_KR">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=2.0">
+  <link rel="stylesheet" href="assets/style.css?v=3.0">
   <style>
     .form-group { margin-top: 14px; }
     textarea { min-height: 150px; resize: vertical; line-height: 1.6; }
@@ -54,11 +54,18 @@
     </a>
     <span class="header-meta">건의·문의</span>
   </div>
-  <nav class="nav-tabs">
-    <a href="/">📊 계산기·진단</a>
-    <a href="hood.html">📷 후드·플랜지 분석</a>
-    <a href="pressure.html">🏺 압력용기 안전검사</a>
-    <a href="inquiry.html" class="active">✉️ 건의·문의</a>
+  <nav class="nav-tabs" aria-label="주 메뉴">
+    <a href="index.html#about">ℹ️ 소개·안내</a>
+    <a href="index.html#calc">📊 재해율 계산기</a>
+    <a href="index.html#appoint">📋 관리자 선임 진단</a>
+    <a href="index.html#special">🔍 특별안전교육</a>
+    <a href="index.html#penalty">⚖️ 과태료·법정기준</a>
+    <a href="inspection.html">🛠️ 안전인증·안전검사</a>
+    <a href="law-changes.html">📜 개정법령 비교</a>
+    <a href="hood.html">📷 후드·플랜지</a>
+    <a href="pressure.html">🏺 압력용기</a>
+    <a href="msds.html">🧪 MSDS·경고표지</a>
+    <a href="inquiry.html" class="active" aria-current="page">✉️ 건의·문의</a>
   </nav>
 </header>
 
@@ -141,7 +148,7 @@
   <div>© 2026 SafetyTools. All rights reserved.</div>
 </footer>
 
-<script src="assets/site.js"></script>
+<script src="assets/site.js?v=3.0"></script>
 <script>
 (function () {
   var API = window.SAFETYTOOLS_API || '';

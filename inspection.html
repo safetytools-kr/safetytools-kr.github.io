@@ -83,7 +83,7 @@
   }
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=2.1">
+  <link rel="stylesheet" href="assets/style.css?v=3.0">
   <style>
     .muted { color: var(--slate-500); font-size: 12px; }
     .field { margin-top: 12px; }
@@ -194,15 +194,20 @@
     </a>
     <span class="header-meta">안전인증·안전검사</span>
   </div>
-  <nav class="nav-tabs">
-    <a href="/">📊 계산기·진단</a>
-    <a href="inspection.html" class="active">🛠️ 안전인증·안전검사</a>
+  <nav class="nav-tabs" aria-label="주 메뉴">
+    <a href="index.html#about">ℹ️ 소개·안내</a>
+    <a href="index.html#calc">📊 재해율 계산기</a>
+    <a href="index.html#appoint">📋 관리자 선임 진단</a>
+    <a href="index.html#special">🔍 특별안전교육</a>
+    <a href="index.html#penalty">⚖️ 과태료·법정기준</a>
+    <a href="inspection.html" class="active" aria-current="page">🛠️ 안전인증·안전검사</a>
     <a href="law-changes.html">📜 개정법령 비교</a>
-    <a href="pressure.html">🏺 압력용기</a>
     <a href="hood.html">📷 후드·플랜지</a>
+    <a href="pressure.html">🏺 압력용기</a>
     <a href="msds.html">🧪 MSDS·경고표지</a>
-    <a href="inquiry.html">✉️ 문의</a>
+    <a href="inquiry.html">✉️ 건의·문의</a>
   </nav>
+  <nav class="sub-nav-tabs" id="subNav" aria-label="안전인증·안전검사 대상품"></nav>
 </header>
 
 <div class="container">
@@ -434,6 +439,7 @@
   <div>© 2026 SafetyTools. All rights reserved.</div>
 </footer>
 
+<script src="assets/site.js?v=3.0"></script>
 <script>
 (function () {
   'use strict';
@@ -475,6 +481,37 @@
     vehicle: '신규등록 3년 이내 최초 · 이후 2년'
   };
 
+  /* 2단 서브 탭 — 산안법 안전인증·자율안전확인·안전검사 대상품 빠른 전환 */
+  var SUB_TABS = [
+    'press', 'shear', 'crane', 'lift', 'vessel', 'gondola', 'roller', 'injection', 'aerial',
+    'conveyor', 'robot', 'mixer', 'crusher',
+    'exhaust', 'centrifuge',
+    'bender', 'grinder', 'foodmachine', 'carlift', 'machine', 'woodmachine', 'printer'
+  ];
+  var SUB_LABEL = {
+    crusher: '파쇄기·분쇄기', centrifuge: '원심기', foodmachine: '식품가공기',
+    carlift: '자동차 리프트', machine: '공작기계', woodmachine: '목재가공기'
+  };
+
+  function buildSubTabs() {
+    var bar = $('subNav');
+    if (!bar) return;
+    var html = '';
+    SUB_TABS.forEach(function (k) {
+      var m = MACHINES[k];
+      if (!m) return;
+      html += '<button type="button" data-sub="' + k + '" aria-pressed="false">' + (SUB_LABEL[k] || m.name) + '</button>';
+    });
+    bar.innerHTML = html;
+    bar.querySelectorAll('button[data-sub]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        $('machine').value = b.getAttribute('data-sub');
+        render();
+        if (window.SafetyNav) window.SafetyNav.center(bar);
+      });
+    });
+  }
+
   function num(v) { var n = parseFloat(v); return isFinite(n) ? n : null; }
   function fmtDate(d) { return d.getFullYear() + '. ' + (d.getMonth() + 1) + '. ' + d.getDate() + '.'; }
   function addMonths(d, m) { var x = new Date(d.getTime()); x.setMonth(x.getMonth() + m); return x; }
@@ -492,6 +529,16 @@
   function syncFields() {
     var k = $('machine').value;
     var m = MACHINES[k] || MACHINES.none;
+
+    /* 2단 서브 탭 active 동기화 (드롭다운으로 바꿔도 탭이 따라감) */
+    var subBar = $('subNav');
+    if (subBar) {
+      subBar.querySelectorAll('button[data-sub]').forEach(function (b) {
+        var on = b.getAttribute('data-sub') === k;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
 
     show('f-crane', k === 'crane');
     show('f-injection', k === 'injection');
@@ -785,6 +832,7 @@
     });
   });
 
+  buildSubTabs();
   render();
 })();
 </script>

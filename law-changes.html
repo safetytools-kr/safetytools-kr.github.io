@@ -83,7 +83,7 @@
   }
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=2.1">
+  <link rel="stylesheet" href="assets/style.css?v=3.0">
   <style>
     .filters { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
     .chip {
@@ -169,14 +169,18 @@
     </a>
     <span class="header-meta">개정법령 비교</span>
   </div>
-  <nav class="nav-tabs">
-    <a href="/">📊 계산기·진단</a>
+  <nav class="nav-tabs" aria-label="주 메뉴">
+    <a href="index.html#about">ℹ️ 소개·안내</a>
+    <a href="index.html#calc">📊 재해율 계산기</a>
+    <a href="index.html#appoint">📋 관리자 선임 진단</a>
+    <a href="index.html#special">🔍 특별안전교육</a>
+    <a href="index.html#penalty">⚖️ 과태료·법정기준</a>
     <a href="inspection.html">🛠️ 안전인증·안전검사</a>
-    <a href="law-changes.html" class="active">📜 개정법령 비교</a>
-    <a href="pressure.html">🏺 압력용기</a>
+    <a href="law-changes.html" class="active" aria-current="page">📜 개정법령 비교</a>
     <a href="hood.html">📷 후드·플랜지</a>
+    <a href="pressure.html">🏺 압력용기</a>
     <a href="msds.html">🧪 MSDS·경고표지</a>
-    <a href="inquiry.html">✉️ 문의</a>
+    <a href="inquiry.html">✉️ 건의·문의</a>
   </nav>
 </header>
 
@@ -294,6 +298,7 @@
   <div>© 2026 SafetyTools. All rights reserved.</div>
 </footer>
 
+<script src="assets/site.js?v=3.0"></script>
 <script>
 (function () {
   'use strict';
