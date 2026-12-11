@@ -884,7 +884,7 @@ async function drawLabel() {
     endY = r.endY; limit = r.limit;
     if (endY <= limit + 0.5) break;
   }
-  const offset = Math.max(0, Math.min((limit - endY) / 2, o.H * 0.10));
+  const offset = Math.max(0, Math.min((limit - endY) / 2, o.H * 0.16));
   paintLabel(cv, o, t, false, offset);
   $('labelPreview').style.display = 'block';
   S.labelShown = true;
@@ -933,7 +933,7 @@ function paintLabel(cv, o, t, dry, offset) {
   };
 
   /* 제품명 */
-  let nameSize = Math.min(W * (o.small ? 0.072 : 0.052), H * (o.small ? 0.10 : 0.072)) * t;
+  let nameSize = Math.min(W * (o.small ? 0.072 : 0.058), H * (o.small ? 0.10 : 0.076)) * t;
   setFont(ctx, nameSize, 800);
   let nameLines = wrapText(ctx, o.product || '제품명', cw);
   let guard = 0;
@@ -964,7 +964,7 @@ function paintLabel(cv, o, t, dry, offset) {
     else { const top = Math.ceil(n / 2); rows = [top, n - top]; }
     const cols = Math.max.apply(null, rows);
     const cell = cw / cols;
-    const cap = o.small ? Math.min(cw * 0.92, H * 0.40) : Math.min(W * 0.24, H * 0.17);
+    const cap = o.small ? Math.min(cw * 0.92, H * 0.40) : Math.min(W * 0.26, H * 0.20);
     const size = Math.min(cell * 0.96, cap) * t;
     const rowGap = Math.max(1.2, size * 0.10);
     rows.forEach((cnt, ri) => {
@@ -993,7 +993,7 @@ function paintLabel(cv, o, t, dry, offset) {
   /* 유해·위험문구 */
   const hazardList = o.small ? o.hazards.slice(0, 2) : o.hazards;
   if (hazardList.length) {
-    const hs = Math.min(W * (o.small ? 0.038 : 0.0245), H * 0.03) * t;
+    const hs = Math.min(W * (o.small ? 0.038 : 0.0262), H * 0.032) * t;
     if (!o.small) {
       text('유해·위험문구', x0, y + hs * 0.9, hs * 1.02, 800, '#111827');
       y += hs * 1.45;
@@ -1014,7 +1014,7 @@ function paintLabel(cv, o, t, dry, offset) {
 
   /* 예방조치문구 */
   if (!o.small && o.precautions.length) {
-    const ps = Math.min(W * 0.0205, H * 0.026) * t;
+    const ps = Math.min(W * 0.0222, H * 0.028) * t;
     text('예방조치문구', x0, y + ps * 0.9, ps * 1.02, 800, '#111827');
     y += ps * 1.45;
     o.precautions.forEach(s => {
