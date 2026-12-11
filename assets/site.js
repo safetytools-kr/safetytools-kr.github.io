@@ -21,10 +21,18 @@
     document.querySelectorAll('.nav-tabs, .sub-nav-tabs').forEach(function (el) { centerBar(el); });
   }
 
+  /* 모바일 브라우저 주소창 접힘도 resize를 일으킴 — 폭이 실제로 바뀔 때만 다시 가운데로 */
+  var barW = [];
+  function recordWidths() {
+    barW = [];
+    document.querySelectorAll('.nav-tabs, .sub-nav-tabs').forEach(function (el) { barW.push(el.clientWidth); });
+  }
+
   window.SafetyNav = { center: centerBar, centerAll: centerAll };
 
   function bootNav() {
     centerAll();
+    recordWidths();
     setTimeout(centerAll, 80);
   }
 
@@ -34,7 +42,12 @@
     bootNav();
   }
   window.addEventListener('load', bootNav);
-  window.addEventListener('resize', centerAll);
+  window.addEventListener('resize', function () {
+    var els = document.querySelectorAll('.nav-tabs, .sub-nav-tabs');
+    var changed = els.length !== barW.length;
+    els.forEach(function (el, i) { if (barW[i] !== el.clientWidth) changed = true; });
+    if (changed) { centerAll(); recordWidths(); }
+  });
 
   function $(id) { return document.getElementById(id); }
 
