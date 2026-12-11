@@ -446,7 +446,7 @@
     press:     { name: '프레스', cert: 'cert', certRef: '영 제74조①1가', certNote: '안전인증대상 (S마크)', insp: true, inspRef: '영 제78조①1', period: 'std', periodText: '설치 완료일부터 3년 이내 최초 → 이후 2년마다' },
     shear:     { name: '전단기', cert: 'cert', certRef: '영 제74조①1나', certNote: '전단기·절곡기 모두 안전인증대상', insp: true, inspRef: '영 제78조①2', period: 'std', periodText: '설치 완료일부터 3년 이내 최초 → 이후 2년마다' },
     bender:    { name: '절곡기', cert: 'cert', certRef: '영 제74조①1나', certNote: '전단기·절곡기 모두 안전인증대상', insp: false, inspRef: '영 제78조①', inspWhy: '안전검사 대상 15종(영 제78조①)에 절곡기는 없습니다. 인증 대상과 검사 대상 목록이 다릅니다.' },
-    crane:     { name: '크레인', cert: 'cert', certRef: '영 제74조①1다', certNote: '세부 규격·형식은 고용노동부 고시', insp: true, inspRef: '영 제78조①3', period: 'crane', periodText: '설치 완료일부터 3년 이내 최초 → 이후 2년마다 (건설현장 6개월, 이동식은 신규등록 후 3년 → 2년)' },
+    crane:     { name: '크레인', cert: 'cert', certRef: '영 제74조①1다', certNote: '시행령은 정격하중 기준 없이 ‘크레인’으로 규정 — 2톤 미만이라도 고시로 인증 대상 여부를 확인', insp: true, inspRef: '영 제78조①3', period: 'crane', periodText: '설치 완료일부터 3년 이내 최초 → 이후 2년마다 (건설현장 6개월, 이동식은 신규등록 후 3년 → 2년)' },
     lift:      { name: '리프트', cert: 'cert', certRef: '영 제74조①1라', certNote: '안전인증대상 (S마크)', insp: true, inspRef: '영 제78조①4', period: 'lift', periodText: '설치 완료일부터 3년 이내 최초 → 이후 2년마다 (건설현장 6개월, 이삿짐운반용은 신규등록 후 3년 → 2년)' },
     vessel:    { name: '압력용기', cert: 'cert', certRef: '영 제74조①1마', certNote: '안전인증대상 (S마크)', insp: true, inspRef: '영 제78조①5', period: 'vessel', periodText: '설치 완료일부터 3년 이내 최초 → 이후 2년마다 (PSM 확인 용기는 4년)' },
     gondola:   { name: '곤돌라', cert: 'cert', certRef: '영 제74조①1자', certNote: '안전인증대상 (S마크)', insp: true, inspRef: '영 제78조①6', period: 'gondola', periodText: '설치 완료일부터 3년 이내 최초 → 이후 2년마다 (건설현장 6개월)' },
@@ -645,8 +645,8 @@
       out.inspVerdict = 'yes';
       out.inspLines.unshift({ kind: 'subject', clause: m.inspRef, text: '<b>안전검사 대상</b>입니다. 사업장에서 사용하는 사업주(소유자가 다르면 소유자)가 검사를 받아야 합니다(법 제93조제1항).' });
       if (autonomy) out.inspLines.push({ kind: 'other', clause: '시행규칙 제132조①3', text: '자율검사프로그램 인정 시 법정 주기의 <b>2분의 1</b>마다 검사해야 합니다' + (key === 'crane' && !$('c-construction').checked ? ' (건설현장 외 크레인은 6개월)' : '') + '. 인정을 받아도 검사 의무가 사라지는 것은 아닙니다.' });
-      if (key === 'crane' && ton !== null && ton >= 2) out.inspLines.push({ kind: 'other', clause: '영 제78조①3', text: '정격하중 ' + ton + '톤으로 2톤 이상이므로 대상입니다.' });
-      if (key === 'injection' && kn !== null && kn >= 294) out.inspLines.push({ kind: 'other', clause: '영 제78조①10', text: '형체결력 ' + kn + 'kN으로 294kN 이상이므로 대상입니다.' });
+      if (key === 'crane' && ton !== null && ton >= 2) out.inspLines.push({ kind: 'other', clause: '', text: '정격하중 ' + ton + '톤으로 2톤 이상이므로 대상입니다.' });
+      if (key === 'injection' && kn !== null && kn >= 294) out.inspLines.push({ kind: 'other', clause: '', text: '형체결력 ' + kn + 'kN으로 294kN 이상이므로 대상입니다.' });
     } else {
       out.inspVerdict = 'no';
       if (why) out.inspLines.push({ kind: 'excl', clause: m.inspRef, text: why });
