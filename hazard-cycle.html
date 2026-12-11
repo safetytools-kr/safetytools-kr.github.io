@@ -199,7 +199,7 @@
         <button type="button" data-t="all" class="on">전체</button>
         <button type="button" data-t="meas">작업환경측정 대상</button>
         <button type="button" data-t="spec">특수건강진단 대상</button>
-        <button type="button" data-t="both">두 목록 모두</button>
+        <button type="button" data-t="both">측정·특검 동시 대상</button>
       </div>
     </div>
     <div class="filter-row">
@@ -445,7 +445,7 @@
     $cntSum.textContent = rows.length ? ('작업환경측정 ' + mcnt + ' · 특수건강진단 ' + scnt) : '';
 
     if (!rows.length) {
-      $list.innerHTML = '<div class="empty"><b>찾는 물질이 없습니다.</b><br>물질명의 일부(예: 톨루엔 → "톨루")나 CAS 번호(예: 108-88-3)로 다시 찾아보세요.<br>별표 21·22에 없는 물질이면 두 목록의 대상이 아닙니다.</div>';
+      $list.innerHTML = '<div class="empty"><b>찾는 물질이 없습니다.</b><br>물질명의 일부(예: 톨루엔 → "톨루")나 CAS 번호(예: 108-88-3)로 다시 찾아보세요.<br>별표 21·22에 없는 물질이면 측정·특검 대상이 아닙니다.</div>';
       return;
     }
     var html = '';
