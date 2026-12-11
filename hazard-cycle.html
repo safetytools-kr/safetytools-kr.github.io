@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>작측·특검 대상 물질 주기 조회기 | 세이프티툴즈 SafetyTools</title>
+  <meta name="description" content="산업안전보건법 시행규칙 별표 21·22·23 원문 기준으로 유해인자별 작업환경측정 대상·주기(반기 1회, 3개월·1년 조건)와 특수건강진단 대상·배치전 건강진단·첫 검진 시기·주기(6·12·24개월)를 물질명·영문명·CAS로 바로 찾아봅니다. 무료.">
+  <meta name="keywords" content="작업환경측정 주기, 특수건강진단 주기, 배치전 건강진단, 별표 21, 별표 22, 별표 23, 작업환경측정 대상 유해인자, 특수건강진단 대상 유해인자, CAS 검색, 산업안전보건법 시행규칙, 산안법, 안전보건">
+  <meta name="author" content="SafetyTools">
+  <meta name="naver-site-verification" content="f81363db5ac560be8457c3b7a4648926fcea162b" />
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#10b981">
+  <link rel="canonical" href="https://safetytools.app/hazard-cycle.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="세이프티툴즈 SafetyTools">
+  <meta property="og:title" content="작측·특검 대상 물질 주기 조회기 | 세이프티툴즈">
+  <meta property="og:description" content="물질명·CAS로 작업환경측정 대상 여부와 주기, 특수건강진단 대상·배치전·첫 검진·주기를 법령 원문(별표 21·22·23) 그대로 확인하세요.">
+  <meta property="og:url" content="https://safetytools.app/hazard-cycle.html">
+  <meta property="og:locale" content="ko_KR">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="작측·특검 대상 물질 주기 조회기 | 세이프티툴즈">
+  <meta name="twitter:description" content="유해인자별 작업환경측정·특수건강진단 대상 여부와 주기를 법령 원문 기준으로 검색합니다.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "작측·특검 대상 물질 주기 조회기",
+    "url": "https://safetytools.app/hazard-cycle.html",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "ko-KR",
+    "description": "산업안전보건법 시행규칙 별표 21·22·23 원문을 기준으로 유해인자별 작업환경측정 대상 여부·주기와 특수건강진단 대상 여부·배치전 건강진단·첫 검진 시기·주기를 검색하는 무료 도구입니다.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+    "isPartOf": { "@type": "WebSite", "name": "세이프티툴즈 SafetyTools", "url": "https://safetytools.app/" }
+  }
+  </script>
+  <!-- Google Analytics (GA4) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P74R8VQV7W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-P74R8VQV7W');
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="assets/style.css?v=3.0">
+  <style>
+    /* ---- 검색 패널 ---- */
+    .searchbar { display: flex; gap: 8px; }
+    .searchbar input {
+      flex: 1 1 auto; min-width: 0; width: 100%; font-family: inherit; font-size: 15px; font-weight: 600;
+      color: var(--slate-900); background: var(--slate-50); border: 1.5px solid var(--slate-200);
+      border-radius: 10px; padding: 11px 13px; transition: border-color .15s, background .15s, box-shadow .15s;
+    }
+    .searchbar input:focus { outline: none; background: #fff; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16,185,129,.15); }
+    .searchbar .clear { flex: 0 0 auto; appearance: none; font-family: inherit; font-size: 12.5px; font-weight: 700;
+      color: var(--slate-500); background: #fff; border: 1.5px solid var(--slate-200); border-radius: 10px; padding: 0 12px; cursor: pointer; }
+    .searchbar .clear:hover { color: var(--slate-800); border-color: var(--slate-300); }
+
+    .filter-row { margin-top: 12px; }
+    .filter-lbl { display: block; font-size: 11.5px; font-weight: 800; color: var(--slate-400); letter-spacing: .02em; margin-bottom: 6px; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chips button {
+      appearance: none; font-family: inherit; font-size: 12px; font-weight: 700; color: var(--slate-600);
+      background: #fff; border: 1.5px solid var(--slate-200); border-radius: 9999px; padding: 6px 12px; cursor: pointer;
+      transition: background .12s, border-color .12s, color .12s;
+    }
+    .chips button:hover { border-color: var(--slate-300); color: var(--slate-900); }
+    .chips button.on { background: var(--slate-900); border-color: var(--slate-900); color: #fff; }
+    .chips button.on.meas { background: var(--blue); border-color: var(--blue); }
+    .chips button.on.spec { background: var(--red); border-color: var(--red); }
+
+    .result-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      margin: 14px 2px 2px; font-size: 12.5px; color: var(--slate-500); }
+    .result-line b { color: var(--slate-900); font-size: 14px; }
+
+    /* ---- 목록 ---- */
+    .hlist { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .hitem { background: #fff; border: 1.5px solid var(--slate-200); border-radius: 12px; overflow: hidden; }
+    .hitem.open { border-color: var(--primary-border); box-shadow: var(--shadow-sm); }
+    .hhead { display: flex; align-items: flex-start; gap: 10px; width: 100%; padding: 12px 13px;
+      background: none; border: 0; font-family: inherit; text-align: left; cursor: pointer; }
+    .hhead:hover { background: var(--slate-50); }
+    .hmain { flex: 1 1 auto; min-width: 0; }
+    .hname { display: block; font-size: 14px; font-weight: 800; color: var(--slate-900); line-height: 1.4; word-break: keep-all; }
+    .hmeta { display: block; margin-top: 2px; font-size: 11.5px; color: var(--slate-500); line-height: 1.45; word-break: break-word; }
+    .hmeta .cas { font-variant-numeric: tabular-nums; }
+    .htags { flex: 0 0 auto; display: flex; flex-direction: row; gap: 4px; align-items: center; }
+    .pill2 { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 9999px; padding: 2px 8px; border: 1px solid; white-space: nowrap; }
+    .pill2.meas { background: var(--blue-light); border-color: var(--blue-border); color: var(--blue); }
+    .pill2.spec { background: var(--red-light); border-color: var(--red-border); color: #b91c1c; }
+    .pill2.off { background: var(--slate-100); border-color: var(--slate-200); color: var(--slate-400); }
+    .hsum { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
+    .hsum span { font-size: 11px; font-weight: 700; background: var(--slate-100); color: var(--slate-600);
+      border-radius: 6px; padding: 2px 7px; }
+    .hsum span.m { background: var(--blue-light); color: var(--blue); }
+    .hsum span.s { background: var(--red-light); color: #b91c1c; }
+
+    /* ---- 상세 ---- */
+    .hbody { display: none; padding: 0 13px 13px; border-top: 1px dashed var(--slate-200); }
+    .hitem.open .hbody { display: block; }
+    .dgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 12px; }
+    .dcard { border: 1.5px solid var(--slate-200); border-radius: 10px; padding: 11px 12px; background: var(--slate-50); }
+    .dcard.on.meas { border-color: var(--blue-border); background: var(--blue-light); }
+    .dcard.on.spec { border-color: var(--red-border); background: var(--red-light); }
+    .dcard h4 { font-size: 12.5px; font-weight: 800; color: var(--slate-900); display: flex; align-items: center; gap: 6px; }
+    .dcard .wrap { margin-top: 7px; display: flex; flex-wrap: wrap; gap: 5px; }
+    .kv { display: inline-block; font-size: 11.5px; font-weight: 700; background: #fff; border: 1px solid var(--slate-200);
+      border-radius: 6px; padding: 3px 8px; color: var(--slate-700); }
+    .kv b { color: var(--slate-900); }
+    .dcard ul { margin: 8px 0 0 15px; font-size: 12px; color: var(--slate-600); line-height: 1.6; }
+    .dcard li { margin-top: 2px; }
+    .dcard .none { margin-top: 6px; font-size: 12px; color: var(--slate-500); }
+    .hnote { margin-top: 10px; font-size: 11.5px; color: var(--slate-500); line-height: 1.55; }
+    .hnote b { color: var(--slate-700); }
+    .hactions { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .hactions a { font-size: 11.5px; font-weight: 700; color: var(--primary-dark); text-decoration: none;
+      border: 1px solid var(--primary-border); background: var(--primary-light); border-radius: 8px; padding: 5px 10px; }
+    .hactions a:hover { background: #fff; }
+
+    .empty { padding: 26px 14px; text-align: center; color: var(--slate-500); font-size: 13px; background: #fff;
+      border: 1.5px dashed var(--slate-200); border-radius: 12px; }
+    .empty b { color: var(--slate-700); }
+
+    /* ---- 기준표 ---- */
+    .cnt-table td, .cnt-table th { vertical-align: top; }
+    .cnt-table th { background: var(--slate-50); font-weight: 800; color: var(--slate-700); white-space: nowrap; }
+    .cnt-table td { font-size: 12.5px; color: var(--slate-700); }
+    .lawbox { border: 1px solid var(--slate-200); border-radius: 10px; background: var(--slate-50); padding: 11px 13px;
+      font-size: 12px; color: var(--slate-600); line-height: 1.65; margin-top: 8px; }
+    .lawbox b { color: var(--slate-800); }
+    .lawbox + .lawbox { margin-top: 8px; }
+    .srcline { margin-top: 10px; font-size: 11.5px; color: var(--slate-400); line-height: 1.6; word-break: break-all; }
+
+    @media (max-width: 560px) {
+      .hhead { flex-direction: column; gap: 6px; }
+      .dgrid { grid-template-columns: 1fr; }
+      .cnt-table th, .cnt-table td { padding: 8px 9px; font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <a href="/" class="brand">
+      <div class="brand-icon">⛑️</div>
+      <div>
+        <span class="brand-title">SafetyTools</span>
+        <span class="brand-badge">산안 실무 도구</span>
+      </div>
+    </a>
+    <span class="header-meta">작측·특검 주기</span>
+  </div>
+  <nav class="nav-tabs" aria-label="주 메뉴">
+    <a href="index.html#about">ℹ️ 소개·안내</a>
+    <a href="index.html#calc">📊 재해율 계산기</a>
+    <a href="index.html#appoint">📋 관리자 선임 진단</a>
+    <a href="index.html#special">🔍 특별안전교육</a>
+    <a href="index.html#penalty">⚖️ 과태료·법정기준</a>
+    <a href="inspection.html">🛠️ 안전인증·안전검사</a>
+    <a href="law-changes.html">📜 개정법령 비교</a>
+    <a href="hood.html">📷 후드·플랜지</a>
+    <a href="pressure.html">🏺 압력용기</a>
+    <a href="msds.html">🧪 MSDS·경고표지</a>
+    <a href="hazard-cycle.html" class="active" aria-current="page">🔬 작측·특검 주기</a>
+    <a href="inquiry.html">✉️ 건의·문의</a>
+  </nav>
+</header>
+
+<div class="container">
+
+  <section class="hero">
+    <h1>작측·특검 대상 물질 주기 조회기</h1>
+    <p>물질명 · 영문명 · CAS 번호로 찾으면 <b>작업환경측정 대상 여부와 주기</b>, <b>특수건강진단 대상 여부 · 배치전 건강진단 · 첫 검진 시기 · 주기</b>를 산업안전보건법 시행규칙 <b>별표 21 · 22 · 23</b> 원문 그대로 보여 줍니다.</p>
+  </section>
+
+  <div class="notice" role="note">
+    <b>기준 법령</b>
+    <ul>
+      <li>산업안전보건법 시행규칙 [시행 2026. 12. 8.] [고용노동부령 제490호, 타법개정] — <b>별표 21</b>(작업환경측정 대상 유해인자), <b>별표 22</b>(특수건강진단 대상 유해인자), <b>별표 23</b>(특수건강진단의 시기 및 주기), <b>제190조</b>(작업환경측정 주기 및 횟수), <b>제202조~제204조</b>(특수건강진단 시기·주기, 배치전 건강진단).</li>
+      <li>목록은 법령 별표 원문을 그대로 옮겼습니다. 화학물질 명칭·CAS 표기와 "등" 표시(이성질체 등 동일 속성 물질이 2개 이상 존재할 수 있음)도 원문을 따랐습니다.</li>
+      <li>실제 대상 판정은 <b>취급 물질의 함유량·취급 형태·노출 실태</b>에 따라 달라집니다. 최종 판단은 법령 원문과 관할 고용노동관서의 유권해석으로 확인하세요.</li>
+    </ul>
+  </div>
+
+  <!-- 검색 -->
+  <div class="card">
+    <div class="card-title">🔍 물질 찾기</div>
+    <div class="card-desc">예: 톨루엔, toluene, 108-88-3, 크롬, 석면, 소음</div>
+    <div class="searchbar" style="margin-top:10px">
+      <input type="search" id="q" autocomplete="off" spellcheck="false" placeholder="물질명 · 영문명 · CAS 번호" aria-label="물질 검색">
+      <button type="button" class="clear" id="btnClear">지우기</button>
+    </div>
+
+    <div class="filter-row">
+      <span class="filter-lbl">대상 구분</span>
+      <div class="chips" id="chipsTarget">
+        <button type="button" data-t="all" class="on">전체</button>
+        <button type="button" data-t="meas">작업환경측정 대상</button>
+        <button type="button" data-t="spec">특수건강진단 대상</button>
+        <button type="button" data-t="both">두 목록 모두</button>
+      </div>
+    </div>
+    <div class="filter-row">
+      <span class="filter-lbl">유해인자 구분</span>
+      <div class="chips" id="chipsGroup">
+        <button type="button" data-g="all" class="on">전체</button>
+        <button type="button" data-g="org">유기화합물</button>
+        <button type="button" data-g="met">금속류</button>
+        <button type="button" data-g="acid">산·알칼리</button>
+        <button type="button" data-g="gas">가스</button>
+        <button type="button" data-g="perm">허가대상</button>
+        <button type="button" data-g="dust">분진</button>
+        <button type="button" data-g="phys">물리적 인자</button>
+        <button type="button" data-g="night">야간작업</button>
+      </div>
+    </div>
+
+    <div class="result-line">
+      <span><b id="cnt">0</b>개 물질</span>
+      <span id="cntSum"></span>
+    </div>
+    <div class="hlist" id="list"></div>
+  </div>
+
+  <!-- 주기 기준 -->
+  <div class="card">
+    <div class="card-title">📅 특수건강진단 시기·주기 (별표 23)</div>
+    <div class="card-desc">배치 후 첫 번째 특수건강진단 시기와 그 뒤 주기입니다. 아래 1~6호 중 해당 유해인자의 호에 따라 적용합니다.</div>
+    <div class="table-responsive">
+      <table class="cnt-table">
+        <thead>
+          <tr><th>구분</th><th>대상 유해인자</th><th>첫 번째 검진</th><th>주기</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>제1호</td><td>N,N-디메틸아세트아미드, 디메틸포름아미드</td><td>1개월 이내</td><td><b>6개월</b></td></tr>
+          <tr><td>제2호</td><td>벤젠</td><td>2개월 이내</td><td><b>6개월</b></td></tr>
+          <tr><td>제3호</td><td>1,1,2,2-테트라클로로에탄, 사염화탄소, 아크릴로니트릴, 염화비닐</td><td>3개월 이내</td><td><b>6개월</b></td></tr>
+          <tr><td>제4호</td><td>석면, 면 분진, 광물성 분진</td><td>12개월 이내</td><td><b>12개월</b></td></tr>
+          <tr><td>제5호</td><td>목재 분진</td><td>12개월 이내</td><td><b>24개월</b></td></tr>
+          <tr><td>제6호</td><td>제1호부터 제5호까지의 대상 유해인자를 제외한 별표 22의 모든 대상 유해인자</td><td>6개월 이내</td><td><b>12개월</b></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="lawbox">
+      <b>배치전 건강진단</b> — 특수건강진단 대상 업무에 근로자를 배치하려면 <b>배치 전에</b> 실시해야 합니다(제204조). 다른 사업장 또는 해당 사업장에서 그 유해인자에 대한 배치전 건강진단·특수건강진단(배치전 1차 항목 포함)·수시·임시건강진단을 받고 <b>6개월</b>(별표 23 제4호~제6호 유해인자는 <b>12개월</b>)이 지나지 않은 근로자는 건강진단개인표를 제출하면 배치전 건강진단을 생략할 수 있습니다(제203조).
+    </div>
+    <div class="lawbox">
+      <b>주기 단축</b> — 작업환경측정 결과 노출기준 이상인 공정의 노출 근로자, 특수건강진단·수시·임시건강진단에서 직업병 유소견자가 발견된 공정의 노출 근로자, 의사가 주기 단축이 필요하다고 본 근로자는 <b>다음 회에 한정하여 주기를 2분의 1로 단축</b>합니다(제202조제2항).
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">⏱️ 작업환경측정 주기 (제190조)</div>
+    <div class="table-responsive">
+      <table class="cnt-table">
+        <thead><tr><th>구분</th><th>주기</th><th>해당 조건</th></tr></thead>
+        <tbody>
+          <tr><td>최초</td><td><b>30일 이내</b></td><td>작업장·작업공정이 새로 가동되거나 변경되어 측정 대상 작업장이 된 경우</td></tr>
+          <tr><td>원칙</td><td><b>반기 1회 이상</b></td><td>최초 측정 후 정기 측정</td></tr>
+          <tr><td>단축</td><td><b>3개월 1회 이상</b></td><td>① 별표 21 제1호 화학적 인자 중 고용노동부장관이 고시하는 물질의 측정치가 노출기준 초과 ② 그 밖의 화학적 인자 측정치가 노출기준을 <b>2배 이상</b> 초과</td></tr>
+          <tr><td>완화</td><td><b>연 1회 이상</b></td><td>최근 1년간 설비·작업방법·화학물질 변경 등 측정 결과에 영향을 주는 변화가 없고, ① 소음이 최근 2회 연속 85dB 미만 ② 소음 외 모든 인자가 최근 2회 연속 노출기준 미만 (고시 물질 취급 공정은 제외)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="lawbox">
+      <b>측정을 하지 않을 수 있는 경우</b>(제186조제1항 단서) — ① 관리대상 유해물질의 허용소비량을 초과하지 않는 작업장(해당 물질 측정만) ② 안전보건규칙 제420조제8호 임시 작업·제9호 단시간 작업(고시 물질 취급은 제외) ③ 분진작업 적용 제외 작업장(분진 측정만) ④ 노출 수준이 노출기준에 비해 현저히 낮아 고용노동부장관이 고시하는 작업장.
+    </div>
+    <div class="lawbox">
+      <b>혼합물</b> — 별표 21·22의 각 목은 일정 비율 이상 함유한 혼합물도 대상으로 규정합니다(예: 유기화합물은 용량비율 1퍼센트 이상 함유한 혼합물). 제품(MSDS) 단위로 판정할 때는 구성성분 함유량과 함께 확인하세요.
+    </div>
+    <div class="srcline">
+      출처: 국가법령정보센터(law.go.kr) 「산업안전보건법 시행규칙」 [시행 2026. 12. 8.] [고용노동부령 제490호, 2026. 12. 8., 타법개정] 별표 21·22·23, 제186조, 제190조, 제201조~제204조.
+    </div>
+  </div>
+
+</div>
+
+<footer class="site-footer">
+  <div class="footer-links">
+    <a href="/">홈</a>
+    <a href="msds.html">MSDS·경고표지</a>
+    <a href="pressure.html">압력용기 안전검사</a>
+    <a href="inspection.html">안전인증·안전검사</a>
+    <a href="inquiry.html">건의·문의</a>
+    <a href="privacy.html">개인정보처리방침</a>
+  </div>
+  <div id="today-visitors" class="visitor-line" hidden style="margin-bottom:6px;">오늘 방문 <b id="today-count">0</b>명</div>
+  <div>본 사이트의 판정 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다.</div>
+  <div>© 2026 SafetyTools. All rights reserved.</div>
+</footer>
+
+<script src="assets/hazard-data.js?v=1.0"></script>
+<script>
+(function () {
+  var D = window.HAZARD_DATA || { list: [], groups: {} };
+  var LIST = D.list || [];
+  var GROUPS = D.groups || {};
+
+  var ROW = {
+    1: { first: '1개월 이내', cycle: '6개월', who: 'N,N-디메틸아세트아미드·디메틸포름아미드(제1호)' },
+    2: { first: '2개월 이내', cycle: '6개월', who: '벤젠(제2호)' },
+    3: { first: '3개월 이내', cycle: '6개월', who: '1,1,2,2-테트라클로로에탄·사염화탄소·아크릴로니트릴·염화비닐(제3호)' },
+    4: { first: '12개월 이내', cycle: '12개월', who: '석면·면 분진·광물성 분진(제4호)' },
+    5: { first: '12개월 이내', cycle: '24개월', who: '목재 분진(제5호)' },
+    6: { first: '6개월 이내', cycle: '12개월', who: '제1호~제5호를 제외한 별표 22의 모든 대상 유해인자(제6호)' }
+  };
+
+  var q = '';
+  var target = 'all';
+  var group = 'all';
+  var openId = null;
+
+  var $q = document.getElementById('q');
+  var $list = document.getElementById('list');
+  var $cnt = document.getElementById('cnt');
+  var $cntSum = document.getElementById('cntSum');
+
+  function norm(s) {
+    return String(s || '').toLowerCase().replace(/[\s\u00a0]/g, '');
+  }
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function match(item) {
+    if (target === 'meas' && !item.m) return false;
+    if (target === 'spec' && !item.s) return false;
+    if (target === 'both' && !(item.m && item.s)) return false;
+    if (group !== 'all' && item.g !== group) return false;
+    if (!q) return true;
+    var hay = norm(item.k) + '|' + norm(item.e) + '|' + norm(item.c);
+    // 여러 단어 검색(공백 구분) 지원
+    var words = q.split(/\s+/).filter(Boolean);
+    for (var i = 0; i < words.length; i++) {
+      if (hay.indexOf(norm(words[i])) < 0) return false;
+    }
+    return true;
+  }
+
+  function rowOf(item) { return item.r ? ROW[item.r] : null; }
+
+  // 검색어와 가까운 항목을 위로 (완전일치 → 앞부분일치 → 부분일치)
+  function score(item, nq) {
+    var k = norm(item.k), e = norm(item.e), c = norm(item.c);
+    if (k === nq || c === nq) return 0;
+    if (k.indexOf(nq) === 0 || e.indexOf(nq) === 0) return 1;
+    if (k.indexOf(nq) > -1) return 2;
+    return 3;
+  }
+
+  function sumChips(item) {
+    var out = [];
+    if (item.m) out.push('<span class="m">측정 반기 1회</span>');
+    else out.push('<span>측정 비대상</span>');
+    if (item.s) {
+      var r = rowOf(item);
+      out.push('<span class="s">특검 ' + r.cycle + ' 주기</span>');
+      out.push('<span>배치전 실시</span>');
+    } else {
+      out.push('<span>특검 비대상</span>');
+    }
+    return out.join('');
+  }
+
+  function detail(item) {
+    var gname = GROUPS[item.g] || '';
+    var r = rowOf(item);
+
+    var meas = item.m
+      ? '<div class="dcard on meas">'
+        + '<h4>🧪 작업환경측정 <span class="pill2 meas">대상</span></h4>'
+        + '<div class="wrap"><span class="kv">기본 <b>반기 1회 이상</b></span><span class="kv">최초 <b>30일 이내</b></span></div>'
+        + '<ul>'
+        + '<li><b>3개월 1회</b>로 단축: 노출기준 초과(고시 물질) 또는 노출기준 2배 초과 측정치</li>'
+        + '<li><b>연 1회</b>로 완화: 최근 1년 변화 없음 + 소음 2회 연속 85dB 미만 또는 그 밖의 인자 2회 연속 노출기준 미만</li>'
+        + '</ul></div>'
+      : '<div class="dcard"><h4>🧪 작업환경측정 <span class="pill2 off">비대상</span></h4>'
+        + '<div class="none">별표 21의 작업환경측정 대상 유해인자에 들지 않습니다.</div></div>';
+
+    var spec = item.s
+      ? '<div class="dcard on spec">'
+        + '<h4>🩺 특수건강진단 <span class="pill2 spec">대상</span></h4>'
+        + '<div class="wrap"><span class="kv">배치전 <b>실시</b></span><span class="kv">첫 검진 <b>' + r.first + '</b></span><span class="kv">주기 <b>' + r.cycle + '</b></span></div>'
+        + '<ul>'
+        + '<li>시기·주기 근거: 별표 23 <b>' + r.who + '</b></li>'
+        + '<li>배치전 건강진단 면제: 같은 유해인자 건강진단 후 6개월(제4~6호 유해인자는 12개월) 미경과 + 건강진단개인표 제출</li>'
+        + '<li>주기 단축: 노출기준 이상 공정·직업병 유소견자 발생 공정·의사 소견 시 다음 회에 한정 1/2</li>'
+        + '</ul></div>'
+      : '<div class="dcard"><h4>🩺 특수건강진단 <span class="pill2 off">비대상</span></h4>'
+        + '<div class="none">별표 22의 특수건강진단 대상 유해인자에 들지 않습니다.</div></div>';
+
+    var note = item.n
+      ? '<div class="hnote"><b>법령 비고</b> · ' + esc(item.n) + '</div>'
+      : '';
+
+    return '<div class="hbody">'
+      + '<div class="dgrid">' + meas + spec + '</div>'
+      + note
+      + '<div class="hnote">구분: <b>' + esc(gname) + '</b>'
+      + (item.c ? ' · CAS <b>' + esc(item.c) + '</b>' : '')
+      + (item.e ? ' · ' + esc(item.e) : '')
+      + '</div>'
+      + '<div class="hactions">'
+      + '<a href="msds.html">MSDS로 제품 판정하기</a>'
+      + '</div>'
+      + '</div>';
+  }
+
+  function itemHTML(item) {
+    var open = openId === item.i;
+    return '<div class="hitem' + (open ? ' open' : '') + '" data-i="' + item.i + '">'
+      + '<button type="button" class="hhead" aria-expanded="' + (open ? 'true' : 'false') + '" data-toggle="' + item.i + '">'
+      + '<span class="hmain">'
+      + '<span class="hname">' + esc(item.k) + '</span>'
+      + '<span class="hmeta">' + esc(GROUPS[item.g] || '')
+      + (item.e ? ' · ' + esc(item.e) : '')
+      + (item.c ? ' · <span class="cas">CAS ' + esc(item.c) + '</span>' : '')
+      + '</span>'
+      + '<span class="hsum">' + sumChips(item) + '</span>'
+      + '</span>'
+      + '<span class="htags">'
+      + (item.m ? '<span class="pill2 meas">측정</span>' : '')
+      + (item.s ? '<span class="pill2 spec">특검</span>' : '')
+      + (!item.m && !item.s ? '<span class="pill2 off">비대상</span>' : '')
+      + '</span>'
+      + '</button>'
+      + (open ? detail(item) : '')
+      + '</div>';
+  }
+
+  function render() {
+    var rows = LIST.filter(match);
+    if (q) {
+      var nq = norm(q);
+      rows = rows.slice().sort(function (a, b) { return score(a, nq) - score(b, nq) || a.i - b.i; });
+    }
+    var mcnt = 0, scnt = 0;
+    for (var i = 0; i < rows.length; i++) { if (rows[i].m) mcnt++; if (rows[i].s) scnt++; }
+    $cnt.textContent = rows.length;
+    $cntSum.textContent = rows.length ? ('작업환경측정 ' + mcnt + ' · 특수건강진단 ' + scnt) : '';
+
+    if (!rows.length) {
+      $list.innerHTML = '<div class="empty"><b>찾는 물질이 없습니다.</b><br>물질명의 일부(예: 톨루엔 → "톨루")나 CAS 번호(예: 108-88-3)로 다시 찾아보세요.<br>별표 21·22에 없는 물질이면 두 목록의 대상이 아닙니다.</div>';
+      return;
+    }
+    var html = '';
+    for (var j = 0; j < rows.length; j++) html += itemHTML(rows[j]);
+    $list.innerHTML = html;
+  }
+
+  function findItem(id) {
+    for (var i = 0; i < LIST.length; i++) if (LIST[i].i === id) return LIST[i];
+    return null;
+  }
+
+  $list.addEventListener('click', function (e) {
+    var btn = e.target.closest('[data-toggle]');
+    if (!btn) return;
+    var id = parseInt(btn.getAttribute('data-toggle'), 10);
+    openId = (openId === id) ? null : id;
+    render();
+    var el = $list.querySelector('.hitem[data-i="' + openId + '"]');
+    if (el) el.scrollIntoView({ block: 'nearest' });
+  });
+
+  function syncChips(box, attr, val) {
+    var bs = box.querySelectorAll('button');
+    for (var i = 0; i < bs.length; i++) {
+      var on = bs[i].getAttribute(attr) === val;
+      bs[i].classList.toggle('on', on);
+      bs[i].classList.remove('meas'); bs[i].classList.remove('spec');
+      if (on && bs[i].getAttribute(attr) === 'meas') bs[i].classList.add('meas');
+      if (on && bs[i].getAttribute(attr) === 'spec') bs[i].classList.add('spec');
+    }
+  }
+
+  var $ct = document.getElementById('chipsTarget');
+  var $cg = document.getElementById('chipsGroup');
+  $ct.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-t]');
+    if (!b) return;
+    target = b.getAttribute('data-t');
+    syncChips($ct, 'data-t', target);
+    render();
+  });
+  $cg.addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-g]');
+    if (!b) return;
+    group = b.getAttribute('data-g');
+    syncChips($cg, 'data-g', group);
+    render();
+  });
+
+  var t = null;
+  $q.addEventListener('input', function () {
+    clearTimeout(t);
+    t = setTimeout(function () { q = $q.value.trim(); openId = null; render(); }, 90);
+  });
+  $q.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { $q.value = ''; q = ''; render(); }
+  });
+  document.getElementById('btnClear').addEventListener('click', function () {
+    $q.value = ''; q = ''; openId = null; render(); $q.focus();
+  });
+
+  // URL 파라미터 (?q=톨루엔&id=123&g=org&t=both)
+  (function initFromUrl() {
+    var p = new URLSearchParams(location.search);
+    var qq = p.get('q');
+    if (qq) { $q.value = qq; q = qq.trim(); }
+    var g = p.get('g');
+    if (g && (GROUPS[g] || g === 'all')) { group = g; syncChips($cg, 'data-g', g); }
+    var tt = p.get('t');
+    if (tt && ['all', 'meas', 'spec', 'both'].indexOf(tt) > -1) { target = tt; syncChips($ct, 'data-t', tt); }
+    var id = parseInt(p.get('id'), 10);
+    if (!isNaN(id) && findItem(id)) openId = id;
+  })();
+
+  render();
+})();
+</script>
+<script src="assets/site.js?v=3.1"></script>
+</body>
+</html>
