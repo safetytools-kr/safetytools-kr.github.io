@@ -888,7 +888,7 @@ async function drawLabel() {
   paintLabel(cv, o, t, false, offset);
   $('labelPreview').style.display = 'block';
   S.labelShown = true;
-  $('labelMeta').textContent = o.W + ' × ' + o.H + ' mm · ' + o.dpi + ' dpi' + (o.small ? ' · 소분용기용' : '');
+  $('labelMeta').textContent = o.W + ' × ' + o.H + ' mm · ' + o.dpi + ' dpi' + (o.small ? ' · 소분용기용' : '') + ' · 자동 맞춤 ' + Math.round(t * 100) + '%';
 }
 
 function paintLabel(cv, o, t, dry, offset) {
