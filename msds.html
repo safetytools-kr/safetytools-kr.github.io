@@ -250,6 +250,7 @@
       <button class="btn primary" id="btnLabel">⚠️ 경고표지 만들기</button>
       <button class="btn" id="btnNotice">📋 관리요령 만들기</button>
     </div>
+    <div class="hint" style="margin-top:8px">아직 MSDS를 올리지 않았다면 <button type="button" id="btnDemo" style="appearance:none;border:0;background:none;padding:0;font:inherit;color:var(--primary-dark);font-weight:800;text-decoration:underline;cursor:pointer">예시 값으로 먼저 확인</button>해 볼 수 있습니다.</div>
 
     <div class="preview" id="labelPreview" style="display:none">
       <div class="preview-head"><span>경고표지 미리보기</span><span class="hint" id="labelMeta"></span></div>
@@ -922,19 +923,25 @@ function paintLabel(cv, o, t) {
   };
 
   /* 제품명 */
-  const nameSize = Math.min(W * (o.small ? 0.075 : 0.057), H * (o.small ? 0.11 : 0.085)) * t;
+  let nameSize = Math.min(W * (o.small ? 0.072 : 0.052), H * (o.small ? 0.10 : 0.072)) * t;
   setFont(ctx, nameSize, 800);
-  const nameLines = wrapText(ctx, o.product || '제품명', cw);
-  nameLines.forEach((ln, i) => text(ln, W / 2, y + nameSize * 0.86 + i * nameSize * 1.18, nameSize, 800, '#0f172a', 'center'));
-  y += nameLines.length * nameSize * 1.18 + Math.max(1.5, H * 0.014);
+  let nameLines = wrapText(ctx, o.product || '제품명', cw);
+  let guard = 0;
+  while (nameLines.length > 2 && nameSize > W * 0.028 && guard++ < 6) {
+    nameSize *= 0.92;
+    setFont(ctx, nameSize, 800);
+    nameLines = wrapText(ctx, o.product || '제품명', cw);
+  }
+  nameLines.forEach((ln, i) => text(ln, W / 2, y + nameSize * 0.86 + i * nameSize * 1.14, nameSize, 800, '#0f172a', 'center'));
+  y += nameLines.length * nameSize * 1.14 + Math.max(1.4, H * 0.010);
 
   if (!o.small) {
     ctx.strokeStyle = '#111827';
     ctx.lineWidth = Math.max(0.18, Math.min(W, H) * 0.0032);
     ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + cw, y); ctx.stroke();
-    y += Math.max(2.4, H * 0.022);
+    y += Math.max(2.4, H * 0.014);
   } else {
-    y += Math.max(1, H * 0.012);
+    y += Math.max(1, H * 0.014);
   }
 
   /* 그림문자 */
@@ -945,8 +952,8 @@ function paintLabel(cv, o, t) {
     else { const top = Math.ceil(n / 2); rows = [top, n - top]; }
     const cols = Math.max.apply(null, rows);
     const cell = cw / cols;
-    const cap = o.small ? Math.min(cw * 0.95, H * 0.36) : Math.min(cw * 0.9, H * 0.26);
-    const size = Math.min(cell * 0.94, cap) * t;
+    const cap = o.small ? Math.min(cw * 0.98, H * 0.40) : Math.min(cw * 0.92, H * 0.25);
+    const size = Math.min(cell * 0.96, cap) * t;
     const rowGap = Math.max(1.2, size * 0.10);
     rows.forEach((cnt, ri) => {
       if (cnt <= 0) return;
@@ -961,40 +968,46 @@ function paintLabel(cv, o, t) {
         if (img) { try { ctx.drawImage(img, px, py, size, size); } catch (e) {} }
       }
     });
-    y += rows.length * size + (rows.length - 1) * rowGap + Math.max(2, H * 0.018);
+    y += rows.length * size + (rows.length - 1) * rowGap + Math.max(1.8, H * 0.012);
   }
 
   /* 신호어 */
   if (o.signal) {
-    const ss = Math.min(W * (o.small ? 0.085 : 0.062), H * 0.09) * t;
+    const ss = Math.min(W * (o.small ? 0.088 : 0.062), H * 0.09) * t;
     text(o.signal, W / 2, y + ss * 0.9, ss, 900, '#b91c1c', 'center');
-    y += ss * 1.42;
+    y += ss * (o.small ? 1.22 : 1.28);
   }
 
   /* 유해·위험문구 */
   const hazardList = o.small ? o.hazards.slice(0, 2) : o.hazards;
   if (hazardList.length) {
-    const hs = Math.min(W * (o.small ? 0.036 : 0.0235), H * 0.03) * t;
+    const hs = Math.min(W * (o.small ? 0.038 : 0.0235), H * 0.03) * t;
     if (!o.small) {
       text('유해·위험문구', x0, y + hs * 0.9, hs * 1.02, 800, '#111827');
-      y += hs * 1.55;
+      y += hs * 1.45;
+    } else {
+      y += Math.max(1, H * 0.02);
     }
     hazardList.forEach(s => {
       const lines = wrapText(ctx, '• ' + s, cw);
-      lines.forEach(ln => { text(ln, x0, y + hs * 0.9, hs, o.small ? 700 : 500, '#1f2937'); y += hs * 1.5; });
-      y += hs * 0.35;
+      lines.forEach(ln => {
+        if (o.small) text(ln, W / 2, y + hs * 0.9, hs, 700, '#1f2937', 'center');
+        else text(ln, x0, y + hs * 0.9, hs, 500, '#1f2937');
+        y += hs * 1.42;
+      });
+      y += hs * 0.22;
     });
-    y += Math.max(1, H * 0.01);
+    y += Math.max(1, H * 0.008);
   }
 
   /* 예방조치문구 */
   if (!o.small && o.precautions.length) {
     const ps = Math.min(W * 0.0205, H * 0.026) * t;
     text('예방조치문구', x0, y + ps * 0.9, ps * 1.02, 800, '#111827');
-    y += ps * 1.55;
+    y += ps * 1.45;
     o.precautions.forEach(s => {
       const lines = wrapText(ctx, '• ' + s, cw);
-      lines.forEach(ln => { text(ln, x0, y + ps * 0.9, ps, 500, '#374151'); y += ps * 1.5; });
+      lines.forEach(ln => { text(ln, x0, y + ps * 0.9, ps, 500, '#374151'); y += ps * 1.42; });
       y += ps * 0.3;
     });
   }
@@ -1088,17 +1101,17 @@ function layoutNotice(cv, o, s, dry) {
   /* 헤더 */
   if (!dry) {
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(0, 0, W, 26);
+    ctx.fillRect(0, 0, W, 24);
     ctx.fillStyle = '#10b981';
-    ctx.fillRect(0, 26, W, 1.1);
+    ctx.fillRect(0, 24, W, 1.1);
   }
-  t('MSDS 관리요령', X, 16.4, 8.4 * s, 800, '#ffffff');
-  t('물질안전보건자료 요약 · 사업장 게시용', W - X, 15.8, 3.0 * s, 600, '#94a3b8', 'right');
+  t('MSDS 관리요령', X, 15.6, 8.2 * s, 800, '#ffffff');
+  t('물질안전보건자료 요약 · 사업장 게시용', W - X, 15.0, 3.0 * s, 600, '#aab7c9', 'right');
 
-  let y = 26 + 11;
+  let y = 24 + 9.5;
 
   /* 제품명 */
-  const nameSize = 9.4 * s;
+  const nameSize = 8.8 * s;
   setFont(ctx, nameSize, 800);
   const nameLines = wrapText(ctx, o.product, CW);
   nameLines.forEach((ln, i) => t(ln, X, y + nameSize * 0.86 + i * nameSize * 1.16, nameSize, 800, '#0f172a'));
@@ -1106,26 +1119,26 @@ function layoutNotice(cv, o, s, dry) {
 
   if (o.meta) {
     t(o.meta, X, y + 2.7, 3.1 * s, 500, '#64748b');
-    y += 7;
+    y += 6.5;
   }
-  y += 3.5;
+  y += 3;
 
   /* 섹션 헬퍼 */
   function head(title) {
     if (!dry) {
       ctx.fillStyle = '#ecfdf5';
-      ctx.fillRect(X, y, CW, 8.6);
+      ctx.fillRect(X, y, CW, 7.6);
       ctx.fillStyle = '#10b981';
-      ctx.fillRect(X, y, 1.7, 8.6);
+      ctx.fillRect(X, y, 1.7, 7.6);
     }
-    t(title, X + 5.6, y + 5.95, 4.3 * s, 800, '#065f46');
-    y += 8.6 + 4.2;
+    t(title, X + 5.4, y + 5.35, 4.1 * s, 800, '#065f46');
+    y += 7.6 + 3.2;
   }
   function para(txt, size, weight, color, indent) {
     if (!txt) return;
     setFont(ctx, size, weight || 500);
     const lines = wrapText(ctx, txt, CW - (indent || 0));
-    lines.forEach(ln => { t(ln, X + (indent || 0), y + size * 0.86, size, weight, color); y += size * 1.52; });
+    lines.forEach(ln => { t(ln, X + (indent || 0), y + size * 0.86, size, weight, color); y += size * 1.45; });
   }
   function bullets(arr, size) {
     if (!arr || !arr.length) return;
@@ -1137,18 +1150,18 @@ function layoutNotice(cv, o, s, dry) {
           if (!dry) { ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(X + 1.3, y + size * 0.52, size * 0.17, 0, Math.PI * 2); ctx.fill(); }
         }
         t(ln, X + 4.4, y + size * 0.86, size, 500, '#1f2937');
-        y += size * 1.52;
+        y += size * 1.45;
       });
-      y += size * 0.42;
+      y += size * 0.3;
     });
-    y += 1.4;
+    y += 1;
   }
   function kv(label, txt) {
     if (!txt) return;
-    const size = 3.4 * s;
+    const size = 3.3 * s;
     setFont(ctx, size, 500);
     const lines = wrapText(ctx, txt, CW - 34);
-    const h = Math.max(8.8, lines.length * size * 1.52 + 4);
+    const h = Math.max(8.0, lines.length * size * 1.45 + 3.6);
     if (!dry) {
       ctx.fillStyle = '#f1f5f9';
       ctx.fillRect(X, y, 28, h);
@@ -1156,50 +1169,51 @@ function layoutNotice(cv, o, s, dry) {
       ctx.fillStyle = '#0f172a';
       ctx.fillText(label, X + 3.2, y + h / 2 + size * 0.36);
     }
-    lines.forEach((ln, i) => t(ln, X + 32, y + (h - lines.length * size * 1.52) / 2 + size * 0.86 + i * size * 1.52, size, 500, '#1f2937'));
-    y += h + 2.6;
+    lines.forEach((ln, i) => t(ln, X + 32, y + (h - lines.length * size * 1.45) / 2 + size * 0.86 + i * size * 1.45, size, 500, '#1f2937'));
+    y += h + 2.2;
   }
 
   /* 1. 유해성·위험성 분류 */
   head('1. 유해성·위험성 분류');
+  const s1y = y;
   if (o.hazardClass.length) {
     o.hazardClass.forEach(c => {
-      const size = 4.0 * s;
+      const size = 3.9 * s;
       setFont(ctx, size, 800);
-      const lines = wrapText(ctx, c, CW - 46);
-      lines.forEach(ln => { t(ln, X, y + size * 0.86, size, 800, '#111827'); y += size * 1.5; });
-      y += 1.0;
+      const lines = wrapText(ctx, c, CW - 48);
+      lines.forEach(ln => { t(ln, X, y + size * 0.86, size, 800, '#111827'); y += size * 1.45; });
+      y += 0.8;
     });
   } else {
     para('원문에 분류 정보가 없습니다.', 3.4 * s, 500, '#64748b');
   }
-  /* 그림문자 (섹션 우측 하단) */
+  /* 그림문자 (섹션 오른쪽에 위에서부터 정렬) */
   if (o.pictograms.length) {
     const n = o.pictograms.length;
     const rows = n <= 3 ? [n] : [Math.ceil(n / 2), Math.floor(n / 2)];
     const size = 15 * s;
     const gap = 2.2 * s;
-    let py = y - (o.hazardClass.length ? o.hazardClass.length * 2.4 * s : 0) - size * rows.length - 3;
-    if (py < y - size * rows.length - 4) py = y - size * rows.length - 4;
     rows.forEach((cnt, ri) => {
       const rowW = cnt * size + (cnt - 1) * gap;
-      let sx = X + CW - rowW;
+      const sx = X + CW - rowW;
       if (!dry) for (let i = 0; i < cnt; i++) {
         const img = GHS_IMG[o.pictograms[ri === 0 ? i : rows[0] + i]];
-        if (img) { try { ctx.drawImage(img, sx + i * (size + gap), py + ri * (size + gap), size, size); } catch (e) {} }
+        if (img) { try { ctx.drawImage(img, sx + i * (size + gap), s1y + ri * (size + gap), size, size); } catch (e) {} }
       }
     });
+    const blockH = rows.length * size + (rows.length - 1) * gap;
+    if (s1y + blockH + 2 > y) y = s1y + blockH + 2;
   }
-  y += 2.5;
+  y += 1.5;
 
   /* 2. 취급 시 주의사항 */
   head('2. 취급 시 주의사항');
-  bullets(o.handling, 3.5 * s);
+  bullets(o.handling, 3.45 * s);
   if (o.ppe.length) {
-    const size = 3.2 * s, h = 7.4 * s, gapX = 2.2 * s, padX = 3.1 * s;
+    const size = 3.15 * s, h = 7.2 * s, gapX = 2.2 * s, padX = 3.1 * s;
+    t('적정 보호구', X, y + size * 0.9, size, 800, '#065f46');
+    y += size * 1.9;
     let cx = X, cy = y;
-    t('적정 보호구', X, cy + size * 0.9, size, 800, '#065f46');
-    cx = X + measure('적정 보호구', size, 800) + 3;
     o.ppe.forEach(name => {
       setFont(ctx, size, 700);
       const w = ctx.measureText(name).width + padX * 2;
@@ -1316,6 +1330,46 @@ $('btnNoticePng').onclick = () => {
   downloadCanvas($('noticeCanvas'), 'MSDS_관리요령_' + nm + '.png');
 };
 $('btnNoticePrint').onclick = () => printCanvas($('noticeCanvas'), 210, 297);
+
+/* 예시 값으로 미리보기 */
+const DEMO = normalize({
+  basic: { product_name: '테스트 신나', product_use: '도장용 희석제', manufacturer: '테스트화학(주)', supplier: '테스트화학(주)', emergency_phone: '031-000-0000', msds_no: 'AA00000-0000000001', revision_date: '2024-01-01' },
+  substances: [{ name: '톨루엔', cas: '108-88-3', content: '40 ~ 50%' }, { name: '아세트산 에틸', cas: '141-78-6', content: '30 ~ 40%' }],
+  measurement: { status: '대상', reason: '톨루엔·아세트산 에틸 모두 유기용제로 노출기준이 있는 물질입니다.', items: [{ name: '톨루엔', cas: '108-88-3', basis: '유기화합물' }, { name: '아세트산 에틸', cas: '141-78-6', basis: '유기화합물' }] },
+  special_exam: { status: '대상', reason: '유기용제 취급 작업으로 특수건강진단 대상입니다.', items: [{ name: '톨루엔', cas: '108-88-3', basis: '유기화합물' }] },
+  ghs: {
+    signal_word: '위험',
+    pictograms: ['GHS02', 'GHS07'],
+    hazard_class: ['인화성 액체 : 구분2', '피부 자극성 : 구분2', '흡입 독성 : 구분3'],
+    hazard_statements: ['H225 고인화성 액체 및 증기', 'H315 피부에 자극을 일으킴', 'H319 눈에 심한 자극을 일으킴', 'H331 흡입하면 유독함'],
+    precautionary_statements: ['P210 열·스파크·화염·고온에서부터 멀리 두시오.', 'P280 보호장갑·보안경·안면보호구를 착용하시오.', 'P261 가스/미스트/증기/스프레이의 흡입을 피하시오.', 'P305+P351+P338 눈에 묻으면 몇 분간 물로 조심해서 씻으시오.', 'P501 폐기물 관련 법령에 따라 내용물/용기를 폐기하시오.']
+  },
+  management: {
+    handling: ['환기가 잘 되는 곳에서만 취급하시오.', '모든 점화원을 제거하고 정전기를 방지하시오.', '용기를 밀폐하여 보관하시오.', '취급 후에는 손과 피부를 철저히 씻으시오.'],
+    ppe: ['보안경', '방독마스크(유기화합물용)', '화학물질용 보호장갑', '보호복'],
+    first_aid_eye: '많은 양의 물로 적어도 15분 동안 씻어내고 즉시 병원으로 가십시오.',
+    first_aid_skin: '오염된 의복을 벗고 비누와 물로 씻어낸 뒤 증상이 있으면 병원으로 가십시오.',
+    first_aid_inhale: '신선한 공기가 있는 곳으로 이동시키고 호흡이 곤란하면 의사의 진찰을 받으십시오.',
+    first_aid_ingest: '입을 물로 씻어내고 구토를 유발하지 말고 즉시 의사의 진찰을 받으십시오.',
+    fire_media: '분말소화제, 이산화탄소, 포말소화제, 물분무',
+    fire_method: '직사주수를 피하고, 화재 진압 시 공기호흡기와 방화복을 착용하십시오.',
+    spill: ['모든 점화원을 제거하고 환기하시오.', '모래 등 비가연성 물질로 흡수시켜 용기에 수거하시오.', '하수구·수계로 유입되지 않도록 차단하시오.'],
+    storage: ['서늘하고 통풍이 잘 되는 곳에 밀폐 보관하시오.', '산화제·강산 등 혼합금지 물질과 분리하시오.'],
+    disposal: ['폐기물 관련 법령에 따라 지정 폐기물로 처리하시오.']
+  },
+  notes: ['예시 데이터입니다. 실제 MSDS를 올리면 그 내용으로 바뀝니다.']
+});
+$('btnDemo').onclick = async () => {
+  S.a = JSON.parse(JSON.stringify(DEMO));
+  $('aiCard').style.display = 'block';
+  $('searchCard').style.display = 'block';
+  $('outCard').style.display = 'block';
+  renderSummary();
+  syncSize();
+  await drawLabel();
+  await drawNotice();
+  $('summary').scrollIntoView({ behavior: 'smooth', block: 'start' });
+};
 </script>
 </body>
 </html>
