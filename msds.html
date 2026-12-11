@@ -878,36 +878,44 @@ async function drawLabel() {
   if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
   const o = labelData();
   const cv = $('labelCanvas');
-  for (let t = 1; t >= 0.6; t -= 0.04) {
-    paintLabel(cv, o, t);
-    if (!cv.__overflow) break;
+  let t = 1, endY = 0, limit = 0;
+  for (; t > 0.6; t -= 0.04) {
+    const r = paintLabel(cv, o, t, true, 0);
+    endY = r.endY; limit = r.limit;
+    if (endY <= limit + 0.5) break;
   }
+  const offset = Math.max(0, Math.min((limit - endY) / 2, o.H * 0.10));
+  paintLabel(cv, o, t, false, offset);
   $('labelPreview').style.display = 'block';
   S.labelShown = true;
   $('labelMeta').textContent = o.W + ' × ' + o.H + ' mm · ' + o.dpi + ' dpi' + (o.small ? ' · 소분용기용' : '');
 }
 
-function paintLabel(cv, o, t) {
+function paintLabel(cv, o, t, dry, offset) {
   const k = o.dpi / 25.4;
   cv.width = Math.round(o.W * k);
   cv.height = Math.round(o.H * k);
   const ctx = cv.getContext('2d');
   ctx.setTransform(k, 0, 0, k, 0, 0);
   ctx.textBaseline = 'alphabetic';
-  ctx.clearRect(0, 0, o.W, o.H);
-  ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, o.W, o.H);
+  if (!dry) {
+    ctx.clearRect(0, 0, o.W, o.H);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, o.W, o.H);
+  }
 
   const W = o.W, H = o.H;
   const m = Math.max(1.6, Math.min(W, H) * 0.045);
   const bw = W - 2 * m, bh = H - 2 * m;
-  ctx.strokeStyle = '#111827';
-  ctx.lineWidth = Math.max(0.22, Math.min(W, H) * 0.0045);
-  ctx.strokeRect(m, m, bw, bh);
+  if (!dry) {
+    ctx.strokeStyle = '#111827';
+    ctx.lineWidth = Math.max(0.22, Math.min(W, H) * 0.0045);
+    ctx.strokeRect(m, m, bw, bh);
+  }
 
   const pad = Math.min(W, H) * 0.05;
   const x0 = m + pad, cw = bw - 2 * pad;
-  let y = m + pad;
+  let y = m + pad + (offset || 0);
 
   const wmSize = Math.min(W * 0.016, H * 0.02);
   const supSize = Math.min(W * 0.021, H * 0.026);
@@ -916,6 +924,7 @@ function paintLabel(cv, o, t) {
 
   let overflow = false;
   const text = (str, x, yy, size, weight, color, align) => {
+    if (dry) return;
     setFont(ctx, size, weight || 500);
     ctx.fillStyle = color || '#111827';
     ctx.textAlign = align || 'left';
@@ -937,9 +946,11 @@ function paintLabel(cv, o, t) {
   y += nameLines.length * nameSize * 1.14 + Math.max(1.4, H * 0.010);
 
   if (!o.small) {
-    ctx.strokeStyle = '#111827';
-    ctx.lineWidth = Math.max(0.18, Math.min(W, H) * 0.0032);
-    ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + cw, y); ctx.stroke();
+    if (!dry) {
+      ctx.strokeStyle = '#111827';
+      ctx.lineWidth = Math.max(0.18, Math.min(W, H) * 0.0032);
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x0 + cw, y); ctx.stroke();
+    }
     y += Math.max(2.4, H * 0.014);
   } else {
     y += Math.max(1, H * 0.014);
@@ -953,7 +964,7 @@ function paintLabel(cv, o, t) {
     else { const top = Math.ceil(n / 2); rows = [top, n - top]; }
     const cols = Math.max.apply(null, rows);
     const cell = cw / cols;
-    const cap = o.small ? Math.min(cw * 0.98, H * 0.40) : Math.min(cw * 0.92, H * 0.25);
+    const cap = o.small ? Math.min(cw * 0.92, H * 0.40) : Math.min(W * 0.24, H * 0.17);
     const size = Math.min(cell * 0.96, cap) * t;
     const rowGap = Math.max(1.2, size * 0.10);
     rows.forEach((cnt, ri) => {
@@ -966,7 +977,7 @@ function paintLabel(cv, o, t) {
         const img = GHS_IMG[code];
         const px = sx + i * cell + (cell - size) / 2;
         const py = y + ri * (size + rowGap);
-        if (img) { try { ctx.drawImage(img, px, py, size, size); } catch (e) {} }
+        if (img && !dry) { try { ctx.drawImage(img, px, py, size, size); } catch (e) {} }
       }
     });
     y += rows.length * size + (rows.length - 1) * rowGap + Math.max(1.8, H * 0.012);
@@ -982,7 +993,7 @@ function paintLabel(cv, o, t) {
   /* 유해·위험문구 */
   const hazardList = o.small ? o.hazards.slice(0, 2) : o.hazards;
   if (hazardList.length) {
-    const hs = Math.min(W * (o.small ? 0.038 : 0.0235), H * 0.03) * t;
+    const hs = Math.min(W * (o.small ? 0.038 : 0.0245), H * 0.03) * t;
     if (!o.small) {
       text('유해·위험문구', x0, y + hs * 0.9, hs * 1.02, 800, '#111827');
       y += hs * 1.45;
@@ -1013,14 +1024,16 @@ function paintLabel(cv, o, t) {
     });
   }
 
-  if (y > limit + 0.6) overflow = true;
+  const endY = y;
+  if (endY > limit + 0.6) overflow = true;
 
   /* 공급자 (하단 고정) */
   if (o.supplier && !o.small) {
     setFont(ctx, supSize, 600);
-    const sup = ctx.measureText('공급자: ' + o.supplier).width > cw
-      ? '공급자: ' + o.supplier.slice(0, Math.max(4, Math.floor(o.supplier.length * cw / ctx.measureText('공급자: ' + o.supplier).width) - 2)) + '…'
-      : '공급자: ' + o.supplier;
+    const full = '공급자: ' + o.supplier;
+    const sup = ctx.measureText(full).width > cw
+      ? '공급자: ' + o.supplier.slice(0, Math.max(4, Math.floor(o.supplier.length * cw / ctx.measureText(full).width) - 2)) + '…'
+      : full;
     text(sup, x0, m + bh - pad - (o.watermark ? wmSize * 1.6 : 0), supSize, 600, '#374151');
   }
 
@@ -1030,6 +1043,7 @@ function paintLabel(cv, o, t) {
   }
 
   cv.__overflow = overflow;
+  return { endY: endY, limit: limit };
 }
 
 /* =========================================================
