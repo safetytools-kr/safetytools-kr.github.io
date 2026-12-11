@@ -924,8 +924,8 @@ function paintLabel(cv, o, t, dry, offset) {
 
   let overflow = false;
   const text = (str, x, yy, size, weight, color, align) => {
-    if (dry) return;
     setFont(ctx, size, weight || 500);
+    if (dry) return;
     ctx.fillStyle = color || '#111827';
     ctx.textAlign = align || 'left';
     ctx.fillText(str, x, yy);
