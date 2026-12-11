@@ -1079,8 +1079,8 @@ async function drawNotice() {
   if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
   const o = noticeData();
   const cv = $('noticeCanvas');
-  let s = 1;
-  for (; s > 0.58; s -= 0.04) {
+  let s = 1.12;
+  for (; s > 0.58; s -= 0.03) {
     const end = layoutNotice(cv, o, s, true);
     if (end <= 297 - 15) break;
   }
