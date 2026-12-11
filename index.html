@@ -800,7 +800,7 @@
         const table = isConstruct
           ? tierTable(prof.safety.tiers, '억 원', safety.tier ? safety.tier.min : null)
           : tierTable(prof.safety.tiers, '명', safety.tier ? safety.tier.min : null);
-        html += appointCard('👷 안전관리자', safety.count, APPOINT_BADGE_ON,
+        html += appointCard('👷 안전관리자', '선임 대상', APPOINT_BADGE_ON,
           '<div class="big-count">' + safety.count + '</div>' +
           headText + ' 기준 <b>' + safety.count + '</b>을 선임해야 합니다.<br>선임방법: ' + safety.tier.how +
           (safety.tier.extra ? '<br>' + safety.tier.extra : '') +
@@ -831,7 +831,7 @@
         const containNote = (!isConstruct && health.num >= 2 && /의사|간호사/.test(health.tier.how))
           ? '<br><b>2명 중 1명 이상은 의사 또는 간호사</b>여야 합니다(별표 6 제2호·제3호).'
           : '';
-        html += appointCard('🩺 보건관리자', health.count, APPOINT_BADGE_ON,
+        html += appointCard('🩺 보건관리자', '선임 대상', APPOINT_BADGE_ON,
           '<div class="big-count">' + health.count + '</div>' +
           headText + ' 기준 <b>' + health.count + '</b>을 선임해야 합니다.<br>선임방법: ' + howText +
           containNote + table,
