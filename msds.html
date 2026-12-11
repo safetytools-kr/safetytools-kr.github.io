@@ -878,13 +878,13 @@ async function drawLabel() {
   if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
   const o = labelData();
   const cv = $('labelCanvas');
-  let t = 1, endY = 0, limit = 0;
+  let t = 1.28, endY = 0, limit = 0;
   for (; t > 0.6; t -= 0.04) {
     const r = paintLabel(cv, o, t, true, 0);
     endY = r.endY; limit = r.limit;
     if (endY <= limit + 0.5) break;
   }
-  const offset = Math.max(0, Math.min((limit - endY) / 2, o.H * 0.16));
+  const offset = Math.max(0, Math.min((limit - endY) / 2, o.H * 0.12));
   paintLabel(cv, o, t, false, offset);
   $('labelPreview').style.display = 'block';
   S.labelShown = true;
@@ -964,8 +964,8 @@ function paintLabel(cv, o, t, dry, offset) {
     else { const top = Math.ceil(n / 2); rows = [top, n - top]; }
     const cols = Math.max.apply(null, rows);
     const cell = cw / cols;
-    const cap = o.small ? Math.min(cw * 0.92, H * 0.40) : Math.min(W * 0.26, H * 0.20);
-    const size = Math.min(cell * 0.96, cap) * t;
+    const cap = o.small ? Math.min(cw * 0.92, H * 0.40) : Math.min(W * 0.22, H * 0.17);
+    const size = Math.min(cell * 0.96, cap) * Math.sqrt(t);
     const rowGap = Math.max(1.2, size * 0.10);
     rows.forEach((cnt, ri) => {
       if (cnt <= 0) return;
