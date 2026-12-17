@@ -1234,9 +1234,15 @@ th {
   }
 }
 
+/* 방문자 배지: '오늘 N · 누적 M' 두 숫자가 휴대폰에서도 한 줄에 들어가도록 좁은 화면은 조금 더 조인다 */
 @media (max-width: 420px) {
-  .visitor-pill { font-size: 11px; padding: 4px 8px; }
+  .visitor-pill { font-size: 10.5px; padding: 3px 8px; gap: 4px; letter-spacing: -0.3px; }
   .brand-title { font-size: 16px; }
+}
+
+@media (max-width: 360px) {
+  .visitor-pill { font-size: 10px; padding: 3px 6px; }
+  .brand-title { font-size: 15px; }
 }
 
 /* 푸터: 개인정보처리방침만 남긴 간단 구성 */

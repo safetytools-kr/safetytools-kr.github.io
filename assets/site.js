@@ -145,6 +145,8 @@
     var c = (typeof count === 'number' && isFinite(count) && count >= MIN_SHOW) ? count : null;
     var t = (typeof total === 'number' && isFinite(total) && total >= MIN_SHOW) ? total : null;
     if (c === null && t === null) { wrap.hidden = true; return; }
+    /* 좁은 화면(휴대폰)에서는 '명'을 빼서 한 줄에 들어가게 한다 */
+    var unit = (window.innerWidth || document.documentElement.clientWidth) < 420 ? '' : '명';
     while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
     var b;
     wrap.appendChild(document.createTextNode('👥 '));
@@ -154,7 +156,7 @@
       b.id = 'today-count';
       b.textContent = fmtNum(c);
       wrap.appendChild(b);
-      wrap.appendChild(document.createTextNode('명'));
+      wrap.appendChild(document.createTextNode(unit));
     }
     if (t !== null) {
       if (c !== null) wrap.appendChild(document.createTextNode(' · '));
@@ -163,7 +165,7 @@
       b.id = 'total-count';
       b.textContent = fmtNum(t);
       wrap.appendChild(b);
-      wrap.appendChild(document.createTextNode('명'));
+      wrap.appendChild(document.createTextNode(unit));
     }
     wrap.hidden = false;
   }
