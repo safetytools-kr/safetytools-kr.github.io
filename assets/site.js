@@ -131,12 +131,40 @@
 
   var MIN_SHOW = 1; /* 하루 1명 이상이면 바로 표시 (0명일 때는 숨김) */
 
-  function showCount(n) {
+  function fmtNum(n) {
+    try { return Math.round(n).toLocaleString('ko-KR'); } catch (e) { return String(Math.round(n)); }
+  }
+
+  /* 오늘 방문 수와 누적 방문 수를 함께 그린다.
+     - 둘 다 0 이하면 배지 자체를 숨긴다
+     - 오늘 0명·누적 N명이면 '누적 N명'만 보여 0명을 노출하지 않는다
+     HTML을 고치지 않고 여기서 DOM을 다시 그리므로 모든 페이지에 같이 적용된다. */
+  function showCounts(count, total) {
     var wrap = $('today-visitors');
-    var num = $('today-count');
-    if (!wrap || !num) return;
-    if (typeof n !== 'number' || !isFinite(n) || n < MIN_SHOW) { wrap.hidden = true; return; }
-    num.textContent = String(n);
+    if (!wrap) return;
+    var c = (typeof count === 'number' && isFinite(count) && count >= MIN_SHOW) ? count : null;
+    var t = (typeof total === 'number' && isFinite(total) && total >= MIN_SHOW) ? total : null;
+    if (c === null && t === null) { wrap.hidden = true; return; }
+    while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
+    var b;
+    wrap.appendChild(document.createTextNode('👥 '));
+    if (c !== null) {
+      wrap.appendChild(document.createTextNode('오늘 '));
+      b = document.createElement('b');
+      b.id = 'today-count';
+      b.textContent = fmtNum(c);
+      wrap.appendChild(b);
+      wrap.appendChild(document.createTextNode('명'));
+    }
+    if (t !== null) {
+      if (c !== null) wrap.appendChild(document.createTextNode(' · '));
+      wrap.appendChild(document.createTextNode('누적 '));
+      b = document.createElement('b');
+      b.id = 'total-count';
+      b.textContent = fmtNum(t);
+      wrap.appendChild(b);
+      wrap.appendChild(document.createTextNode('명'));
+    }
     wrap.hidden = false;
   }
 
@@ -163,13 +191,13 @@
     var store = countKey();
     var counted = store.get() === '1';
     var p = counted
-      ? req(API + '?action=today')
+      ? req(API + '?action=today&t=' + Date.now()) /* Apps Script 응답이 잠깐 캐시되는 것을 피한다 */
       : req(API, { type: 'hit' });
     p.then(function (res) {
       if (!res || !res.ok) { hide(); return; }
-      if (typeof res.count === 'number') {
+      if (typeof res.count === 'number' || typeof res.total === 'number') {
         if (!counted) { store.set(); }
-        showCount(res.count);
+        showCounts(res.count, res.total);
       } else {
         hide();
       }
