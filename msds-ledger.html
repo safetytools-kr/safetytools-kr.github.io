@@ -75,7 +75,7 @@
     if (!window.__stNoTrack) gtag('config', 'G-P74R8VQV7W');
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.10">
+  <link rel="stylesheet" href="assets/style.css?v=3.11">
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
@@ -209,6 +209,7 @@
         <div class="site-search-results" id="site-search-results" role="listbox" hidden></div>
         <button type="button" class="site-search-cancel" id="site-search-cancel">취소</button>
       </div>
+      <a href="/inquiry" class="header-inquiry" aria-label="건의·문의" title="건의·문의"><span aria-hidden="true">✉️</span></a>
     </div>
     <!-- Tabs -->
     <nav class="nav-tabs" aria-label="주 메뉴">
@@ -223,6 +224,7 @@
       <a href="/fire-map">🧯 소방 배치도</a>
       <a href="/hood">📷 후드·플랜지</a>
       <a href="/law-changes">📜 개정법령</a>
+      <a href="/inquiry">✉️ 건의·문의</a>
     </nav>
   </header>
 
@@ -438,7 +440,7 @@
 
 <script src="assets/site.js?v=4.0"></script>
 <script src="assets/search.js?v=1.4"></script>
-<script src="assets/msds-judge.js?v=1.1"></script>
+<script src="assets/msds-judge.js?v=1.4"></script>
 <script src="assets/msds-store.js?v=1.1"></script>
 <script>
 (function () {
@@ -471,7 +473,7 @@
     { id: 'measList', label: '작측 법정목록', scope: 's', def: 1 },
     { id: 'measJudge', label: '작측 판정', scope: 's', def: 1 },
     { id: 'measBasis', label: '작측 근거', scope: 's', def: 1 },
-    { id: 'measUser', label: '작측 사용자확인', scope: 's', def: 1, input: 1 },
+    { id: 'measUser', label: '작측 사용자확인', scope: 's', def: 1, input: 1, xlsx: false },
     { id: 'specList', label: '특검 법정목록', scope: 's', def: 1 },
     { id: 'specJudge', label: '특검 판정', scope: 's', def: 1 },
     { id: 'specBasis', label: '특검 근거', scope: 's', def: 1 },
@@ -1132,7 +1134,9 @@
   };
 
   function buildWorkbook() {
-    var cols = activeCols();
+    /* 엑셀 전용 열 걸러내기 — '작측 사용자확인'(measUser)은 화면·CSV에는 남기고
+       엑셀 내보내기에서만 빼기로 했다(현장 요청). xlsx:false 가 그 표시다. */
+    var cols = activeCols().filter(function (c) { return c.xlsx !== false; });
     var wb = new ExcelJS.Workbook();
     wb.creator = 'SafetyTools';
     wb.created = new Date();
@@ -1146,7 +1150,9 @@
     });
     ws.addRow(sub);
     var rows = flatRows();
+    var spans = {};
     rows.forEach(function (row, i) {
+      var excelRow = i + 3; /* 1행 제목 · 2행 보조설명 아래부터 */
       var vals = [i + 1].concat(cols.map(function (c) { return colValue(row, c); }));
       var r = ws.addRow(vals);
       r.alignment = { vertical: 'top', wrapText: true };
@@ -1156,6 +1162,24 @@
         if (c.id === 'specJudge' && row.s && row.s.special) cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: LEVEL_FILL[row.s.special.level] } };
         if (c.input) { cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FFFFFEF7' } }; }
         if (c.id === 'age' && typeof cell.value === 'number') cell.numFmt = '0.0';
+      });
+      var sp = spans[row.p.id];
+      if (!sp) spans[row.p.id] = { start: excelRow, end: excelRow };
+      else sp.end = excelRow;
+    });
+    /* 제품 단위 값(제품명·제조사·개정일·등록번호 등)은 성분 행마다 반복하지 않고
+       세로 병합해 1개만 보이게 한다. 병합 셀 세로 정렬은 위쪽(top). */
+    var mergeCount = 0;
+    Object.keys(spans).forEach(function (pid) {
+      var sp = spans[pid];
+      if (sp.end <= sp.start) return;
+      cols.forEach(function (c, ci) {
+        if (c.scope !== 'p') return;
+        var col = ci + 2;
+        ws.mergeCells(sp.start, col, sp.end, col);
+        var cell = ws.getCell(sp.start, col);
+        cell.alignment = { vertical: 'top', wrapText: true };
+        mergeCount++;
       });
     });
     // 헤더 서식
@@ -1211,11 +1235,12 @@
         if (s.measurement && s.measurement.level === 'unk') reasons.push('작측 판정 불가');
         if (s.special && s.special.level === 'unk') reasons.push('특검 판정 불가');
         if (s.flags && s.flags.unmatched) reasons.push('법령 목록 미확인');
+        if (s.flags && s.flags.magnesium) reasons.push('원소 마그네슘 — 용접 시 산화마그네슘 흄 확인');
         if (!s.cas) reasons.push('CAS 없음');
         if (reasons.length) {
           n++;
           ws3.addRow([p.basic.product_name, s.name, s.cas || '', reasons.join(' · '),
-            [s.content && s.content.text, s.measurement && s.measurement.basis].filter(Boolean).join(' / ')]);
+            [s.content && s.content.text, s.measurement && s.measurement.basis, s.measurement && s.measurement.note].filter(Boolean).join(' / ')]);
         }
       });
       if (p.scan) {
@@ -1255,6 +1280,7 @@
       ['영업비밀', L.tradeSecret || ''],
       ['개정 주기', L.revision || ''],
       ['기준일', (D.laws && D.laws.meta && D.laws.meta.basis) || ''],
+      ['엑셀 병합', '제품명·제조사·개정일 등 제품 단위 값은 성분 행마다 반복하지 않고 제품별로 세로 병합했습니다(세로 정렬: 위쪽). 병합 셀이 있어 정렬·필터할 때는 병합을 해제한 뒤 쓰는 것을 권합니다.'],
       ['출처', (D.laws && D.laws.meta && D.laws.meta.sources || []).join(' / ')],
       ['주의', (D.laws && D.laws.meta && D.laws.meta.disclaimer) || '']
     ];

@@ -7,8 +7,11 @@
  *   3) 실무 예외
  *      - 광물성 분진: 액상·페이스트·습식이면 제186조제1항제3호(별표 16·제606조)로 '제외 가능'
  *      - 금속류: 별표 21 노출형태(분진·미스트·흄) + 제186조제1항 본문(노출 근로자 없음)
- *      - 금속가공유: CAS가 아니라 1항 권고용도(절삭·연삭 등)로 판정
+ *      - 금속가공유: CAS가 아니라 1항 권고용도(절삭·연삭 등)로 판정하되,
+ *        1항은 공급자 권고용도이므로 실제 사용 용도(금속 절삭·연삭 / 단순 윤활·방청)를
+ *        metalCutting 답변으로 확인하기 전에는 '조건부'로 남긴다
  *      - 용접·아연도금·솔더: 용접 흄 해당/경고
+ *      - 원소 마그네슘(7439-95-4) 용접재: 목록 외(1% 미만)이나 산화마그네슘·용접 흄 확인 안내
  *      - 작측(별표 21)과 특검(별표 22) 예외 논리를 분리
  *
  * 표기: ● 해당 / ◐ 조건부 / ○ 제외 가능 / ? 확인불가 / – 비해당
@@ -21,7 +24,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var VERSION = '1.0.0';
+  var VERSION = '1.1.0';
 
   var LEVELS = {
     ok: { code: 'ok', glyph: '●', label: '해당' },
@@ -290,6 +293,15 @@
     return { sub: s, via: via, dust: dust, psm: psm, cas: c, polymer: polymer, oxidizedFromIron: oxidizedFromIron };
   }
 
+  /* 원소 마그네슘(7439-95-4) 판별 — 산화·수산화·합금 같은 다른 물질은 제외 */
+  function isElementMagnesium(name, cas) {
+    var c = firstCas(cas);
+    var n = String(name || '');
+    if (/산화|수산화|황산|염화|질산|탄산|규산|인산|불화|합금|oxide|hydroxide|alloy|stearate|sulfate|chloride/i.test(n)) return false;
+    if (c === '7439-95-4') return true;
+    return /마그네슘|magnesium|\bMg\b/i.test(n) && (!c || c === '7439-95-4');
+  }
+
   function dustSubstance(laws, group) {
     // '광물성 분진' 항목을 공통 껍데기로 쓴다(규산·규산염·그 밖의 광물성 분진 모두 별표 21 제3호 가목)
     var list = (IDX ? IDX.list : laws.substances) || [];
@@ -372,7 +384,10 @@
       }
     }
     if (ctx.spray == null && form === 'aerosol') ctx.spray = true;
-    if (ctx.metalCutting == null && usageIds.indexOf('metalworking') > -1) ctx.metalCutting = true;
+    // 금속가공유 판정: 예전에는 1항 권고용도에 절삭·연삭 키워드가 있으면 metalCutting=true 로
+    // 자동 확정했는데, 탭핑유처럼 사업장에서 단순 윤활·방청으로만 쓰는 제품까지
+    // '금속가공유 대상(●)'으로 오판했다. 이제는 사용자의 실제 용도 답변이 있을 때만 확정하고,
+    // 없으면 아래 제품 수준 판정에서 '조건부(◐)'로 남긴다.
 
     var subsIn = (input.substances || []).filter(function (s) { return s && (s.name || s.cas); });
     var subs = [], warnings = [];
@@ -381,17 +396,22 @@
     // 제품 수준 추가 판정 — 금속가공유·용접 흄
     var extras = [];
     var mwf = mwfSubstance(laws);
-    if (mwf) {
-      var mwfOn = (ctx.metalCutting === true) || (usageIds.indexOf('metalworking') > -1 && ctx.metalCutting !== false);
-      if (mwfOn || usageIds.indexOf('hydraulic') > -1) {
-        extras.push(productEntry(mwf, ctx, {
-          kind: 'mwf',
-          forceLevel: mwfOn ? (ctx.metalCutting === true ? 'ok' : 'cond') : 'none',
-          reason: mwfOn
-            ? '별표 21 제1호 바목(금속가공유) — 1항 권고용도에 절삭·연삭 등 금속가공 목적이 확인되어 용도로 판정'
-            : '절삭·연삭 목적이 확인되지 않아 금속가공유로 보지 않음(유압·윤활유)'
-        }));
-      }
+    var mwfUse = usageIds.indexOf('metalworking') > -1;
+    if (mwf && (mwfUse || ctx.metalCutting === true || usageIds.indexOf('hydraulic') > -1)) {
+      var mwfLvl;
+      if (ctx.metalCutting === true) mwfLvl = 'ok';
+      else if (ctx.metalCutting === false) mwfLvl = 'none';
+      else if (mwfUse) mwfLvl = 'cond';
+      else mwfLvl = 'none';
+      extras.push(productEntry(mwf, ctx, {
+        kind: 'mwf',
+        forceLevel: mwfLvl,
+        reason: mwfLvl === 'ok'
+          ? '별표 21 제1호 바목(금속가공유) — 실제 사용 용도가 금속 절삭·연삭으로 확인되어 용도로 판정'
+          : (mwfLvl === 'cond'
+            ? '별표 21 제1호 바목(금속가공유) — 1항 권고용도에 절삭·연삭 등 금속가공 키워드가 있습니다. 다만 1항은 공급자의 권고용도이므로, 사업장에서 단순 윤활·방청으로만 쓰는지 확인이 필요합니다.'
+            : mwfExcludedReason(ctx))
+      }));
     }
     var fume = fumeSubstance(laws);
     if (fume && ctx.welding === true) {
@@ -416,6 +436,9 @@
     if (ctx.usageIds.indexOf('hydraulic') > -1 && ctx.metalCutting !== true) {
       warnings.push('1항 권고용도가 유압·윤활 계열입니다. 금속가공유(별표 21 제1호 바목)로 판정하려면 절삭·연삭 목적이 확인되어야 합니다.');
     }
+    if (mwfUse && ctx.metalCutting == null) {
+      warnings.push('1항 권고용도에 절삭·연삭 등 금속가공 키워드가 있어 금속가공유를 조건부(◐)로 두었습니다. 실제 사용이 단순 윤활·방청이면 대상이 아닙니다 — 판정 카드의 「실제 사용 용도」에서 고르면 바로 다시 판정합니다.');
+    }
 
     var chips = buildChips(all, ctx);
     return {
@@ -424,7 +447,8 @@
         name: basic.product_name || '', usage: basic.product_use || '', usageRaw: usageRaw,
         appearance: appRaw, form: form, formLabel: ctx.formLabel,
         revision: basic.revision_date || '', msdsNo: basic.msds_no || '',
-        usageClasses: usageClasses, welding: ctx.welding, spray: ctx.spray
+        usageClasses: usageClasses, welding: ctx.welding, spray: ctx.spray,
+        metalCutting: ctx.metalCutting, metalworkingUsage: mwfUse
       },
       substances: subs,
       extras: extras,
@@ -434,6 +458,14 @@
       warnings: warnings,
       legal: laws.legal
     };
+  }
+
+  /* 금속가공유를 대상에서 빼는 이유 — 사용자가 '단순 윤활·방청'을 골랐는지, 유압·윤활 제품인지 구분 */
+  function mwfExcludedReason(ctx) {
+    if (ctx.metalCutting === false) {
+      return '실제 사용 용도가 단순 윤활·방청(금속가공 아님)으로 확인되어 금속가공유(별표 21 제1호 바목)로 보지 않습니다. 작업환경측정·특수건강진단 대상에서 제외됩니다.';
+    }
+    return '절삭·연삭 목적이 확인되지 않아 금속가공유로 보지 않음(유압·윤활유)';
   }
 
   function productEntry(sub, ctx, opt) {
@@ -511,6 +543,24 @@
         entry.special = mk('none', '중합체·반응생성물은 별표 22의 모노머 물질과 다르게 보았습니다.', '');
         entry.mgmt = mk('none', '안전보건규칙 별표 12 목록의 모노머 물질과 다르게 보았습니다.', '');
         entry.specialMgmt = mk('none', '', '');
+        return entry;
+      }
+      // 원소 마그네슘(7439-95-4) — 별표 21 제1호 나목 목록 외(CAS 없음)·혼합물 1% 미만이라
+      // 원재료 함량만으로는 비해당. 다만 용접·용단재로 쓰면 고온에서 산화되어
+      // 산화마그네슘(1309-48-4, 별표 21 제1호 나목) 흄과 용접 흄이 발생할 수 있다.
+      // 원재료 자체를 ●로 바꾸지 않고, 법령 기준을 구분해 확인 안내를 함께 남긴다.
+      if (isElementMagnesium(s.name, s.cas)) {
+        entry.flags.magnesium = true;
+        var mgNote = '원소 마그네슘은 별표 21 목록 외(1퍼센트 미만)이나, 용접 시 산화마그네슘(1309-48-4, 별표 21 제1호 나목) 흄·용접 흄(제3호 바목) 발생 여부를 확인하세요.';
+        entry.measurement = mk('none',
+          '원소 마그네슘(7439-95-4)은 별표 21 제1호 나목 목록에 없고 혼합물 1퍼센트 기준에도 미달해 원재료 함량만으로는 비해당입니다.',
+          mgNote);
+        entry.special = mk('none',
+          '원소 마그네슘 자체는 별표 22 제2호 목록에 없습니다.',
+          ctx.welding === true ? '용접 흄(별표 22 제2호 마목) 노출 업무로는 별도 판정합니다. ' + mgNote : mgNote);
+        entry.mgmt = mk('none', '안전보건규칙 별표 12 목록에 없습니다.', '산화마그네슘은 별표 12 금속류(관리대상)입니다.');
+        entry.specialMgmt = mk('none', '', '');
+        entry.flags.unmatched = true;
         return entry;
       }
       entry.measurement = mk('none', '별표 21 목록에서 찾지 못했습니다(' + (s.cas ? 'CAS ' + s.cas : '이름 대조') + ').', '이름 표기가 달라 못 찾았을 수 있으니 CAS로 다시 확인하세요.');

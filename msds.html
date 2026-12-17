@@ -27,7 +27,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:image" content="https://safetytools.app/assets/og-image.png?v=3">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.10">
+  <link rel="stylesheet" href="assets/style.css?v=3.11">
   <style>
     .drop {
       border: 2px dashed var(--slate-300); border-radius: var(--radius); background: var(--slate-50);
@@ -201,6 +201,11 @@
     .cond-opt:hover { background: #fef3c7; border-color: #f59e0b; }
     .cond-opt.on { background: #0f766e; border-color: #0f766e; color: #fff; }
     .cond-opt.off { background: var(--slate-100); border-color: var(--slate-300); color: var(--slate-500); }
+    .purposesel { margin-top: 10px; border: 1px solid var(--amber-border); background: #fffbeb; border-radius: 10px; padding: 9px 11px; }
+    .purposesel > b { font-size: 12px; color: #92400e; font-weight: 800; }
+    .purposesel .hint { display: block; margin: 2px 0 7px; color: #a16207; }
+    .purposesel .opts { display: flex; flex-wrap: wrap; gap: 6px; }
+    .purposesel .cond-opt { font-size: 12px; padding: 6px 12px; border-radius: 9999px; }
     .jt-wrap { overflow-x: auto; margin-top: 10px; border: 1px solid var(--slate-200); border-radius: 10px; background: #fff; }
     .jtable { width: 100%; border-collapse: collapse; font-size: 12px; }
     .jtable th, .jtable td { border-bottom: 1px solid var(--slate-100); padding: 7px 9px; text-align: left; vertical-align: top; }
@@ -310,6 +315,7 @@
         <div class="site-search-results" id="site-search-results" role="listbox" hidden></div>
         <button type="button" class="site-search-cancel" id="site-search-cancel">취소</button>
       </div>
+      <a href="/inquiry" class="header-inquiry" aria-label="건의·문의" title="건의·문의"><span aria-hidden="true">✉️</span></a>
     </div>
     <!-- Tabs -->
     <nav class="nav-tabs" aria-label="주 메뉴">
@@ -324,6 +330,7 @@
       <a href="/fire-map">🧯 소방 배치도</a>
       <a href="/hood">📷 후드·플랜지</a>
       <a href="/law-changes">📜 개정법령</a>
+      <a href="/inquiry">✉️ 건의·문의</a>
     </nav>
   </header>
 
@@ -591,7 +598,7 @@
 
 <script src="assets/site.js?v=4.0"></script>
   <script src="assets/search.js?v=1.4"></script>
-<script src="assets/msds-judge.js?v=1.3"></script>
+<script src="assets/msds-judge.js?v=1.4"></script>
 <script src="assets/msds-store.js?v=1.1"></script>
 <script>
 /* =========================================================
@@ -1462,6 +1469,7 @@ function judgeBoxHTML() {
     if (isMgmt) tags.push('<span class="badge mgmt">관리대상</span>');
     else if (isMgmtCond) tags.push('<span class="badge cond">관리대상(조건확인)</span>');
     if (s.psm) tags.push(esc(s.psm.basis.replace(/^시행령 별표 13 — /, '')));
+    if (s.flags && s.flags.magnesium) tags.push('<span class="badge cond" title="원소 마그네슘은 별표 목록 외이나 용접 시 산화마그네슘 흄이 발생할 수 있습니다">Mg 흄 확인</span>');
     return '<tr' + (warn ? ' class="warn"' : '') + '>'
       + '<td>' + formatSubNameHTML(dispName, cn) + (s.cas ? '<div class="hint">' + esc(s.cas) + (s.casCheck && !s.casCheck.valid ? ' ⚠ 체크섬' : '') + '</div>' : '') + condOptsHTML(s) + '</td>'
       + '<td class="num">' + esc(s.content && s.content.text || '') + '</td>'
@@ -1472,7 +1480,17 @@ function judgeBoxHTML() {
       + '</tr>';
   }).join('');
 
-  const chips = (j.chips || []).map(c =>
+  const mwfSel = (j.product && (j.product.metalworkingUsage || j.product.metalCutting === true || j.product.metalCutting === false))
+    ? '<div class="purposesel">'
+      + '<b>실제 사용 용도</b>'
+      + '<span class="hint">MSDS 1항은 공급자의 권고용도입니다. 현장에서 이 제품을 어떻게 쓰는지 고르면 AI를 다시 부르지 않고 바로 다시 판정합니다.</span>'
+      + '<div class="opts">'
+      + '<button type="button" class="cond-opt' + (j.product.metalCutting === true ? ' on' : '') + '" data-ans-set="metalCutting:true">금속 절삭·연삭 <span style="font-weight:600">(금속가공유 해당)</span></button>'
+      + '<button type="button" class="cond-opt' + (j.product.metalCutting === false ? ' on' : '') + '" data-ans-set="metalCutting:false">단순 윤활·방청 <span style="font-weight:600">(금속가공 아님)</span></button>'
+      + '</div></div>'
+    : '';
+
+  const chips = (j.chips || []).filter(c => !(mwfSel && c.id === 'metalCutting')).map(c =>
     '<button type="button" class="qchip ' + (c.state === 'yes' ? 'yes' : (c.state === 'no' ? 'no' : '')) + '" data-ans="' + c.id + '" title="' + esc(c.hint) + '">'
     + esc(c.label) + (c.state === 'yes' ? ' · 예' : (c.state === 'no' ? ' · 아니오' : '')) + '</button>').join('');
 
@@ -1491,6 +1509,7 @@ function judgeBoxHTML() {
         <label class="jfinal">최종 판단 <select data-final="special">${finalOptions('special')}</select></label>
       </div>
     </div>
+    ${mwfSel}
     ${specialList.length ? '<div class="jmgmt-line special"><b>⚠ 특별관리물질 (별표 12)</b> ' + specialList.map(esc).join(' · ') + ' <span class="hint" style="color:#991b1b">(취급일지 작성·고지 의무)</span></div>' : ''}
     ${specialCondList.length ? '<div class="jmgmt-line special" style="background:#fffbeb;border-color:#fde68a;color:#92400e"><b>⚠ 특별관리물질 (공정 확인 필요)</b> ' + specialCondList.map(esc).join(' · ') + ' <span class="hint" style="color:#92400e">(용접 등 고온 산화 시 6가 크롬 전환 여부 확인)</span></div>' : ''}
     ${mgmtList.length ? '<div class="jmgmt-line"><b>📌 관리대상유해물질 (별표 12)</b> ' + mgmtList.map(esc).join(' · ') + '</div>' : ''}

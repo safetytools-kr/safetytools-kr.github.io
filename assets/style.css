@@ -1234,6 +1234,30 @@ th {
   }
 }
 
+/* 건의·문의: 좁은 화면에서는 상단 탭을 가로로 스크롤하지 않고 바로 누를 수 있게
+   헤더 우측(검색 버튼 옆)에 작은 문의 아이콘을 고정 노출한다. PC는 탭으로 쓰므로 숨김. */
+.header-inquiry { display: none; }
+
+@media (max-width: 680px) {
+  .header-inquiry {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    width: 30px;
+    height: 30px;
+    margin-left: -2px;
+    border: 1px solid var(--slate-200);
+    border-radius: 9999px;
+    background: var(--slate-100);
+    font-size: 13.5px;
+    line-height: 1;
+    text-decoration: none;
+  }
+  .header-inquiry:hover { background: #fff; border-color: var(--slate-300); }
+  .header-inquiry:active { transform: scale(0.96); }
+}
+
 /* 방문자 배지: '오늘 N · 누적 M' 두 숫자가 휴대폰에서도 한 줄에 들어가도록 좁은 화면은 조금 더 조인다 */
 @media (max-width: 420px) {
   .visitor-pill { font-size: 10.5px; padding: 3px 8px; gap: 4px; letter-spacing: -0.3px; }

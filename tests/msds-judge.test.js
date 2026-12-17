@@ -41,13 +41,19 @@
     }
   }
 
-  /* 1. 금속 절삭유 — 용도로 금속가공유(별표 21 바목) 판정 */
-  t('01 절삭유(금속가공) → 작측·특검 해당', function (d) {
-    var r = J.judge(P({
+  /* 1. 금속 절삭유 — 용도로 금속가공유(별표 21 바목) 판정
+     1항 권고용도만으로는 확정하지 않고(◐), 실제 용도를 고르면 ●가 된다 */
+  t('01 절삭유(금속가공) → 확인 전 조건부, 용도 확인 시 작측·특검 해당', function (d) {
+    var base = {
       basic: { product_name: '수용성 절삭유 A', product_use: '금속 절삭·연삭 가공용 냉각 윤활제' },
       substances: [{ name: '미네랄 오일', cas: '8042-47-5', content: '30 ~ 40%' }],
       appearance: { form: 'liquid' }
-    }), LAWS);
+    };
+    var r0 = J.judge(P(base), LAWS);
+    var mwf0 = entryOf(r0, '금속가공유');
+    expect(d, '확인 전 금속가공유', mwf0 ? L(mwf0.measurement) : 'missing', 'cond');
+    expect(d, '확인 전 작측', r0.summary.measurement.level, 'cond');
+    var r = J.judge(P(Object.assign({}, base, { answers: { metalCutting: true } })), LAWS);
     expect(d, '작측', r.summary.measurement.level, 'ok');
     expect(d, '특검', r.summary.special.level, 'ok');
     var mwf = entryOf(r, '금속가공유');
@@ -200,11 +206,12 @@
   });
 
   /* 12. 비광유계 수용성 절삭유 — CAS 없이 용도로 판정 */
-  t('12 글리콜계 수용성 절삭유 → 금속가공유 해당', function (d) {
+  t('12 글리콜계 수용성 절삭유 → 용도 확인 시 금속가공유 해당', function (d) {
     var r = J.judge(P({
       basic: { product_name: '수용성 절삭유 B', product_use: '연삭 가공용 수용성 쿨런트' },
       substances: [{ name: '폴리알킬렌 글리콜', cas: '25322-68-3', content: '20 ~ 30%' }],
-      appearance: { form: 'liquid' }
+      appearance: { form: 'liquid' },
+      answers: { metalCutting: true }
     }), LAWS);
     expect(d, '작측', r.summary.measurement.level, 'ok');
     return entryOf(r, '금속가공유') ? entryOf(r, '금속가공유').measurement.basis : '';
@@ -338,6 +345,49 @@
     expect(d, '짧은 값', J.cleanField('구조용접착제 D타입', 60), '구조용접착제 D타입');
     expect(d, '빈값', J.cleanField('', 40), '');
     return 'ok';
+  });
+
+  /* 22. 탭핑유 — 1항 권고용도에 '탭핑'이 있어도 실제 단순 윤활·방청이면 금속가공유 아님 */
+  t('22 탭핑유(실제 단순 윤활) → 조건부, 용도 선택 시 비해당', function (d) {
+    var base = {
+      basic: { product_name: '탭핑 오일 T-100', product_use: '금속가공(탭핑·드릴링)용 윤활제 / 방청' },
+      substances: [{ name: '미네랄 오일', cas: '8042-47-5', content: '90 ~ 100%' }],
+      appearance: { form: 'liquid' }
+    };
+    var r0 = J.judge(P(base), LAWS);
+    var mwf0 = entryOf(r0, '금속가공유');
+    expect(d, '확인 전 금속가공유', mwf0 ? L(mwf0.measurement) : 'missing', 'cond');
+    expect(d, '확인 전 작측', r0.summary.measurement.level, 'cond');
+    expect(d, '확인 안내 경고', /윤활/.test(r0.warnings.join(' ')) ? 'yes' : 'no', 'yes');
+    var r1 = J.judge(P(Object.assign({}, base, { answers: { metalCutting: false } })), LAWS);
+    var mwf1 = entryOf(r1, '금속가공유');
+    expect(d, '단순 윤활 선택', mwf1 ? L(mwf1.measurement) : 'missing', 'none');
+    expect(d, '단순 윤활 특검', mwf1 ? L(mwf1.special) : 'missing', 'none');
+    expect(d, '단순 윤활 제품 작측', r1.summary.measurement.level, 'none');
+    expect(d, '금속가공유 제외 사유', /단순 윤활/.test(mwf1 ? mwf1.measurement.basis : '') ? 'yes' : 'no', 'yes');
+    var r2 = J.judge(P(Object.assign({}, base, { answers: { metalCutting: true } })), LAWS);
+    expect(d, '절삭 확인 시', r2.summary.measurement.level, 'ok');
+    return mwf1 ? mwf1.measurement.basis : '';
+  });
+
+  /* 23. 용접재료의 원소 마그네슘(1% 미만) — 비해당이어도 산화마그네슘 흄 안내 */
+  t('23 용접재 마그네슘 1% 미만 → 비해당 + 산화마그네슘 흄 안내', function (d) {
+    var r = J.judge(P({
+      basic: { product_name: '용접 와이어 M', product_use: '가스메탈아크 용접용 용가재' },
+      substances: [
+        { name: '철', cas: '7439-89-6', content: '90 ~ 95%' },
+        { name: '마그네슘', cas: '7439-95-4', content: '0.3 ~ 0.9%' }
+      ],
+      appearance: { form: 'solid' }
+    }), LAWS);
+    var e = entryOf(r, '마그네슘');
+    expect(d, '원소 마그네슘 작측', e ? L(e.measurement) : 'missing', 'none');
+    expect(d, '플래그', e && e.flags.magnesium ? 'yes' : 'no', 'yes');
+    var txt = e ? (e.measurement.basis + ' ' + e.measurement.note + ' ' + e.special.note) : '';
+    expect(d, '산화마그네슘 안내', /산화마그네슘/.test(txt) ? 'yes' : 'no', 'yes');
+    expect(d, '용접 흄 안내', /용접 흄/.test(txt) ? 'yes' : 'no', 'yes');
+    expect(d, '제품 작측(용접 흄)', r.summary.measurement.level, 'ok');
+    return txt.slice(0, 120);
   });
 
   var pass = 0, fail = 0;
