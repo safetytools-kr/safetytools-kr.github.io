@@ -177,7 +177,7 @@
 
   function req(url, body) {
     var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, 5000);
+    var timer = setTimeout(function () { ctrl.abort(); }, 8000); /* Apps Script 첫 호출(콜드 스타트)이 느릴 때가 있어 8초까지 기다린다 */
     var opts = { signal: ctrl.signal, cache: 'no-store' };
     if (body) {
       opts.method = 'POST';
@@ -193,7 +193,7 @@
     var store = countKey();
     var counted = store.get() === '1';
     var p = counted
-      ? req(API + '?action=today&t=' + Date.now()) /* Apps Script 응답이 잠깐 캐시되는 것을 피한다 */
+      ? req(API + '?action=today')
       : req(API, { type: 'hit' });
     p.then(function (res) {
       if (!res || !res.ok) { hide(); return; }
