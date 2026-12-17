@@ -129,7 +129,7 @@
     }
   }
 
-  var MIN_SHOW = 3; /* 하루 3건 미만이면 숫자가 작아 보여 숨긴다 */
+  var MIN_SHOW = 1; /* 하루 1명 이상이면 바로 표시 (0명일 때는 숨김) */
 
   function showCount(n) {
     var wrap = $('today-visitors');
