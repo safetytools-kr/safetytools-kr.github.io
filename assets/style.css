@@ -1304,6 +1304,20 @@ th {
   .brand-title { font-size: 15px; }
 }
 
+/* 아주 좁은 화면(320px대): 로고·배지·검색·문의 아이콘이 한 줄에 다 들어가도록 조금 더 조인다 */
+@media (max-width: 340px) {
+  .header-inner { padding: 10px 10px 8px; gap: 6px; }
+  .brand { gap: 6px; }
+  .brand-icon { width: 30px; height: 30px; font-size: 15px; border-radius: 9px; }
+  .brand-title { font-size: 14px; }
+  .visitor-pill { font-size: 9.5px; padding: 3px 5px; letter-spacing: -0.4px; }
+  .site-search-toggle { width: 28px; height: 28px; font-size: 13px; }
+  .header-inquiry { width: 28px; height: 28px; font-size: 13px; }
+}
+
+/* 모바일에서 검색창이 펼쳐진 동안에는 로고 옆 영역을 숨겨 검색창이 깔끔하게 덮이게 한다 */
+.header-inner:has(.site-search.expanded) .header-tools { visibility: hidden; }
+
 /* 푸터: 개인정보처리방침만 남긴 간단 구성 */
 .footer-links.single {
   justify-content: center;
