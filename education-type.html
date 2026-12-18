@@ -352,6 +352,7 @@
     .ins-list li.ins-sub { margin-left: 12px; background: #fff; }
     .ins-list li.ins-sub b { color: var(--primary-dark); margin-right: 3px; }
     .ins-ref { font-size: 10.5px; color: var(--slate-400); margin-left: 4px; white-space: nowrap; }
+    .ins-ref::before { content: '· '; color: var(--slate-300); }
     .ins-basis { font-size: 11px; color: var(--slate-400); margin-top: 10px; line-height: 1.55; }
 
     @media (max-width: 560px) {
@@ -365,6 +366,12 @@
       .acc-body { padding: 2px 12px 12px; }
       .res { padding: 10px 11px 9px; }
       .res-name { font-size: 13.5px; }
+    }
+    /* 아주 좁은 화면(320px대)에서는 탭바가 가로로 스크롤되게 */
+    @media (max-width: 340px) {
+      .tabbar { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+      .tabbar::-webkit-scrollbar { display: none; }
+      .tabbar-btn { flex: 1 0 auto; }
     }
   </style>
 </head>
