@@ -13,6 +13,9 @@
  *      - 용접·아연도금·솔더: 용접 흄 해당/경고
  *      - 원소 마그네슘(7439-95-4) 용접재: 목록 외(1% 미만)이나 산화마그네슘·용접 흄 확인 안내
  *      - 작측(별표 21)과 특검(별표 22) 예외 논리를 분리
+ *      - 유효한 CAS가 법령 목록에 없으면 이름 대조로 다른 물질에 붙이지 않는다(2026-12-18)
+ *        예) 트라이에탄올아민(102-71-6)이 이름 부분일치로 에탄올아민(141-43-5)에 매칭되던 문제
+ *      - 밀폐·국소배기(enclosed) 체크는 대상 물질 모두를 조건부(◐)로 내리고 근거를 남긴다
  *
  * 표기: ● 해당 / ◐ 조건부 / ○ 제외 가능 / ? 확인불가 / – 비해당
  * 브라우저에서는 window.MsdsJudge, 테스트(QuickJS·Node)에서는 module.exports 로 쓴다.
@@ -24,7 +27,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var VERSION = '1.2.0';
+  var VERSION = '1.3.0';
 
   var LEVELS = {
     ok: { code: 'ok', glyph: '●', label: '해당' },
@@ -252,22 +255,60 @@
       .replace(/(혼합물|용액|수용액|원액|희석액|제품|grade|technical|mixture|solution)/gi, ''));
   }
 
+  // 화학명 접두어 — 한쪽 이름에만 붙으면 다른 물질이다.
+  //   에탄올아민(141-43-5) ≠ 트라이에탄올아민(102-71-6)
+  //   에틸렌글리콜 ≠ 디에틸렌글리콜, 프로판올 ≠ 이소프로판올
+  var NAME_PREFIX_GROUPS = [
+    ['mono', '모노'], ['di', '디', '다이'], ['tri', '트리', '트라이'],
+    ['tetra', '테트라'], ['penta', '펜타'], ['hexa', '헥사'],
+    ['iso', '이소'], ['neo', '네오'], ['meta', '메타'], ['para', '파라'],
+    ['ortho', '오르토'], ['poly', '폴리']
+  ];
+  function prefixSet(s) {
+    var t = String(s || ''), out = [];
+    for (var i = 0; i < NAME_PREFIX_GROUPS.length; i++) {
+      var g = NAME_PREFIX_GROUPS[i];
+      for (var j = 0; j < g.length; j++) {
+        if (t.indexOf(g[j]) > -1) { out.push(g[0]); break; }
+      }
+    }
+    return out;
+  }
+  function prefixMismatch(a, b) {
+    var pa = prefixSet(a), pb = prefixSet(b), i;
+    if (pa.length !== pb.length) return true;
+    for (i = 0; i < pa.length; i++) if (pb.indexOf(pa[i]) < 0) return true;
+    return false;
+  }
+  function listHasCas(sub) { return !!(sub && allCas(sub.c).length); }
+
   function lookup(name, cas, laws) {
     if (!IDX) use(laws);
     var c = firstCas(cas);
+    var ck = casCheck(cas);
     var s = null, via = '';
     if (c && IDX.byCas[c]) { s = IDX.byCas[c]; via = 'cas'; }
+    // 유효한 CAS(형식·체크섬 통과)인데 법령 목록에 그 CAS가 없으면 이름 대조로 넘어가지 않는다.
+    // 목록에 없으면 '법령 대상 아님'이지, 이름이 비슷한 다른 CAS의 물질이 아니다.
+    var casNotListed = !!(c && ck.valid && !IDX.byCas[c]);
     var nk = cleanName(name);
-    if (!s && nk && IDX.byName[nk]) { s = IDX.byName[nk]; via = 'name'; }
+    // 법령 목록에 CAS 자체가 없는 항목(분진·금속가공유·물리적 인자)은 이름으로만 찾을 수 있다.
+    if (!s && nk && IDX.byName[nk] && (!casNotListed || !listHasCas(IDX.byName[nk]))) {
+      s = IDX.byName[nk]; via = 'name';
+    }
     var polymer = POLY_RE.test(String(name || ''));
+    var prefixBlocked = false;
     if (!s && !polymer && nk.length >= 3) {
       // 이름의 60% 이상을 차지하는 목록 물질만 인정한다(폴리머·유도체 이름이 모노머에 붙는 것 방지)
       var best = null, bestLen = 0, key;
       for (key in IDX.byName) {
         if (key.length < 3) continue;
-        if (nk.indexOf(key) > -1 && key.length >= nk.length * 0.6) {
-          if (key.length > bestLen) { bestLen = key.length; best = IDX.byName[key]; }
-        }
+        if (nk.indexOf(key) < 0) continue;
+        if (key.length < nk.length * 0.6) continue;
+        if (casNotListed && listHasCas(IDX.byName[key])) { prefixBlocked = true; continue; }
+        // 접두어가 한쪽에만 붙은 이름(트라이에탄올아민 ↔ 에탄올아민)은 다른 물질로 본다
+        if (prefixMismatch(key, nk)) { prefixBlocked = true; continue; }
+        if (key.length > bestLen) { bestLen = key.length; best = IDX.byName[key]; }
       }
       if (best) { s = best; via = 'name-partial'; }
     }
@@ -290,7 +331,10 @@
       via = 'iron-oxide';
       oxidizedFromIron = true;
     }
-    return { sub: s, via: via, dust: dust, psm: psm, cas: c, polymer: polymer, oxidizedFromIron: oxidizedFromIron };
+    return {
+      sub: s, via: via, dust: dust, psm: psm, cas: c, polymer: polymer, oxidizedFromIron: oxidizedFromIron,
+      casNotListed: !!(casNotListed && !s), prefixBlocked: !!(prefixBlocked && !s)
+    };
   }
 
   /* 원소 마그네슘(7439-95-4) 판별 — 산화·수산화·합금 같은 다른 물질은 제외 */
@@ -367,8 +411,26 @@
       enclosed: answer(ans, 'enclosed'), metalCutting: answer(ans, 'metalCutting'),
       hydraulicOnly: answer(ans, 'hydraulicOnly')
     };
-    if (ctx.welding == null && usageIds.indexOf('welding') > -1) ctx.welding = true;
     var subsPre = input.substances || [];
+    // 제품 신호 — (1) 기름·금속가공 계열인지 (2) 용접 보호가스처럼 그 자체가 대상 성분이 아닌지
+    var subSig = '';
+    for (i = 0; i < subsPre.length; i++) {
+      if (!subsPre[i]) continue;
+      subSig += ' ' + String(subsPre[i].name || subsPre[i].n || '') + ' ' + String(subsPre[i].cas || subsPre[i].c || '');
+    }
+    var headSig = [basic.product_name, basic.product_use, input.usageRaw].filter(Boolean).join(' ');
+    // 금속가공유·기름·윤활유 계열 — 1항 권고용도 키워드 없이 제품명·성분만으로도 잡는다
+    var oily = /광물유|미네랄\s*오일|mineral\s*oil|절삭|연삭|태핑|탭핑|기어커팅|호닝|래핑|쿨런트|coolant|커팅\s*오일|cutting\s*oil|가공유|금속가공|윤활유|윤활제|그리스|grease|기어유|lubricat/i.test(headSig + subSig);
+    // 아르곤·질소·CO2 같은 보호가스는 그 자체가 별표 21·별표 22 대상 물질이 아니다.
+    // 용접 흄은 용가재·모재에서 발생하므로, 금속 성분이 없는 보호가스 제품에는 용접 흄을 붙이지 않는다.
+    var metalInProduct = /철|크롬|니켈|망간|구리|아연|알루미늄|주석|납|티타늄|몰리브덴|코발트|텅스텐|합금|강|iron|steel|copper|zinc|alumini?um|chromium|nickel|manganese|alloy|titanium|molybdenum|cobalt|tungsten/i.test(subSig);
+    var shieldGas = !metalInProduct && /보호\s*가스|차폐\s*가스|shield(ing)?\s*gas|아르곤|argon|헬륨|helium|질소|nitrogen|탄산\s*가스|이산화탄소|co2/i.test(headSig);
+    ctx.oily = oily;
+    ctx.shieldGas = shieldGas;
+    if (ctx.welding == null && usageIds.indexOf('welding') > -1 && !shieldGas) ctx.welding = true;
+    var shieldGasNote = (shieldGas && usageIds.indexOf('welding') > -1)
+      ? '용접 보호가스(아르곤·질소·CO2 등)는 그 자체로는 별표 21·별표 22 대상 물질이 아닙니다. 용접 흄은 용가재·모재에서 발생하니 그 소재의 MSDS로 판정하세요.'
+      : '';
     if (ctx.welding == null && subsPre.length >= 2) {
       var hasFe = false, hasAlloy = false;
       for (i = 0; i < subsPre.length; i++) {
@@ -391,39 +453,47 @@
 
     var subsIn = (input.substances || []).filter(function (s) { return s && (s.name || s.cas); });
     var subs = [], warnings = [];
+    if (shieldGasNote) warnings.push(shieldGasNote);
     for (i = 0; i < subsIn.length; i++) subs.push(judgeSubstance(subsIn[i], ctx));
 
     // 제품 수준 추가 판정 — 금속가공유·용접 흄
     var extras = [];
     var mwf = mwfSubstance(laws);
     var mwfUse = usageIds.indexOf('metalworking') > -1;
-    if (mwf && (mwfUse || ctx.metalCutting === true || usageIds.indexOf('hydraulic') > -1)) {
+    if (mwf && (mwfUse || ctx.metalCutting === true || usageIds.indexOf('hydraulic') > -1 || oily)) {
       var mwfLvl;
       if (ctx.metalCutting === true) mwfLvl = 'ok';
       else if (ctx.metalCutting === false) mwfLvl = 'none';
       else if (mwfUse) mwfLvl = 'cond';
+      // 유압·윤활 계열로 명시된 제품은 금속가공유 아님 — 다만 광물유·기름 성분만 있고 용도를 모르면 조건부로 묻는다
+      else if (usageIds.indexOf('hydraulic') > -1) mwfLvl = 'none';
+      else if (oily) mwfLvl = 'cond';
       else mwfLvl = 'none';
+      var mwfCondReason = mwfUse
+        ? '별표 21 제1호 바목(금속가공유) — 1항 권고용도에 절삭·연삭 등 금속가공 키워드가 있습니다. 다만 1항은 공급자의 권고용도이므로, 사업장에서 단순 윤활·방청으로만 쓰는지 확인이 필요합니다.'
+        : '별표 21 제1호 바목(금속가공유) — 제품명·성분에 광물유·윤활 계열이 있어 실제 사용 용도(금속 절삭·연삭 / 단순 윤활·방청)를 확인해야 합니다.';
       extras.push(productEntry(mwf, ctx, {
         kind: 'mwf',
         forceLevel: mwfLvl,
         reason: mwfLvl === 'ok'
           ? '별표 21 제1호 바목(금속가공유) — 실제 사용 용도가 금속 절삭·연삭으로 확인되어 용도로 판정'
-          : (mwfLvl === 'cond'
-            ? '별표 21 제1호 바목(금속가공유) — 1항 권고용도에 절삭·연삭 등 금속가공 키워드가 있습니다. 다만 1항은 공급자의 권고용도이므로, 사업장에서 단순 윤활·방청으로만 쓰는지 확인이 필요합니다.'
-            : mwfExcludedReason(ctx))
+          : (mwfLvl === 'cond' ? mwfCondReason : mwfExcludedReason(ctx))
       }));
     }
     var fume = fumeSubstance(laws);
-    if (fume && ctx.welding === true) {
+    if (fume && ctx.welding === true && !shieldGas) {
       extras.push(productEntry(fume, ctx, {
         kind: 'fume', forceLevel: 'ok',
         reason: '용접·용단·솔더 작업 → 별표 21 제3호 바목·별표 22 제2호 마목 용접 흄'
       }));
-    } else if (fume && ctx.welding == null && usageIds.indexOf('welding') > -1) {
+    } else if (fume && ctx.welding == null && usageIds.indexOf('welding') > -1 && !shieldGas) {
       extras.push(productEntry(fume, ctx, { kind: 'fume', forceLevel: 'cond', reason: '용도에 용접·솔더가 있어 흄 발생 여부 확인 필요' }));
     }
 
     var all = subs.concat(extras);
+    // 밀폐·국소배기 체크는 법령상 단순 국소배기로 자동 비해당을 단정할 수 없으므로(클로드 협의)
+    // 대상 물질의 판정을 조건부(◐)로 내리고 근거를 남긴다. 이미 제외(○)인 것은 그대로 둔다.
+    applyEnclosed(all, ctx);
     var summary = summarize(all, ctx);
 
     // 성분 성상이 서로 다르면 경고
@@ -438,6 +508,11 @@
     }
     if (mwfUse && ctx.metalCutting == null) {
       warnings.push('1항 권고용도에 절삭·연삭 등 금속가공 키워드가 있어 금속가공유를 조건부(◐)로 두었습니다. 실제 사용이 단순 윤활·방청이면 대상이 아닙니다 — 판정 카드의 「실제 사용 용도」에서 고르면 바로 다시 판정합니다.');
+    } else if (oily && !mwfUse && ctx.metalCutting == null && ctx.usageIds.indexOf('hydraulic') < 0) {
+      warnings.push('제품명·성분에 광물유·윤활 계열이 있어 금속가공유를 조건부(◐)로 두었습니다. 현장에서 금속 절삭·연삭에 쓰면 대상, 단순 윤활·방청이면 대상이 아닙니다 — 「실제 사용 용도」에서 고르세요.');
+    }
+    if (ctx.enclosed === true) {
+      warnings.push('「밀폐·국소배기」를 체크해 대상 물질을 조건부(◐)로 표시했습니다. 별표 16·제186조는 살수·주유설비 기준이라 밀폐만으로 자동 제외되지는 않습니다 — 측정기관·공정 담당자와 확인하세요.');
     }
 
     var chips = buildChips(all, ctx);
@@ -448,7 +523,7 @@
         appearance: appRaw, form: form, formLabel: ctx.formLabel,
         revision: basic.revision_date || '', msdsNo: basic.msds_no || '',
         usageClasses: usageClasses, welding: ctx.welding, spray: ctx.spray,
-        metalCutting: ctx.metalCutting, metalworkingUsage: mwfUse
+        metalCutting: ctx.metalCutting, metalworkingUsage: mwfUse, oily: oily, shieldGas: shieldGas
       },
       substances: subs,
       extras: extras,
@@ -458,6 +533,40 @@
       warnings: warnings,
       legal: laws.legal
     };
+  }
+
+  /* ── 밀폐·국소배기 체크 반영 ─────────────────────── */
+  var ENCLOSED_NOTE = '밀폐·국소배기 체크됨 — 완전 밀폐설비로 근로자 노출이 원천 차단된 경우 측정·특검 제외 검토 가능(측정기관·공정 확인 필요)';
+
+  function applyEnclosed(all, ctx) {
+    if (!ctx || ctx.enclosed !== true) return 0;
+    var n = 0, i, f;
+    var fields = ['measurement', 'special'];
+    for (i = 0; i < all.length; i++) {
+      var e = all[i];
+      if (!e) continue;
+      var touched = false;
+      for (f = 0; f < fields.length; f++) {
+        var key = fields[f], j = e[key];
+        if (!j || !j.level) continue;
+        if (j.level === 'ok') {
+          j.level = 'cond';
+          j.glyph = LEVELS.cond.glyph;
+          j.label = LEVELS.cond.label;
+          j.note = (j.note ? j.note + ' ' : '') + ENCLOSED_NOTE;
+          touched = true;
+        } else if (j.level === 'cond' && String(j.note || '').indexOf(ENCLOSED_NOTE) < 0) {
+          j.note = (j.note ? j.note + ' ' : '') + ENCLOSED_NOTE;
+          touched = true;
+        }
+        if (touched && j.note.indexOf(ENCLOSED_NOTE) > -1) {
+          e.flags = e.flags || {};
+          e.flags[key === 'measurement' ? 'enclosedMeas' : 'enclosedSpec'] = true;
+        }
+      }
+      if (touched) n++;
+    }
+    return n;
   }
 
   /* 금속가공유를 대상에서 빼는 이유 — 사용자가 '단순 윤활·방청'을 골랐는지, 유압·윤활 제품인지 구분 */
@@ -563,7 +672,22 @@
         entry.flags.unmatched = true;
         return entry;
       }
-      entry.measurement = mk('none', '별표 21 목록에서 찾지 못했습니다(' + (s.cas ? 'CAS ' + s.cas : '이름 대조') + ').', '이름 표기가 달라 못 찾았을 수 있으니 CAS로 다시 확인하세요.');
+      // 유효한 CAS인데 법령 목록에 없는 물질 — 이름 대조로 다른 물질(에탄올아민 등)에 붙이지 않았음을 밝힌다
+      if (lk.casNotListed) {
+        entry.flags.casNotListed = true;
+        entry.flags.unmatched = true;
+        entry.measurement = mk('none',
+          '별표 21 목록에 없는 CAS 번호(' + lk.cas + ')입니다. 유효한 CAS이므로 이름 부분일치로 다른 물질에 붙이지 않았습니다.',
+          'CAS·물질명이 맞는지 확인하세요. 목록에 없는 물질이면 작업환경측정 대상이 아닙니다.');
+        entry.special = mk('none', '별표 22 목록에 없는 CAS 번호(' + lk.cas + ')입니다.', '');
+        entry.mgmt = mk('none', '안전보건규칙 별표 12 목록에 없는 CAS입니다.', '');
+        entry.specialMgmt = mk('none', '', '');
+        return entry;
+      }
+      entry.measurement = mk('none', '별표 21 목록에서 찾지 못했습니다(' + (s.cas ? 'CAS ' + s.cas : '이름 대조') + ').',
+        lk.prefixBlocked
+          ? '유효한 CAS가 없고 이름에 붙은 접두어(모노·디·트라이·이소 등)가 목록 물질과 달라 다른 물질로 보았습니다. CAS로 확인하세요.'
+          : '이름 표기가 달라 못 찾았을 수 있으니 CAS로 다시 확인하세요.');
       entry.special = mk('none', '별표 22 목록에서 찾지 못했습니다.', '');
       entry.mgmt = mk('none', '안전보건규칙 별표 12 목록에 없습니다.', '');
       entry.specialMgmt = mk('none', '', '');
@@ -810,6 +934,15 @@
       unk: '성분 미공개로 판정할 수 없습니다.',
       none: '구성성분 중 별표 22 대상 물질이 없습니다.'
     }[spec.level];
+    // 밀폐·국소배기 체크가 판정에 반영됐으면 요약 카드에도 근거를 같이 보여 준다
+    var encM = false, encS = false;
+    for (var k = 0; k < all.length; k++) {
+      if (!all[k] || !all[k].flags) continue;
+      if (all[k].flags.enclosedMeas) encM = true;
+      if (all[k].flags.enclosedSpec) encS = true;
+    }
+    if (encM) measText += ' ' + ENCLOSED_NOTE;
+    if (encS) specText += ' ' + ENCLOSED_NOTE;
     return {
       measurement: { level: meas.level, glyph: meas.glyph, label: meas.label, counts: meas.counts, items: meas.names, text: measText },
       special: { level: spec.level, glyph: spec.glyph, label: spec.label, counts: spec.counts, items: spec.names, text: specText },
@@ -821,24 +954,31 @@
   function buildChips(all, ctx) {
     var laws = ctx.laws, defs = laws.chips || [], out = [];
     var hasDust = false, hasMetal = false, hasPowder = false, hasPaste = false, anyListed = false;
+    var hasTarget = false;
     for (var i = 0; i < all.length; i++) {
       var e = all[i];
       if (e.flags && e.flags.dust) hasDust = true;
       if (e.group === 'met') hasMetal = true;
       if (e.group === 'powder') hasPowder = true;
       if (e.matched) anyListed = true;
+      if (e.matched || e.kind) hasTarget = true;
     }
     if (ctx.form === 'powder') hasPowder = true;
     if (ctx.form === 'paste' || ctx.form === 'solid') hasPaste = true;
+    // 법령 목록에 걸린 대상 물질(분진·금속·금속가공유·용접 흄)이 하나도 없으면 취급 방식을 물을 이유가 없다 → 블록 자체를 숨긴다
+    // (아르곤 가스·아연 미등재 분말 등 비대상 제품에 절삭·연삭·용접 칩이 다 뜨던 문제)
+    if (!hasTarget) return [];
+    var oily = !!ctx.oily;
     for (var d = 0; d < defs.length; d++) {
       var c = defs[d], show = false;
-      if (c.id === 'spray') show = hasDust || hasMetal || hasPowder;
+      if (c.id === 'spray') show = hasDust || hasMetal || hasPowder || oily;
       else if (c.id === 'postCureAbrasion') show = hasDust || hasMetal || hasPaste;
       else if (c.id === 'wetWork') show = hasDust || hasPowder;
-      else if (c.id === 'enclosed') show = hasDust || hasMetal || hasPowder;
-      else if (c.id === 'metalCutting') show = ctx.usageIds.indexOf('metalworking') > -1 || ctx.usageIds.indexOf('hydraulic') > -1 || hasMetal;
+      // 밀폐·국소배기는 분진·금속만이 아니라 유기화합물·산알칼리·가스에도 적용된다(판정이 조건부로 내려간다)
+      else if (c.id === 'enclosed') show = true;
+      else if (c.id === 'metalCutting') show = ctx.usageIds.indexOf('metalworking') > -1 || ctx.usageIds.indexOf('hydraulic') > -1 || hasMetal || oily;
       else if (c.id === 'welding') show = hasMetal || ctx.usageIds.indexOf('welding') > -1;
-      else if (c.id === 'hydraulicOnly') show = ctx.usageIds.indexOf('hydraulic') > -1;
+      else if (c.id === 'hydraulicOnly') show = ctx.usageIds.indexOf('hydraulic') > -1 || oily;
       if (!show) continue;
       var v = ctx.ans[c.id];
       out.push({ id: c.id, label: c.label, hint: c.hint || '', state: v === true ? 'yes' : (v === false ? 'no' : 'unknown') });

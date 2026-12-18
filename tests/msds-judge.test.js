@@ -390,6 +390,85 @@
     return txt.slice(0, 120);
   });
 
+  /* 24. 유효한 CAS가 법령 목록에 없으면 이름 부분일치로 다른 CAS 물질에 붙이지 않는다
+     트라이에탄올아민(102-71-6) → 에탄올아민(141-43-5) 오매칭 금지 */
+  t('24 트라이에탄올아민(102-71-6) → 에탄올아민 오매칭 없이 비해당', function (d) {
+    var r = J.judge(P({
+      basic: { product_name: '에탄올아민 혼합액', product_use: '중화제' },
+      substances: [{ name: '트라이에탄올아민', cas: '102-71-6', content: '5 ~ 10%' }],
+      appearance: { form: 'liquid' }
+    }), LAWS);
+    var e = entryOf(r, '트라이에탄올아민');
+    expect(d, '작측', L(e.measurement), 'none');
+    expect(d, '특검', L(e.special), 'none');
+    expect(d, '목록 물질 매칭 없음', e.matched ? e.matched.name : '(없음)', '(없음)');
+    expect(d, 'CAS 미등재 표시', e.flags.casNotListed ? 'yes' : 'no', 'yes');
+    expect(d, '제품 작측', r.summary.measurement.level, 'none');
+    expect(d, '취급 방식 없음', (r.chips || []).length, 0);
+    expect(d, '에탄올아민 문구 없음', /에탄올아민\(●\)/.test(JSON.stringify(r.summary)) ? 'yes' : 'no', 'no');
+    return e.measurement.basis;
+  });
+
+  /* 25. 이름에 붙은 접두어가 한쪽에만 있으면 부분일치하지 않는다(CAS 없음) */
+  t('25 CAS 없는 트라이에탄올아민 → 접두어 차이로 부분일치 금지', function (d) {
+    var r = J.judge(P({
+      basic: { product_name: '중화제 B', product_use: '중화' },
+      substances: [{ name: '트라이에탄올아민', cas: '', content: '5 ~ 10%' }],
+      appearance: { form: 'liquid' }
+    }), LAWS);
+    var e = entryOf(r, '트라이에탄올아민');
+    expect(d, '작측', L(e.measurement), 'none');
+    expect(d, '목록 물질 매칭 없음', e.matched ? e.matched.name : '(없음)', '(없음)');
+    return e.measurement.note;
+  });
+
+  /* 26. 아르곤 가스 — 대상 성분이 없으므로 취급 방식 블록을 띄우지 않는다 */
+  t('26 아르곤(7440-37-1) → 비해당·취급 방식 없음', function (d) {
+    var r = J.judge(P({
+      basic: { product_name: '아르곤 가스', product_use: '용접용 보호가스' },
+      substances: [{ name: '아르곤', cas: '7440-37-1', content: '99.999%' }],
+      appearance: { form: 'gas' }
+    }), LAWS);
+    expect(d, '작측', r.summary.measurement.level, 'none');
+    expect(d, '특검', r.summary.special.level, 'none');
+    expect(d, '취급 방식 없음', (r.chips || []).length, 0);
+    expect(d, '보호가스 안내', /보호가스/.test(r.warnings.join(' ')) ? 'yes' : 'no', 'yes');
+    return r.warnings.join(' / ');
+  });
+
+  /* 27. 밀폐·국소배기 체크는 분진이 아니어도 판정(◐)과 근거에 반영한다 */
+  t('27 톨루엔 + 밀폐·국소배기 → 조건부·근거 반영', function (d) {
+    var base = {
+      basic: { product_name: '세척제', product_use: '세척' },
+      substances: [{ name: '톨루엔', cas: '108-88-3', content: '50 ~ 60%' }],
+      appearance: { form: 'liquid' }
+    };
+    var r0 = J.judge(P(base), LAWS);
+    expect(d, '체크 전 작측', r0.summary.measurement.level, 'ok');
+    expect(d, '취급 방식에 밀폐 항목', (r0.chips || []).some(function (c) { return c.id === 'enclosed'; }) ? 'yes' : 'no', 'yes');
+    var r = J.judge(P(Object.assign({}, base, { answers: { enclosed: true } })), LAWS);
+    var e = entryOf(r, '톨루엔');
+    expect(d, '체크 후 작측', r.summary.measurement.level, 'cond');
+    expect(d, '체크 후 특검', r.summary.special.level, 'cond');
+    expect(d, '성분 판정', L(e.measurement), 'cond');
+    expect(d, '근거 문구', /밀폐·국소배기 체크됨/.test((e.measurement.basis || '') + (e.measurement.note || '')) ? 'yes' : 'no', 'yes');
+    expect(d, '요약 카드 문구', /밀폐·국소배기 체크됨/.test(r.summary.measurement.text) ? 'yes' : 'no', 'yes');
+    return r.summary.measurement.text;
+  });
+
+  /* 28. 목록에 CAS가 없는 항목(유리섬유·분진류)은 이름으로 계속 찾는다 */
+  t('28 유리섬유(65997-17-3) → 목록 CAS 없음·이름 대조 유지', function (d) {
+    var r = J.judge(P({
+      basic: { product_name: '유리섬유 보강재', product_use: '보강재' },
+      substances: [{ name: '유리섬유', cas: '65997-17-3', content: '30 ~ 40%' }],
+      appearance: { form: 'solid' }
+    }), LAWS);
+    var e = entryOf(r, '유리섬유');
+    expect(d, '목록 물질 매칭', e.matched ? 'yes' : 'no', 'yes');
+    expect(d, '작측', L(e.measurement), 'ok');
+    return e.listName;
+  });
+
   var pass = 0, fail = 0;
   for (var i = 0; i < results.length; i++) { if (results[i].ok) pass++; else fail++; }
   return { total: results.length, pass: pass, fail: fail, results: results };
