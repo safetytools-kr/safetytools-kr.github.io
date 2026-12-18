@@ -41,9 +41,14 @@
     .btn.small { padding: 7px 11px; font-size: 12.5px; border-radius: 8px; }
     .stage { position: relative; margin-top: 14px; border-radius: var(--radius); overflow: hidden; background: #0f172a; display: none; }
     .stage.on { display: block; }
-    #canvas { display: block; width: 100%; height: auto; touch-action: none; cursor: crosshair; }
-    .stage-hint { position: absolute; left: 10px; bottom: 10px; background: rgba(15, 23, 42, .72); color: #e2e8f0; font-size: 11.5px; padding: 5px 9px; border-radius: 8px; }
-    .legend { position: absolute; right: 10px; bottom: 10px; background: rgba(15, 23, 42, .72); color: #e2e8f0; font-size: 11px; padding: 5px 9px; border-radius: 8px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; max-width: 62%; }
+    /* 평소에는 캔버스 위에서도 페이지 스크롤 가능. '직접 지정' 모드에서만 드래그(스크롤 잠금) */
+    #canvas { display: block; width: 100%; height: auto; margin: 0 auto; touch-action: auto; cursor: default; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+    #canvas.drawing { touch-action: none; cursor: crosshair; }
+    #rNotes { margin-top: 8px; font-size: 12px; color: var(--slate-600); line-height: 1.6; }
+    .stage-hint { position: absolute; left: 10px; bottom: 10px; background: rgba(15, 23, 42, .78); color: #e2e8f0; font-size: 11.5px; padding: 5px 9px; border-radius: 8px; display: none; }
+    .legend { margin-top: 8px; color: var(--slate-600); font-size: 11.5px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .legend[hidden] { display: none; }
+    #analyzeCard { scroll-margin-top: 110px; }
     .legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .legend .dot.cool { background: #7dd3fc; }
     .legend .dot.warm { background: #fb923c; margin-left: 4px; }
@@ -173,17 +178,21 @@
     <div class="card-title">1️⃣ 사진 올리기</div>
     <div class="card-desc">후드 정면이나 측면에서 찍은 사진이 가장 잘 판정됩니다. 플랜지는 후드 개구부 둘레의 판(칼라)입니다.</div>
 
-    <div id="drop" class="drop" style="margin-top:12px;">
+    <div id="drop" class="drop" style="margin-top:12px;" role="button" tabindex="0" aria-label="사진 선택 (갤러리 또는 파일)">
       <div class="big">📷</div>
       <div class="t">사진을 선택하거나 여기로 끌어다 놓으세요</div>
-      <div class="s">휴대폰에서는 촬영 버튼으로 바로 찍을 수 있습니다 · JPG/PNG · 1장</div>
+      <div class="s">휴대폰에서는 📁 사진 선택(갤러리·파일) 또는 📸 카메라로 촬영 · JPG/PNG · 1장</div>
     </div>
-    <input type="file" id="file" accept="image/*" capture="environment" style="display:none">
+    <!-- capture 없음: 모바일에서 갤러리·파일 선택기가 열린다 -->
+    <input type="file" id="file" accept="image/*" style="display:none">
+    <!-- capture="environment": 모바일에서 후면 카메라가 바로 열린다 -->
+    <input type="file" id="cam" accept="image/*" capture="environment" style="display:none">
     <div class="btn-row">
       <button class="btn" id="btnPick">📁 사진 선택</button>
       <button class="btn" id="btnCam">📸 카메라로 촬영</button>
       <button class="btn" id="btnReset" style="display:none">↺ 다른 사진</button>
     </div>
+    <div id="uploadError" class="errbox" style="display:none" role="alert"></div>
   </div>
 
   <div class="card" id="analyzeCard" style="display:none">
@@ -203,8 +212,8 @@
     <div class="stage" id="stage">
       <canvas id="canvas"></canvas>
       <div class="stage-hint" id="stageHint">드래그해서 부위를 직접 지정할 수 있습니다</div>
-      <div class="legend" id="legend" hidden><span class="dot cool"></span>후드로 들어가는 공기 <span class="dot warm"></span>플랜지 없이 우회해 들어오는 공기</div>
     </div>
+    <div class="legend" id="legend" hidden><span class="dot cool"></span>후드로 들어가는 공기 <span class="dot warm"></span>플랜지 없이 우회해 들어오는 공기</div>
 
     <div class="btn-row" style="align-items:center;">
       <div class="seg" id="seg">
@@ -224,6 +233,7 @@
         <dt>판단 근거</dt><dd id="rReason">-</dd>
         <dt>사진에서 본 특징</dt><dd id="rObs">-</dd>
       </dl>
+      <div class="muted" id="rNotes" style="display:none"></div>
       <div class="warnbox" id="rWarn" style="display:none"></div>
     </div>
 
@@ -280,20 +290,31 @@ const state = {
   observation: '',
   manualTarget: null, // 'hood' | 'flange'
   drag: null,
-  clock: 0
+  clock: 0,
+  notes: [],
+  issues: [],
+  flangeEvidence: ''
 };
 
 const canvas = document.getElementById('canvas');
 const ctx = canvas.getContext('2d');
 const stage = document.getElementById('stage');
 const drop = document.getElementById('drop');
-const fileInput = document.getElementById('file');
+const fileInput = document.getElementById('file'); // 갤러리·파일 선택 (capture 없음)
+const camInput = document.getElementById('cam');   // 카메라 촬영 (capture="environment")
 
 /* ---------------- 사진 불러오기 ---------------- */
 document.getElementById('btnPick').onclick = () => fileInput.click();
-document.getElementById('btnCam').onclick = () => fileInput.click();
+document.getElementById('btnCam').onclick = () => camInput.click();
 drop.onclick = () => fileInput.click();
-fileInput.onchange = e => { const f = e.target.files && e.target.files[0]; if (f) loadFile(f); };
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+[fileInput, camInput].forEach(inp => {
+  inp.onchange = e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = ''; // 같은 사진을 다시 골라도 change 가 발생하도록 초기화
+    if (f) loadFile(f);
+  };
+});
 ['dragenter','dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('hot'); }));
 ['dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('hot'); }));
 drop.addEventListener('drop', e => {
@@ -301,55 +322,103 @@ drop.addEventListener('drop', e => {
   if (f) loadFile(f);
 });
 
+function showUploadError(msg) {
+  const box = document.getElementById('uploadError');
+  box.textContent = msg;
+  box.style.display = 'block';
+}
+function hideUploadError() {
+  const box = document.getElementById('uploadError');
+  box.style.display = 'none';
+  box.textContent = '';
+}
+function isImageFile(file) {
+  const t = String(file.type || '').toLowerCase();
+  if (t) return t.indexOf('image/') === 0;
+  // 안드로이드 파일관리자 등에서 type 이 비어 오는 경우 파일명 확장자로 판별
+  return /\.(jpe?g|png|webp|gif|bmp|avif|heic|heif)$/i.test(file.name || '');
+}
+
 function loadFile(file) {
-  if (!file.type || file.type.indexOf('image/') !== 0) {
-    alert('이미지 파일만 올릴 수 있습니다.');
+  if (!isImageFile(file)) {
+    showUploadError('이미지 파일(JPG/PNG 등)만 올릴 수 있습니다.');
     return;
   }
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const scaled = downscale(img, 1280);
-      state.img = scaled.canvas;
-      state.imgDataUrl = scaled.dataUrl;
-      state.hoodBox = null; state.flangeBox = null;
-      state.hoodType = ''; state.flangeStatus = ''; state.confidence = ''; state.reason = ''; state.observation = '';
-      state.mode = 'none'; state.manualTarget = null;
-      stage.classList.add('on');
-      document.getElementById('analyzeCard').style.display = 'block';
-      document.getElementById('viewCard').style.display = 'block';
-      document.getElementById('btnReset').style.display = 'inline-flex';
-      document.getElementById('result').classList.remove('on');
-      document.getElementById('partInfo').style.display = 'none';
-      document.getElementById('analyzeError').style.display = 'none';
-      setSegment('none');
-      resizeCanvas();
-      render();
-    };
-    img.src = reader.result;
+  hideUploadError();
+  cancelAnalysis(); // 진행 중인 분석 결과가 새 사진에 덮이지 않도록
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    const scaled = downscale(img, 1280);
+    if (state.img && state.img.width) { state.img.width = 0; state.img.height = 0; } // 이전 캔버스 메모리 해제
+    state.img = scaled.canvas;
+    state.imgDataUrl = scaled.dataUrl;
+    state.hoodBox = null; state.flangeBox = null;
+    state.hoodType = ''; state.flangeStatus = ''; state.confidence = ''; state.reason = ''; state.observation = '';
+    state.notes = []; state.issues = []; state.flangeEvidence = '';
+    state.mode = 'none'; state.manualTarget = null; state.drag = null;
+    stage.classList.add('on');
+    canvas.classList.remove('drawing');
+    document.getElementById('analyzeCard').style.display = 'block';
+    document.getElementById('viewCard').style.display = 'block';
+    document.getElementById('btnReset').style.display = 'inline-flex';
+    document.getElementById('result').classList.remove('on');
+    document.getElementById('rNotes').style.display = 'none';
+    document.getElementById('partInfo').style.display = 'none';
+    document.getElementById('analyzeError').style.display = 'none';
+    document.getElementById('analyzeStatus').textContent = '';
+    document.getElementById('legend').hidden = true;
+    document.getElementById('stageHint').style.display = 'none';
+    document.getElementById('stageHint').textContent = '드래그해서 부위를 직접 지정할 수 있습니다';
+    setSegment('none');
+    resizeCanvas();
+    render();
+    // 모바일에서는 사진을 고른 뒤 분석 버튼이 보이도록 부드럽게 이동
+    if (window.matchMedia && window.matchMedia('(max-width: 560px)').matches && document.getElementById('analyzeCard').scrollIntoView) {
+      document.getElementById('analyzeCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   };
-  reader.readAsDataURL(file);
+  img.onerror = () => { URL.revokeObjectURL(url); showUploadError('이 사진 형식은 브라우저에서 열 수 없습니다(HEIC 등). 휴대폰 카메라 설정을 JPG로 바꾸거나, 사진을 캡처해서 다시 올려 주세요.'); };
+  img.src = url;
 }
 
 function downscale(img, maxSide) {
   const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
   const scale = Math.min(1, maxSide / Math.max(w0, h0));
-  const w = Math.round(w0 * scale), h = Math.round(h0 * scale);
+  const w = Math.max(1, Math.round(w0 * scale)), h = Math.max(1, Math.round(h0 * scale));
   const c = document.createElement('canvas');
   c.width = w; c.height = h;
   const cx = c.getContext('2d');
+  cx.fillStyle = '#ffffff'; // 투명 PNG가 JPEG로 바뀔 때 검게 변하지 않도록 흰 배경
+  cx.fillRect(0, 0, w, h);
   cx.drawImage(img, 0, 0, w, h);
   return { canvas: c, dataUrl: c.toDataURL('image/jpeg', 0.85) };
 }
 
 document.getElementById('btnReset').onclick = () => {
-  fileInput.value = '';
-  state.img = null;
+  fileInput.value = ''; camInput.value = '';
+  state.img = null; state.imgDataUrl = '';
+  state.hoodBox = null; state.flangeBox = null;
+  state.hoodType = ''; state.flangeStatus = ''; state.confidence = ''; state.reason = ''; state.observation = '';
+  state.mode = 'none'; state.manualTarget = null; state.drag = null;
   stage.classList.remove('on');
   document.getElementById('analyzeCard').style.display = 'none';
   document.getElementById('viewCard').style.display = 'none';
   document.getElementById('btnReset').style.display = 'none';
+  document.getElementById('result').classList.remove('on');
+  document.getElementById('partInfo').style.display = 'none';
+  document.getElementById('analyzeError').style.display = 'none';
+  document.getElementById('analyzeStatus').textContent = '';
+  document.getElementById('legend').hidden = true;
+  document.getElementById('stageHint').style.display = 'none';
+  document.getElementById('stageHint').textContent = '드래그해서 부위를 직접 지정할 수 있습니다';
+  document.getElementById('uploadError').style.display = 'none';
+  document.getElementById('uploadError').textContent = '';
+  document.getElementById('rNotes').style.display = 'none';
+  canvas.classList.remove('drawing');
+  hideUploadError();
+  cancelAnalysis();
 };
 
 /* ---------------- 캔버스 ---------------- */
@@ -357,8 +426,11 @@ function resizeCanvas() {
   if (!state.img) return;
   const maxW = stage.clientWidth || 600;
   const ratio = state.img.height / state.img.width;
-  const w = Math.max(240, Math.round(maxW));
-  const h = Math.round(w * ratio);
+  let w = Math.max(240, Math.round(maxW));
+  let h = Math.round(w * ratio);
+  // 세로 사진이 화면을 꽉 채우지 않도록 높이 상한(화면의 70%)
+  const maxH = Math.max(240, Math.round((window.innerHeight || 800) * 0.7));
+  if (h > maxH) { h = maxH; w = Math.max(160, Math.round(h / ratio)); }
   const dpr = Math.min(2, window.devicePixelRatio || 1);
   canvas.width = Math.round(w * dpr);
   canvas.height = Math.round(h * dpr);
@@ -491,6 +563,7 @@ function render() {
   if (state.mode === 'flange' && state.flangeBox) dimExcept(state.flangeBox);
 
   if (state.hoodBox) drawFlow();
+  if (state.hoodBox && state.flangeBox) drawFlangeRing();
 
   if (state.hoodBox) strokeBox(state.hoodBox, state.mode === 'hood' ? '#3b82f6' : 'rgba(59,130,246,0.85)', '후드(흡입구)');
   if (state.flangeBox) strokeBox(state.flangeBox, state.mode === 'flange' ? '#f59e0b' : 'rgba(245,158,11,0.85)', '플랜지');
@@ -506,10 +579,23 @@ function render() {
   }
 }
 
+// 플랜지 바깥 테두리와 후드 개구부 사이를 고리 모양으로 강조 (새 응답의 별도 박스일 때)
+function drawFlangeRing() {
+  const f = boxPx(state.flangeBox), h = boxPx(state.hoodBox);
+  if (!f || !h) return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(249,115,22,0.28)';
+  ctx.beginPath();
+  ctx.rect(f.x, f.y, f.w, f.h);
+  ctx.rect(h.x, h.y, h.w, h.h);
+  ctx.fill('evenodd');
+  ctx.restore();
+}
+
 let rafId = null;
 function loop(ts) {
   state.clock = ts;
-  if (state.img) render();
+  if (state.img && stage.classList.contains('on')) render(); // 화면에 보일 때만 그림
   rafId = requestAnimationFrame(loop);
 }
 rafId = requestAnimationFrame(loop);
@@ -523,19 +609,26 @@ function setSegment(mode) {
     if (!state.hoodBox) { info.style.display = 'block'; info.textContent = '후드 위치가 아직 지정되지 않았습니다. “후드 위치 직접 지정”으로 사진 위를 드래그해 표시해 주세요.'; }
     else { info.style.display = 'block'; info.innerHTML = '<b>후드(흡입구)</b> — 오염물질을 빨아들이는 개구부입니다. 이 개구부에서 충분한 제어풍속이 유지되어야 포집이 됩니다.'; }
   } else if (mode === 'flange') {
-    if (!state.flangeBox && state.flangeStatus !== 'installed') { info.style.display = 'block'; info.textContent = '플랜지 위치가 지정되지 않았습니다. AI가 설치된 것으로 판정한 경우에만 위치가 표시되며, 아니면 “플랜지 위치 직접 지정”으로 표시해 주세요.'; }
+    if (state.flangeStatus === 'not_applicable' && !state.flangeBox) { info.style.display = 'block'; info.textContent = '이 후드는 플랜지 판정 대상이 아닙니다(포위식이거나 후드가 아님). 필요하면 “플랜지 위치 직접 지정”으로 표시할 수 있습니다.'; }
+    else if (!state.flangeBox) { info.style.display = 'block'; info.textContent = '플랜지 위치가 지정되지 않았습니다. “플랜지 위치 직접 지정”으로 사진 위를 드래그해 표시해 주세요.'; }
     else { info.style.display = 'block'; info.innerHTML = '<b>플랜지</b> — 후드 개구부 둘레에 직각으로 붙인 판입니다. 후드 뒤·측면의 불필요한 공기 유입을 막아 같은 제어풍속에 필요한 송풍량을 약 25% 줄입니다.'; }
   } else {
     info.style.display = 'none';
   }
 }
-document.querySelectorAll('#seg button').forEach(b => b.onclick = () => setSegment(b.dataset.mode));
+document.querySelectorAll('#seg button').forEach(b => b.onclick = () => {
+  state.manualTarget = null;
+  canvas.classList.remove('drawing');
+  document.getElementById('stageHint').style.display = 'none';
+  setSegment(b.dataset.mode);
+});
 
 document.getElementById('btnManualHood').onclick = () => startManual('hood');
 document.getElementById('btnManualFlange').onclick = () => startManual('flange');
 function startManual(target) {
   state.manualTarget = target;
   setSegment(target);
+  canvas.classList.add('drawing'); // 이 모드에서만 터치 스크롤을 잠그고 드래그로 그린다
   document.getElementById('stageHint').textContent = (target === 'hood' ? '후드' : '플랜지') + ' 부위를 사진 위에서 드래그하세요';
   document.getElementById('stageHint').style.display = 'block';
 }
@@ -547,6 +640,7 @@ function canvasPos(evt) {
 }
 function onDown(e) {
   if (!state.manualTarget || !state.img) return;
+  if (e.touches && e.touches.length > 1) return;
   e.preventDefault();
   const p = canvasPos(e);
   state.drag = { x0: p.x, y0: p.y, x: p.x, y: p.y, w: 0, h: 0 };
@@ -569,6 +663,8 @@ function onUp(e) {
   if (state.manualTarget === 'hood') { state.hoodBox = box; }
   else { state.flangeBox = box; state.flangeStatus = 'installed'; }
   state.manualTarget = null;
+  canvas.classList.remove('drawing');
+  document.getElementById('stageHint').style.display = 'none';
   document.getElementById('stageHint').textContent = '드래그해서 부위를 직접 지정할 수 있습니다';
   setSegment(state.manualTarget || (state.hoodBox && state.flangeBox ? 'none' : state.mode));
   render();
@@ -583,8 +679,18 @@ canvas.addEventListener('touchend', onUp);
 
 /* ---------------- AI 분석 ---------------- */
 const btnAnalyze = document.getElementById('btnAnalyze');
+const ANALYZE_TIMEOUT_MS = 70000; // 백엔드 시간 예산 45초 + 콜드스타트 여유
+let analyzeSeq = 0, analyzeCtrl = null;
+
+function cancelAnalysis() {
+  analyzeSeq++;
+  if (analyzeCtrl) { try { analyzeCtrl.abort(); } catch (e) {} analyzeCtrl = null; }
+  btnAnalyze.disabled = false;
+  btnAnalyze.innerHTML = '🤖 AI에게 분석 요청';
+}
+
 btnAnalyze.onclick = async () => {
-  if (!state.imgDataUrl) return;
+  if (!state.imgDataUrl || btnAnalyze.disabled) return;
   const err = document.getElementById('analyzeError');
   const status = document.getElementById('analyzeStatus');
   err.style.display = 'none';
@@ -592,36 +698,70 @@ btnAnalyze.onclick = async () => {
     showError('AI 분석은 지금 준비 중입니다. 아래 “후드/플랜지 위치 직접 지정”으로 부위를 표시하면 흡입 기류 개념도를 그대로 볼 수 있습니다.');
     return;
   }
+  cancelAnalysis(); // 연타·이전 요청 취소
+  const seq = analyzeSeq;
+  const ctrl = analyzeCtrl = new AbortController();
   btnAnalyze.disabled = true;
   btnAnalyze.innerHTML = '<span class="spinner"></span> 분석 중...';
+  const t0 = Date.now();
   status.textContent = '사진을 전송하고 있습니다';
+  const ticker = setInterval(() => {
+    if (seq !== analyzeSeq) return;
+    status.textContent = 'AI가 사진을 분석하고 있습니다 (' + Math.round((Date.now() - t0) / 1000) + '초 · 보통 10~20초)';
+  }, 1000);
   try {
-    const res = await postJSON({ type: 'analyze', imageBase64: state.imgDataUrl.split(',')[1], mimeType: 'image/jpeg' }, 60000);
-    if (!res || !res.ok) {
+    const res = await postJSON({ type: 'analyze', imageBase64: state.imgDataUrl.split(',')[1], mimeType: 'image/jpeg' }, ANALYZE_TIMEOUT_MS, ctrl);
+    if (seq !== analyzeSeq) return; // 그새 사진 변경·리셋·재요청 → 이 응답은 버림
+    if (!res || res.ok !== true) {
       status.textContent = '';
-      showError(explainError(res));
+      showError(explainError((res && res.error) || 'unknown'));
       return;
     }
     applyResult(res.result, res.model);
-    status.textContent = '분석 완료 · 모델 ' + (res.model || '');
+    status.textContent = '분석 완료 · 모델 ' + (res.model || '') + ' · ' + ((Date.now() - t0) / 1000).toFixed(1) + '초';
   } catch (e) {
+    if (seq !== analyzeSeq) return;
     status.textContent = '';
-    showError('AI 분석에 연결하지 못했습니다(네트워크 오류). 잠시 후 다시 시도하거나, 아래 “직접 지정”으로 위치를 표시해 주세요.');
+    showError(explainError(e && e.code ? e.code : 'unknown'));
   } finally {
-    btnAnalyze.disabled = false;
-    btnAnalyze.innerHTML = '🤖 AI에게 분석 요청';
-    render();
+    clearInterval(ticker);
+    if (seq === analyzeSeq) {
+      analyzeCtrl = null;
+      btnAnalyze.disabled = false;
+      btnAnalyze.innerHTML = '🤖 AI에게 분석 요청';
+      render();
+    }
   }
 };
 
-function explainError(res) {
-  const code = (res && res.error) || '';
-  if (code === 'not_configured') return 'AI 분석이 아직 설정되지 않았습니다. 아래 “직접 지정”을 이용해 주세요.';
-  if (code === 'too_large') return '사진 용량이 너무 큽니다. 조금 작게 찍거나 다시 저장해서 올려 주세요.';
-  if (code === 'empty_image') return '사진을 읽지 못했습니다. 다시 올려 주세요.';
-  if (/^gemini_429/.test(code)) return '지금 무료 분석 한도를 넘었습니다. 잠시(1분) 뒤 다시 시도해 주세요.';
-  if (/^gemini_4/.test(code)) return 'AI가 사진을 처리하지 못했습니다. 사진을 바꿔 다시 시도해 주세요.';
-  return 'AI 분석에 실패했습니다. 아래 “직접 지정”으로 위치를 표시할 수 있습니다.';
+const ERROR_TEXT = {
+  client_timeout: '응답이 너무 늦어 중단했습니다. 서버가 혼잡할 수 있으니 잠시 후 다시 시도해 주세요.',
+  timeout: 'AI 분석이 시간 안에 끝나지 않았습니다. 1~2분 뒤 다시 시도해 주세요.',
+  offline: '인터넷 연결이 끊겨 있습니다. 연결 후 다시 시도해 주세요.',
+  network: '서버에 연결하지 못했습니다. 회사 와이파이·보안 프로그램이 막는 경우가 있으니 모바일 데이터로도 시도해 보세요.',
+  server_html: '분석 서버에서 오류가 났습니다. 잠시 후 다시 시도해 주세요.',
+  bad_response: '분석 서버 응답을 읽지 못했습니다. 잠시 후 다시 시도해 주세요.',
+  not_configured: 'AI 분석이 아직 설정되지 않았습니다. 아래 “직접 지정”을 이용해 주세요.',
+  too_large: '사진 용량이 너무 큽니다. 조금 작게 찍거나 다시 저장해서 올려 주세요.',
+  empty_image: '사진을 읽지 못했습니다. 사진을 다시 선택해 주세요.',
+  gemini_429: '지금 무료 분석 한도에 걸렸습니다. 잠시(1분) 뒤 다시 시도해 주세요.',
+  gemini_400: 'AI 모델이 이 요청을 거부했습니다. 잠시 후 다시 시도해 주세요.',
+  no_model: '지금 사용할 수 있는 AI 모델이 없습니다(한도·혼잡). 1~2분 뒤 다시 시도해 주세요.',
+  no_output: 'AI가 결과를 내지 못했습니다. 후드가 크게 나오게 다시 찍어 시도해 주세요.',
+  bad_json_from_model: 'AI 응답 형식이 깨졌습니다. 한 번 더 시도해 주세요.',
+  blocked: 'AI가 이 사진의 분석을 거부했습니다. 사람 얼굴 등이 크게 나오지 않게 다시 찍어 주세요.',
+  aborted: ''
+};
+function explainError(resOrCode) {
+  let code = '';
+  if (typeof resOrCode === 'string') code = resOrCode;
+  else if (resOrCode && typeof resOrCode === 'object') code = resOrCode.error || resOrCode.code || '';
+  if (code === 'aborted') return '';
+  if (/^bad_response_http_/.test(code)) return 'AI 분석 서버가 지금 응답하지 않습니다(' + code.replace('bad_response_http_', 'HTTP ') + '). 잠시 후 다시 시도해 주세요.';
+  let msg = ERROR_TEXT[code];
+  if (!msg && /^gemini_4\d\d/.test(code)) msg = 'AI가 사진을 처리하지 못했습니다. 사진을 바꿔 다시 시도해 주세요.';
+  if (!msg) msg = 'AI 분석에 실패했습니다. 아래 “직접 지정”으로 위치를 표시할 수 있습니다.';
+  return msg + (code && code !== 'unknown' ? ' (오류코드: ' + code + ')' : '');
 }
 
 function showError(msg) {
@@ -631,24 +771,85 @@ function showError(msg) {
 }
 
 function norm(box) {
-  if (!box || typeof box.x !== 'number') return null;
-  if (!(box.w > 0) || !(box.h > 0)) return null;
-  const x = Math.max(0, Math.min(1000, box.x)) / 1000;
-  const y = Math.max(0, Math.min(1000, box.y)) / 1000;
-  const w = Math.max(0.02, Math.min(1 - x, box.w / 1000));
-  const h = Math.max(0.02, Math.min(1 - y, box.h / 1000));
-  return { x, y, w, h };
+  if (!box || typeof box !== 'object') return null;
+  const num = v => (typeof v === 'number' ? v : parseFloat(v));
+  let x0, y0, x1, y1, raw;
+  if (Array.isArray(box)) {
+    if (box.length !== 4) return null;
+    raw = box.map(num); [y0, x0, y1, x1] = raw; // Gemini 기본 형식 [ymin, xmin, ymax, xmax]
+  } else if ('xmin' in box || 'ymin' in box) {
+    raw = [box.xmin, box.ymin, box.xmax, box.ymax].map(num); [x0, y0, x1, y1] = raw;
+  } else {
+    raw = [box.x, box.y, box.w, box.h].map(num);
+    if (!(raw[2] > 0) || !(raw[3] > 0)) return null;
+    x0 = raw[0]; y0 = raw[1]; x1 = x0 + raw[2]; y1 = y0 + raw[3];
+  }
+  if (raw.some(n => !isFinite(n))) return null;
+  const mx = Math.max.apply(null, raw.map(Math.abs));
+  if (mx > 1050) return null; // 픽셀 좌표 등 규격 밖 → 엉뚱한 위치에 그리지 않는다
+  const k = mx <= 1.0001 ? 1 : 1 / 1000;
+  let a = Math.max(0, Math.min(1, Math.min(x0, x1) * k));
+  let c = Math.max(0, Math.min(1, Math.max(x0, x1) * k));
+  let b = Math.max(0, Math.min(1, Math.min(y0, y1) * k));
+  let d = Math.max(0, Math.min(1, Math.max(y0, y1) * k));
+  if (c - a <= 0 || d - b <= 0) return null;
+  let nw = Math.max(0.02, c - a), nh = Math.max(0.02, d - b);
+  if (a + nw > 1) a = Math.max(0, 1 - nw);
+  if (b + nh > 1) b = Math.max(0, 1 - nh);
+  return { x: a, y: b, w: nw, h: nh };
+}
+
+const HOOD_TYPES = ['포위식(밀폐식)', '외부식', '레시버식(캐노피 등)', '도킹식', '전체환기(후드 아님)', '기타', '판단 불가'];
+const ISSUE_LABEL = { opening_not_visible: '개구부 가장자리가 안 보임', backlit: '역광', too_dark: '어두움', blurry: '흔들림·초점', too_far: '너무 멀리서 촬영', oblique_angle: '비스듬한 각도', occluded: '가려짐' };
+const CONF = ['low', 'medium', 'high'];
+function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+function pickHoodType(t) {
+  t = String(t || '').trim();
+  if (HOOD_TYPES.indexOf(t) >= 0) return t;
+  if (!t) return '판단 불가';
+  if (/전체\s*환기|환기\s*팬|후드\s*아님/.test(t)) return '전체환기(후드 아님)';
+  if (/판단\s*불가|알\s*수\s*없/.test(t)) return '판단 불가';
+  if (/포위|밀폐|부스|글로브/.test(t)) return '포위식(밀폐식)';
+  if (/레시버|캐노피|수형/.test(t)) return '레시버식(캐노피 등)';
+  if (/외부|측방|하방|상방|슬롯/.test(t)) return '외부식';
+  if (/도킹/.test(t)) return '도킹식';
+  return '기타';
 }
 
 function applyResult(r, model) {
   if (!r) return;
-  state.hoodType = r.hood_type || '';
-  state.flangeStatus = r.flange_status || 'uncertain';
-  state.confidence = r.confidence || 'low';
-  state.reason = r.reason || '';
-  state.observation = r.observation || '';
-  state.hoodBox = norm(r.hood_box);
-  state.flangeBox = state.flangeStatus === 'installed' ? norm(r.flange_box) : null;
+  const v2 = ('hood_box_2d' in r) || ('flange_evidence' in r) || ('photo_issues' in r);
+  state.hoodType = pickHoodType(r.hood_type);
+  const noHood = (state.hoodType === '전체환기(후드 아님)' || state.hoodType === '판단 불가');
+  const fs = String(r.flange_status || 'uncertain');
+  state.flangeStatus = (['installed', 'not_installed', 'uncertain', 'not_applicable'].indexOf(fs) >= 0) ? fs : 'uncertain';
+  if (noHood) state.flangeStatus = 'not_applicable';
+  const cf = String(r.confidence || 'low');
+  state.confidence = CONF.indexOf(cf) >= 0 ? cf : 'low';
+  state.reason = String(r.reason || '');
+  state.observation = String(r.observation || '');
+  state.flangeEvidence = String(r.flange_evidence || '');
+  state.hoodBox = noHood ? null : norm(v2 ? r.hood_box_2d : r.hood_box);
+  state.flangeBox = state.flangeStatus === 'installed' ? norm(v2 ? r.flange_box_2d : r.flange_box) : null;
+
+  // 촬영 조건·누락에 따른 신뢰도 보정과 안내 문구
+  const issues = Array.isArray(r.photo_issues) ? r.photo_issues.filter(k => ISSUE_LABEL[k]) : [];
+  state.issues = issues;
+  const notes = [];
+  if (issues.length) {
+    state.confidence = CONF[Math.min(CONF.indexOf(state.confidence), issues.length >= 2 ? 0 : 1)];
+    notes.push('촬영 조건: ' + issues.map(k => ISSUE_LABEL[k]).join(', '));
+  }
+  if (issues.indexOf('opening_not_visible') >= 0 && state.flangeStatus !== 'not_applicable') {
+    state.flangeStatus = 'uncertain'; state.flangeBox = null;
+  }
+  if (state.flangeStatus === 'uncertain') state.confidence = 'low';
+  if (!noHood && !state.hoodBox) { if (state.confidence === 'high') state.confidence = 'medium'; notes.push('후드 위치를 사진에 표시하지 못했습니다.'); }
+  if (state.flangeStatus === 'installed' && !state.flangeBox) { if (state.confidence === 'high') state.confidence = 'medium'; notes.push('플랜지 위치는 표시하지 못했습니다.'); }
+  if (state.flangeStatus === 'not_applicable' && state.hoodType === '포위식(밀폐식)') notes.push('포위식 후드는 플랜지 판정 대상이 아닙니다.');
+  if (state.flangeEvidence) notes.push('플랜지 근거: ' + state.flangeEvidence);
+  state.notes = notes;
+
   updateResult();
   setSegment('none');
   resizeCanvas();
@@ -665,7 +866,8 @@ function updateResult() {
   const map = {
     installed: ['설치됨', 'ok'],
     not_installed: ['없음', 'no'],
-    uncertain: ['확신할 수 없음', 'mid']
+    uncertain: ['확신할 수 없음', 'mid'],
+    not_applicable: ['해당 없음', 'info']
   };
   const m = map[state.flangeStatus] || ['-', 'info'];
   fl.innerHTML = `<span class="pill ${m[1]}">${m[0]}</span>`;
@@ -674,11 +876,21 @@ function updateResult() {
   document.getElementById('rConf').innerHTML = `<span class="pill ${c[1]}">${c[0]}</span>`;
   document.getElementById('rReason').textContent = state.reason || (state.hoodBox && !state.reason ? '사용자가 직접 지정한 위치입니다(AI 판정 아님).' : '-');
   document.getElementById('rObs').textContent = state.observation || '-';
+  const notesEl = document.getElementById('rNotes');
+  if (notesEl) {
+    if (state.notes && state.notes.length) {
+      notesEl.innerHTML = state.notes.map(n => '· ' + escapeHtml(n)).join('<br>');
+      notesEl.style.display = 'block';
+    } else {
+      notesEl.style.display = 'none';
+      notesEl.textContent = '';
+    }
+  }
 
   const warn = document.getElementById('rWarn');
-  if (state.hoodType === '판단 불가') {
+  if (state.hoodType === '판단 불가' || state.hoodType === '전체환기(후드 아님)') {
     warn.style.display = 'block';
-    warn.innerHTML = '<b>사진에서 후드를 찾지 못했습니다 — 직접 선택해 주세요.</b> 후드(흡입구)가 화면에 크게 보이도록 다시 찍으시거나, “후드 위치 직접 지정”으로 부위를 표시해 주세요.';
+    warn.innerHTML = '<b>사진에서 국소배기장치 후드를 찾지 못했습니다 — 직접 선택해 주세요.</b> 후드(흡입구)가 화면에 크게 보이도록 다시 찍으시거나, “후드 위치 직접 지정”으로 부위를 표시해 주세요.';
   } else if (state.flangeStatus === 'uncertain') {
     warn.style.display = 'block';
     warn.innerHTML = '<b>AI가 확신하지 못함 — 직접 선택해 주세요.</b> 사진에서 플랜지 유무가 분명하지 않습니다. “플랜지 위치 직접 지정”으로 실제 부위를 표시하거나, 현장에서 확인해 주세요.';
@@ -691,17 +903,38 @@ function updateResult() {
 }
 
 /* ---------------- 통신 ---------------- */
-function postJSON(body, timeoutMs) {
+function postJSON(body, timeoutMs, ctrl) {
   return new Promise((resolve, reject) => {
-    const ctrl = new AbortController();
-    const t = setTimeout(() => ctrl.abort(), timeoutMs || 15000);
+    ctrl = ctrl || new AbortController();
+    let timedOut = false;
+    const t = setTimeout(() => { timedOut = true; ctrl.abort(); }, timeoutMs || 15000);
     fetch(API_BASE, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify(body),
       signal: ctrl.signal
-    }).then(r => r.json()).then(j => { clearTimeout(t); resolve(j); })
-      .catch(e => { clearTimeout(t); reject(e); });
+    }).then(async r => {
+      const text = await r.text();
+      clearTimeout(t);
+      let j = null;
+      try { j = text ? JSON.parse(text) : null; } catch (e) { j = null; }
+      if (!j || typeof j !== 'object') {
+        // Apps Script 오류·실행 한도 초과 시 HTML 페이지가 오는 경우
+        const html = /<html|<!doctype/i.test(text);
+        const err = new Error(html ? 'server_html' : 'bad_response');
+        err.code = html ? 'server_html' : 'bad_response_http_' + (r.status || 0);
+        reject(err);
+      } else {
+        resolve(j);
+      }
+    }).catch(e => {
+      clearTimeout(t);
+      if (e && e.name === 'AbortError') { const err = new Error(timedOut ? 'client_timeout' : 'aborted'); err.code = err.message; reject(err); return; }
+      if (e && e.code) { reject(e); return; }
+      const err = new Error(navigator.onLine === false ? 'offline' : 'network');
+      err.code = err.message;
+      reject(err);
+    });
   });
 }
 window.ST_postJSON = postJSON;
