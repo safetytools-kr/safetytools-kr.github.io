@@ -1000,10 +1000,12 @@ th {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-left: auto;
+  /* margin-left:auto 를 두지 않는다 — 로고(뱃지) 바로 오른쪽에 붙어 페이지 폭과 무관하게 제자리에 있다 */
   flex-shrink: 0;
 }
 
+/* .header-tools 안의 .header-meta 는 .brand-badge('산안 실무 도구')와 중복돼 배지 옆이 지저분해지므로 숨긴다 */
+.header-tools .header-meta { display: none; }
 .header-meta { order: 2; }
 
 .visitor-pill {
@@ -1068,6 +1070,7 @@ th {
   position: relative;
   flex: 0 0 264px;
   width: 264px;
+  margin-left: auto; /* 검색창(과 모바일 문의 아이콘)만 헤더 오른쪽 끝에 붙인다 */
 }
 
 .site-search .s-icon {
