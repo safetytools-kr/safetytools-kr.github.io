@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://safetytools.app/</loc><lastmod>2026-12-15</lastmod><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://safetytools.app/accident-rate</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://safetytools.app/appointment</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://safetytools.app/special-education</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://safetytools.app/education-type</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://safetytools.app/penalty</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.95</priority></url>
-  <url><loc>https://safetytools.app/inspection</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://safetytools.app/fire-map</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://safetytools.app/law-changes</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://safetytools.app/hood</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://safetytools.app/pressure</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://safetytools.app/msds</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://safetytools.app/hazard-cycle</loc><lastmod>2026-12-16</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://safetytools.app/msds-ledger</loc><lastmod>2026-12-15</lastmod><changefreq>monthly</changefreq><priority>0.9</priority></url>
-  <url><loc>https://safetytools.app/inquiry</loc><lastmod>2026-12-15</lastmod><changefreq>yearly</changefreq><priority>0.5</priority></url>
-  <url><loc>https://safetytools.app/privacy</loc><lastmod>2026-12-15</lastmod><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://safetytools.app/</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/accident-rate</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/appointment</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/special-education</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/education-type</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/penalty</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/inspection</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/fire-map</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/law-changes</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/hood</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/pressure</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/msds</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/hazard-cycle</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/msds-ledger</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/inquiry</loc><lastmod>2026-12-18</lastmod></url>
+  <url><loc>https://safetytools.app/privacy</loc><lastmod>2026-12-18</lastmod></url>
 </urlset>

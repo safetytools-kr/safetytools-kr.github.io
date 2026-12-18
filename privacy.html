@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>개인정보처리방침 | 세이프티툴즈 SafetyTools</title>
-  <meta name="description" content="세이프티툴즈(SafetyTools)의 개인정보처리방침입니다. 계산 입력값은 서버로 전송되지 않으며, 구글 애드센스 등 제3자 쿠키의 사용과 거부 방법을 안내합니다.">
+  <meta name="description" content="세이프티툴즈(SafetyTools)의 개인정보처리방침입니다. 계산·판정 도구 10종의 입력값은 서버로 전송되지 않고, AI 분석 3종은 분석 버튼을 누를 때만 Google Gemini API로 전송됩니다. 제3자 쿠키의 사용과 거부 방법을 안내합니다.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://safetytools.app/privacy">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -13,7 +13,7 @@
   <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
   <meta property="og:type" content="website">
   <meta property="og:title" content="개인정보처리방침 | 세이프티툴즈 SafetyTools">
-  <meta property="og:description" content="계산 입력값은 브라우저 안에서만 처리됩니다. 제3자 쿠키 및 광고 관련 안내.">
+  <meta property="og:description" content="계산·판정 도구 10종의 입력값은 브라우저 안에서만 처리되고, AI 분석 3종은 분석 버튼을 누를 때만 Google Gemini API로 전송됩니다.">
   <meta property="og:url" content="https://safetytools.app/privacy">
   <meta property="og:locale" content="ko_KR">
   <meta property="og:image" content="https://safetytools.app/assets/og-image.png?v=3">
@@ -21,23 +21,8 @@
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.14">
+  <link rel="stylesheet" href="assets/style.css?v=3.15">
   <style>
-    .back-link {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--slate-600);
-      text-decoration: none;
-      border: 1px solid var(--slate-200);
-      border-radius: 9999px;
-      padding: 6px 12px;
-      background: white;
-    }
-    .back-link:hover {
-      color: var(--primary-dark);
-      border-color: var(--primary-border);
-      background: var(--primary-light);
-    }
     .page-back {
       display: inline-block;
       font-size: 12.5px;
@@ -120,7 +105,6 @@
       </a>
       <div class="header-tools">
         <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
-        <a href="./" class="back-link">← 계산기로 돌아가기</a>
       </div>
       <div class="site-search" id="site-search" role="search">
         <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기">🔍</button>
@@ -141,22 +125,28 @@
 
       <p>세이프티툴즈(이하 “본 사이트”)는 산업안전보건 실무 담당자를 위한 무료 웹 도구로, 이용자의 개인정보를 소중히 다루고 관련 법령을 준수합니다. 본 방침은 본 사이트가 어떤 정보를 처리하고, 어떤 정보를 처리하지 않는지를 안내합니다.</p>
 
-      <h2>1. 계산 입력값은 서버로 전송되지 않습니다</h2>
-      <p>재해율 계산기, 관리자 선임 진단 등 본 사이트의 모든 계산 및 진단 기능은 이용자의 웹 브라우저(클라이언트) 안에서만 실행됩니다.</p>
+      <h2>1. 계산·판정·조회 도구 10종 — 입력값은 서버로 전송되지 않습니다</h2>
+      <p>재해율 계산기, 관리자 선임 진단, 특별교육, 교육일지 구분, 과태료·벌금, 작측·특검 주기, 안전인증·안전검사, 소방시설 배치도, 압력용기 정밀 판정, 개정법령 비교 등 <b>계산·판정·조회 도구 10종</b>은 이용자의 웹 브라우저(클라이언트) 안에서만 실행됩니다.</p>
       <ul>
         <li>입력한 근로자 수, 근로시간, 재해 건수, 사업장 정보 등은 <b>어떤 서버로도 전송되지 않으며 어디에도 저장되지 않습니다.</b></li>
         <li>브라우저 화면을 닫으면 입력값은 즉시 사라지며, 본 사이트는 이를 별도로 수집·보관하지 않습니다.</li>
         <li>회원가입, 로그인, 결제, 연락처 입력 절차가 없습니다.</li>
       </ul>
-      <div class="note">계산 과정과 결과는 전부 이용자의 기기에서 처리되므로, 사업장 실적 자료를 입력하더라도 외부로 유출되지 않습니다.</div>
+      <div class="note">계산·판정·조회 도구의 계산 과정과 결과는 전부 이용자의 기기에서 처리되므로, 사업장 실적 자료를 입력하더라도 외부로 유출되지 않습니다.</div>
 
-      <h2>1-1. 후드·플랜지 사진 분석 페이지의 이미지 처리</h2>
-      <p><b>후드·플랜지 사진 분석(/hood)</b>을 이용할 때만 해당됩니다.</p>
+      <h2>1-1. AI 분석 기능 3종의 입력 처리 (MSDS 분석·화학물질 관리대장·후드·플랜지)</h2>
+      <p>아래 <b>AI 분석 기능 3종</b>은 해당 페이지에서 <b>분석 버튼을 누를 때만</b> 입력 내용이 본 사이트의 Google Apps Script 서버(프록시)를 거쳐 <b>Google LLC의 Gemini API</b>로 전송됩니다.</p>
       <ul>
-        <li>올린 사진은 이용자의 브라우저에서 축소·변환된 뒤, 분석을 위해 <b>Google LLC의 Gemini API</b>로 전송됩니다. 본 사이트는 사진을 자체 서버에 저장하지 않습니다.</li>
-        <li>API 호출은 본 사이트의 Google Apps Script 서버를 거치며, 이때 사진과 함께 <b>API 키</b>만 전달되고 이용자를 식별하는 정보(이름·IP 등)는 별도로 함께 보내지 않습니다. 다만 Google 측의 처리·보관은 <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a>과 Gemini API 약관을 따릅니다.</li>
-        <li><b>무료 등급 Gemini API</b>는 입력한 내용이 Google 제품 개선(모델 학습 포함)에 사용될 수 있습니다. 사업장 기밀·근로자 얼굴·개인정보가 담긴 사진은 올리지 마세요.</li>
-        <li>분석 결과는 참고용이며, 사진은 분석 응답 후 본 사이트 쪽에 보관되지 않습니다.</li>
+        <li><b>MSDS 분석·경고표지(<a href="/msds">/msds</a>)</b> — MSDS 파일에서 읽은 원문 텍스트, 또는 스캔 이미지·PDF</li>
+        <li><b>화학물질 관리대장(<a href="/msds-ledger">/msds-ledger</a>)</b> — MSDS PDF·이미지에서 읽은 원문 텍스트 또는 이미지</li>
+        <li><b>후드·플랜지 사진 분석(<a href="/hood">/hood</a>)</b> — 이용자의 브라우저에서 축소·변환한 사진</li>
+      </ul>
+      <p>세 기능에 공통으로 적용되는 내용은 다음과 같습니다.</p>
+      <ul>
+        <li>분석 버튼을 누르지 않으면 입력한 파일이나 내용이 외부로 전송되지 않습니다. PDF 텍스트 추출 등 파일을 읽는 과정은 이용자의 기기 안에서 이루어집니다.</li>
+        <li>API 호출은 본 사이트의 Google Apps Script 서버를 거치며, 이때 입력 내용과 함께 <b>API 키</b>만 전달되고 이용자를 식별하는 정보(이름·IP 등)는 별도로 함께 보내지 않습니다. 다만 Google 측의 처리·보관은 <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a>과 Gemini API 약관을 따릅니다.</li>
+        <li><b>무료 등급 Gemini API</b>는 입력한 내용이 Google 제품 개선(모델 학습 포함)과 검토에 활용될 수 있습니다. 사업장 기밀·근로자 개인정보·얼굴이 담긴 텍스트·파일·사진은 올리지 마세요.</li>
+        <li>분석 결과는 참고용이며, 입력 내용은 분석 응답 후 <b>본 사이트 자체 서버에 저장되지 않습니다.</b> 화학물질 관리대장에서 「브라우저에 저장」을 누른 항목은 이용자 기기의 브라우저 저장소(localStorage)에만 남습니다.</li>
       </ul>
 
       <h2>1-2. 건의·문의 페이지에서 받는 정보</h2>
@@ -184,7 +174,7 @@
       <h2>3. 제3자 쿠키·맞춤형 광고 (Google AdSense) 및 방문 통계 (Google Analytics 4)</h2>
       <p>본 사이트는 방문 현황을 파악하기 위해 <b>Google Analytics 4</b>를 사용하며, 운영 비용 충당을 위해 <b>Google AdSense</b> 등 제3자의 광고 서비스를 게재할 수 있습니다. 이 경우 아래 내용이 적용됩니다.</p>
       <ul>
-        <li>Google Analytics 4는 접속 기록, 기기·브라우저 정보, 방문 페이지와 체류 시간, 쿠키 식별자(<code>_ga</code> 등)를 Google LLC에 전송해 통계 목적으로 처리합니다. 계산기에 입력한 값과 후드 사진은 전송되지 않습니다.</li>
+        <li>Google Analytics 4는 접속 기록, 기기·브라우저 정보, 방문 페이지와 체류 시간, 쿠키 식별자(<code>_ga</code> 등)를 Google LLC에 전송해 통계 목적으로 처리합니다. 계산기에 입력한 값과 AI 분석에 올린 파일·사진은 Google Analytics 4로 전송되지 않습니다.</li>
         <li>방문 통계 수집을 거부하려면 브라우저에서 쿠키를 차단하거나 <a href="https://tools.google.com/dlpage/gaoptout?hl=ko" target="_blank" rel="noopener">Google 애널리틱스 차단 브라우저 부가기능</a>을 설치하면 됩니다.</li>
         <li>Google을 포함한 제3자 광고 사업자는 이용자가 본 사이트 또는 다른 웹사이트를 방문한 기록을 바탕으로 광고를 게재하기 위해 <b>쿠키를 사용</b>할 수 있습니다.</li>
         <li>Google은 광고 쿠키를 사용하여 이용자가 본 사이트 및 인터넷의 다른 사이트 방문 기록을 토대로 맞춤형 광고를 제공합니다.</li>
@@ -198,14 +188,14 @@
       <p>본 사이트는 이용자의 개인정보를 제3자에게 판매하거나 제공하지 않습니다. 다만 서비스 운영을 위해 아래 사업자의 서비스를 이용하며, 해당 사업자의 약관과 개인정보처리방침이 적용됩니다.</p>
       <ul>
         <li>호스팅: GitHub Pages (GitHub, Inc.) — <a href="https://docs.github.com/ko/site-policy/privacy-policies/github-privacy-statement" target="_blank" rel="noopener">GitHub 개인정보처리방침</a></li>
-        <li>사진 분석(/hood): Google LLC (Gemini API) — <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a></li>
-        <li>방문자 수·문의 접수: Google LLC (Google Apps Script) — 문의 내용은 운영자 본인 메일함으로 전송됩니다.</li>
+        <li>AI 분석 3종 — MSDS 분석(/msds), 화학물질 관리대장(/msds-ledger), 후드·플랜지 사진 분석(/hood): Google LLC (Gemini API) — 분석 버튼을 누를 때만 입력 내용이 전송됩니다. <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a></li>
+        <li>방문자 수·문의 접수·AI 분석 중계: Google LLC (Google Apps Script) — 문의 내용은 운영자 본인 메일함으로 전송되고, AI 분석 입력은 Gemini API로 중계됩니다.</li>
         <li>광고: Google LLC (Google AdSense) — <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a></li>
         <li>방문 통계: Google LLC (Google Analytics 4) — <a href="https://policies.google.com/privacy?hl=ko" target="_blank" rel="noopener">Google 개인정보처리방침</a></li>
       </ul>
 
       <h2>5. 개인정보의 보유 및 파기</h2>
-      <p>본 사이트는 이용자로부터 수집한 개인정보를 별도로 보유하지 않으므로 파기할 개인정보가 없습니다. 계산 입력값은 브라우저 메모리에서만 처리되고 페이지를 벗어나면 즉시 사라집니다. 제3자 광고 사업자가 설정한 쿠키는 해당 사업자의 방침에 따라 관리되며, 이용자가 브라우저에서 직접 삭제할 수 있습니다.</p>
+      <p>본 사이트는 이용자로부터 수집한 개인정보를 별도로 보유하지 않으므로 파기할 개인정보가 없습니다. 계산 입력값은 브라우저 메모리에서만 처리되고 페이지를 벗어나면 즉시 사라집니다. AI 분석 입력은 분석 응답 후 본 사이트 자체 서버에 보관하지 않으며, Google 측의 처리·보관은 Google 개인정보처리방침과 Gemini API 약관을 따릅니다. 제3자 광고 사업자가 설정한 쿠키는 해당 사업자의 방침에 따라 관리되며, 이용자가 브라우저에서 직접 삭제할 수 있습니다.</p>
 
       <h2>6. 이용자의 권리</h2>
       <ul>

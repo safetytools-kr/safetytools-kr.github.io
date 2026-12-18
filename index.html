@@ -61,7 +61,7 @@
   }
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.14">
+  <link rel="stylesheet" href="assets/style.css?v=3.15">
   <style>
     /* 다른 페이지에서 index.html#tools 로 들어올 때 제목 줄이 고정 헤더에 가리지 않도록 */
     #tools { scroll-margin-top: 56px; }
@@ -147,13 +147,13 @@
     <!-- Intro (SEO) -->
     <section class="hero">
       <h1>세이프티툴즈 — 산업안전보건 실무 계산기</h1>
-      <p>산업안전보건법 기준 <b>실무 도구 13종</b>을 한곳에 모았습니다. <b>도수율·강도율 계산</b>, <b>안전·보건관리자 선임 진단</b>, <b>특별안전교육 39개 작업</b>, <b>안전보건교육일지 교육 구분</b>, <b>압력용기·기계 안전검사 판정</b>까지 — 도구마다 주소가 있어 필요한 것만 열어 쓰고 링크로 공유할 수 있습니다. 회원가입 없이 무료이고, 입력값은 브라우저 안에서만 처리됩니다.</p>
+      <p>산업안전보건법 기준 <b>실무 도구 13종</b>을 한곳에 모았습니다. <b>도수율·강도율 계산</b>, <b>안전·보건관리자 선임 진단</b>, <b>특별안전교육 39개 작업</b>, <b>안전보건교육일지 교육 구분</b>, <b>압력용기·기계 안전검사 판정</b>까지 — 도구마다 주소가 있어 필요한 것만 열어 쓰고 링크로 공유할 수 있습니다. 회원가입 없이 무료이고, 계산·판정·조회 도구 10종의 입력값은 브라우저 안에서만 처리됩니다. AI 분석 기능 3종은 분석 버튼을 누를 때만 Google Gemini API로 전송됩니다.</p>
     </section>
 
     <section id="tools">
       <div class="card">
         <div class="card-title">🧰 실무 도구 13종</div>
-        <div class="card-desc">계산 → 의무 확인 → 설비·물질 판정 → 법령 순으로 묶었습니다. 회원가입 없이 무료이고, 입력값은 브라우저 안에서만 처리됩니다.</div>
+        <div class="card-desc">계산 → 의무 확인 → 설비·물질 판정 → 법령 순으로 묶었습니다. 회원가입 없이 무료이고, 계산·판정·조회 도구 10종의 입력값은 브라우저 안에서만 처리됩니다. AI 분석 기능 3종은 분석 버튼을 누를 때만 Google Gemini API로 전송됩니다.</div>
 
         <div class="tool-group">
           <div class="tool-group-h">산정·계산<span class="n">2</span></div>
@@ -192,9 +192,6 @@
           </div>
         </div>
 
-        <div class="callout callout-info" style="margin-top:4px;">
-          <b>📥 데이터 공개</b> — 특별교육 39개 작업, 작측·특검 214종, 기계 인증·검사 주기를 JSON·CSV로 내려받을 수 있습니다. <a href="data/README.md" style="font-weight:700;">data/README.md</a>에서 필드 설명과 출처를 확인하세요.
-        </div>
         <div class="hint-line">개별 도구는 각자의 주소를 가진 페이지입니다. 주소를 저장해 두거나 사내 게시판에 링크로 공유할 수 있습니다.</div>
       </div>
     </section>
@@ -213,13 +210,17 @@
           대한민국 산업안전보건법 및 고용노동부 고시 기준을 바탕으로, 사업장 안전관리자·보건관리자·인사총무 담당자가 복잡한 계산식과 선임 기준을 신속히 확인하고 사내 보고서나 결재 서류에 활용할 수 있도록 돕습니다.</p>
           <br>
           <p><b>2. 개인정보 보호 및 데이터 보안</b><br>
-          본 서비스는 이용자의 어떠한 사업장 정보, 근로자 개인정보, 실적 데이터도 서버로 전송하거나 보관하지 않으며, 모든 연산은 사용자의 웹 브라우저 로컬(Client-side)에서 즉시 처리됩니다.</p>
+          본 서비스는 동작 방식에 따라 정보를 처리하는 범위가 다릅니다.</p>
+          <ul class="notice-list">
+            <li><b>계산·판정·조회 도구 10종</b> — 재해율 계산기, 관리자 선임 진단, 특별교육, 교육일지 구분, 과태료·벌금, 작측·특검 주기, 안전인증·안전검사, 소방시설 배치도, 압력용기 정밀 판정, 개정법령 비교. 입력값을 서버로 전송하지 않고 사용자의 웹 브라우저 로컬(Client-side)에서만 처리합니다.</li>
+            <li><b>AI 분석 기능 3종</b> — MSDS 분석(<a href="/msds">/msds</a>), 화학물질 관리대장(<a href="/msds-ledger">/msds-ledger</a>), 후드·플랜지 사진 분석(<a href="/hood">/hood</a>). 분석 버튼을 누를 때만 입력한 텍스트·이미지·PDF가 Google Apps Script 프록시를 거쳐 Google LLC의 Gemini API로 전송됩니다. 무료 등급 사용분은 Google의 서비스 개선·검토에 활용될 수 있으므로 개인정보·기밀정보는 입력하지 마세요. 본 사이트 자체 서버에는 저장하지 않습니다.</li>
+          </ul>
           <br>
           <p><b>2-1. 이용 전 알아 두세요</b><br>
           도구를 쓰기 전에 알아 두실 점만 짧게 정리했습니다.</p>
           <ul class="notice-list">
             <li><b>참고용 판정</b> <a href="/inspection">안전인증·안전검사</a>, <a href="/pressure">압력용기 정밀 판정</a> 등 모든 판정 결과는 참고용이며 법적 효력은 없습니다.</li>
-            <li><b>사진 처리</b> <a href="/hood">후드·플랜지 사진 분석</a>은 사진을 Google Gemini API로 보내 참고용 판정을 받으며, 사진을 서버에 저장하지 않습니다.</li>
+            <li><b>AI 분석 처리</b> <a href="/hood">후드·플랜지 사진 분석</a>은 물론 <a href="/msds">MSDS 분석</a>·<a href="/msds-ledger">화학물질 관리대장</a>도 분석 버튼을 누를 때만 입력 내용을 Google Gemini API로 보내 참고용 결과를 받으며, 본 사이트 자체 서버에는 저장하지 않습니다.</li>
             <li><b>개정 법령</b> <a href="/law-changes">개정법령 비교</a>는 시행 예정·최근 시행 개정 항목을 현행과 비교한 참고 자료입니다.</li>
             <li><b>오류·제안</b> 기준이 다르거나 필요한 기능이 있으면 <a href="/inquiry">건의·문의</a>로 알려 주세요.</li>
           </ul>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>페이지를 찾을 수 없습니다 (404) | 세이프티툴즈 SafetyTools</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#10b981">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="48x48" href="/assets/icon-48.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/icon-192.png">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+  <link rel="stylesheet" href="/assets/style.css?v=3.15">
+  <style>
+    .nf-hero { text-align: center; padding: 30px 22px 26px; }
+    .nf-code { font-size: 58px; font-weight: 900; letter-spacing: -2px; line-height: 1; color: #6ee7b7; margin-bottom: 10px; }
+    .nf-hero h1 { font-size: 21px; margin-bottom: 8px; }
+    .nf-hero p { max-width: 540px; margin: 0 auto; word-break: keep-all; }
+    .nf-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
+    .nf-actions .btn { text-decoration: none; }
+    .nf-actions .btn:not(.primary) { background: rgba(255, 255, 255, 0.1); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
+    .nf-actions .btn:not(.primary):hover { background: rgba(255, 255, 255, 0.18); border-color: rgba(255, 255, 255, 0.4); }
+    .nf-note { font-size: 12px; color: #94a3b8; margin-top: 12px; }
+    @media (max-width: 560px) {
+      .nf-hero { padding: 24px 16px 22px; }
+      .nf-code { font-size: 48px; }
+      .nf-hero h1 { font-size: 18px; }
+    }
+  </style>
+  <!-- Google Analytics (GA4) -->
+  <!-- 내부 트래픽 제외 가드: 주소에 ?my=1 을 한 번 붙이면 이 브라우저는 GA4 집계에서 빠진다(?my=0 이면 해제) -->
+  <script>
+    (function () {
+      var GA_ID = 'G-P74R8VQV7W', no = (navigator.webdriver === true);
+      try {
+        var m = location.search.match(/[?&]my=([01])/);
+        if (m) {
+          if (m[1] === '1') localStorage.setItem('st_notrack', '1');
+          else localStorage.removeItem('st_notrack');
+        }
+        if (localStorage.getItem('st_notrack') === '1') no = true;
+      } catch (e) {}
+      if (no) { window['ga-disable-' + GA_ID] = true; window.__stNoTrack = true; }
+      window.__stMyParam = (location.search.match(/[?&]my=([01])/) || [])[1] || '';
+      if (window.__stMyParam === '1') {
+        var note = function () {
+          var el = document.createElement('div');
+          el.textContent = '\u2705 \uc774 \ube0c\ub77c\uc6b0\uc800\ub294 GA4 \uc9d1\uacc4\uc5d0\uc11c \uc81c\uc678\ub429\ub2c8\ub2e4';
+          el.setAttribute('style', 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;line-height:1.2;z-index:2147483647;box-shadow:0 6px 20px rgba(0,0,0,.25);font-family:Pretendard,system-ui,-apple-system,sans-serif;opacity:1;transition:opacity .4s;pointer-events:none');
+          document.body.appendChild(el);
+          setTimeout(function () { el.style.opacity = '0'; setTimeout(function () { el.remove(); }, 500); }, 4000);
+        };
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', note); else note();
+      }
+    })();
+  </script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-P74R8VQV7W"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    if (!window.__stNoTrack) gtag('config', 'G-P74R8VQV7W');
+  </script>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <a href="/" class="brand">
+        <div class="brand-icon">⛑️</div>
+        <div>
+          <span class="brand-title">SafetyTools</span>
+          <span class="brand-badge">산안 실무 도구</span>
+        </div>
+      </a>
+      <div class="site-search" id="site-search" role="search">
+        <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기" aria-expanded="false">🔍</button>
+        <span class="s-icon" aria-hidden="true">🔍</span>
+        <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" role="combobox" aria-label="사이트 메뉴·도구 검색" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results">
+        <div class="site-search-results" id="site-search-results" role="listbox" aria-label="검색 결과" hidden></div>
+        <button type="button" class="site-search-cancel" id="site-search-cancel">취소</button>
+      </div>
+      <a href="/inquiry" class="header-inquiry" aria-label="건의·문의" title="건의·문의"><span aria-hidden="true">✉️</span></a>
+    </div>
+    <nav class="nav-tabs" aria-label="주 메뉴">
+      <a href="/accident-rate">📊 재해율</a>
+      <a href="/appointment">📋 선임 진단</a>
+      <a href="/education-type">🎓 안전보건교육</a>
+      <a href="/penalty">🧮 과태료·벌금</a>
+      <a href="/hazard-cycle">🔬 작측·특검</a>
+      <a href="/msds">🧪 MSDS·경고표지</a>
+      <a href="/msds-ledger">📋 화학물질 대장</a>
+      <a href="/inspection">🛠️ 안전인증·검사</a>
+      <a href="/fire-map">🧯 소방 배치도</a>
+      <a href="/hood">📷 후드·플랜지</a>
+      <a href="/law-changes">📜 개정법령</a>
+      <a href="/inquiry">✉️ 건의·문의</a>
+    </nav>
+  </header>
+
+  <div class="container">
+
+    <section class="hero nf-hero" aria-label="페이지를 찾을 수 없습니다">
+      <div class="nf-code">404</div>
+      <h1>페이지를 찾을 수 없습니다</h1>
+      <p>주소가 바뀌었거나 입력한 주소에 오타가 있을 수 있습니다. 홈으로 돌아가거나, 아래의 실무 도구 목록·상단 검색(<b>🔍</b>)에서 찾아보세요.</p>
+      <div class="nf-actions">
+        <a class="btn primary" href="/">🏠 홈으로 가기</a>
+        <button type="button" class="btn" id="nfSearch">🔍 도구 검색</button>
+      </div>
+      <div class="nf-note">찾으시는 페이지가 분명하다면 <a href="/inquiry" style="color:#6ee7b7;font-weight:700;">건의·문의</a>로 알려 주세요.</div>
+    </section>
+
+    <section id="tools">
+      <div class="card">
+        <div class="card-title">🧰 실무 도구 13종</div>
+        <div class="card-desc">계산 → 의무 확인 → 설비·물질 판정 → 법령 순으로 묶었습니다. 회원가입 없이 무료로 쓸 수 있습니다.</div>
+
+        <div class="tool-group">
+          <div class="tool-group-h">산정·계산<span class="n">2</span></div>
+          <div class="shortcut-grid cols-2">
+            <a class="shortcut" href="/accident-rate"><b><i class="emo" aria-hidden="true">📊</i>재해율 계산기</b><span>도수율·강도율·FSI·연천인율·사망만인율</span></a>
+            <a class="shortcut" href="/penalty"><b><i class="emo" aria-hidden="true">🧮</i>과태료·벌금 계산기</b><span>위반 항목·차수별 과태료, 벌칙 조회</span></a>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-h">법정 의무 확인<span class="n">4</span></div>
+          <div class="shortcut-grid cols-2">
+            <a class="shortcut" href="/appointment"><b><i class="emo" aria-hidden="true">📋</i>관리자 선임 진단</b><span>업종·규모별 선임 인원, 위탁 가능 여부</span></a>
+            <a class="shortcut" href="/special-education"><b><i class="emo" aria-hidden="true">🎓</i>특별교육 39개 작업</b><span>대상 조건·시간 계산기·3개월 일정·과태료</span></a>
+            <a class="shortcut" href="/education-type"><b><i class="emo" aria-hidden="true">📝</i>교육일지 구분</b><span>이 교육이 일지 어느 구분인지, 근거와 기재 팁</span></a>
+            <a class="shortcut" href="/hazard-cycle"><b><i class="emo" aria-hidden="true">🔬</i>작측·특검 주기</b><span>유해인자 214종 측정·검진 주기</span></a>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-h">설비·물질<span class="n">6</span></div>
+          <div class="shortcut-grid cols-3">
+            <a class="shortcut" href="/inspection"><b><i class="emo" aria-hidden="true">🛠️</i>안전인증·안전검사</b><span>기계별 인증·검사 주기와 마감일</span></a>
+            <a class="shortcut" href="/fire-map"><b><i class="emo" aria-hidden="true">🧯</i>소방시설 배치도</b><span>도면에 소화기·소화전·비상구 표시, PNG·PDF</span></a>
+            <a class="shortcut" href="/pressure"><b><i class="emo" aria-hidden="true">🏺</i>압력용기 정밀 판정</b><span>설계압력·내용적·제외사유까지 판정</span></a>
+            <a class="shortcut" href="/hood"><b><i class="emo" aria-hidden="true">📷</i>후드·플랜지 사진 분석</b><span>국소배기장치 플랜지 설치 확인</span></a>
+            <a class="shortcut" href="/msds"><b><i class="emo" aria-hidden="true">🧪</i>MSDS 분석·경고표지</b><span>MSDS 요약, 경고표지·관리요령 출력</span></a>
+            <a class="shortcut" href="/msds-ledger"><b><i class="emo" aria-hidden="true">📋</i>화학물질 관리대장</b><span>MSDS 일괄 → 작측·특검·PSM 판정 엑셀</span></a>
+          </div>
+        </div>
+
+        <div class="tool-group">
+          <div class="tool-group-h">법령<span class="n">1</span></div>
+          <div class="shortcut-grid cols-1">
+            <a class="shortcut" href="/law-changes"><b><i class="emo" aria-hidden="true">📜</i>개정법령 비교</b><span>최근 개정 항목과 현행, 시행일</span></a>
+          </div>
+        </div>
+
+        <div class="hint-line">홈에서 전체 도구와 안내를 한눈에 볼 수 있습니다. <a href="/" style="color:var(--primary-dark);font-weight:700;">세이프티툴즈 홈으로 →</a></div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer class="site-footer">
+    <nav class="footer-tools" aria-label="실무 도구 13종">
+      <a href="/accident-rate">재해율</a>
+      <a href="/appointment">선임 진단</a>
+      <a href="/special-education">특별교육</a>
+      <a href="/education-type">교육일지 구분</a>
+      <a href="/penalty">과태료·벌금</a>
+      <a href="/hazard-cycle">작측·특검</a>
+      <a href="/msds">MSDS·경고표지</a>
+      <a href="/msds-ledger">화학물질 대장</a>
+      <a href="/inspection">안전인증·검사</a>
+      <a href="/fire-map">소방 배치도</a>
+      <a href="/hood">후드·플랜지</a>
+      <a href="/pressure">압력용기</a>
+      <a href="/law-changes">개정법령</a>
+    </nav>
+    <div class="footer-links">
+      <a href="/inquiry">건의·문의</a>
+      <a href="/privacy">개인정보처리방침</a>
+    </div>
+    <div class="footer-note">본 사이트의 계산 결과와 법정 기준은 참고용 자료이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
+  </footer>
+
+  <script src="/assets/site.js?v=4.2"></script>
+  <script src="/assets/search.js?v=1.4"></script>
+  <script>
+    (function () {
+      var btn = document.getElementById('nfSearch');
+      if (!btn) return;
+      btn.addEventListener('click', function (ev) {
+        ev.stopPropagation();
+        var t = document.getElementById('site-search-toggle');
+        var inp = document.getElementById('site-search-input');
+        if (t && getComputedStyle(t).display !== 'none' && t.offsetParent !== null) {
+          t.click();
+          if (inp) setTimeout(function () { inp.focus(); }, 80);
+        } else if (inp) {
+          inp.focus();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

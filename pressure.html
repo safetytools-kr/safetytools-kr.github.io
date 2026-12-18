@@ -54,7 +54,7 @@
   }
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.14">
+  <link rel="stylesheet" href="assets/style.css?v=3.15">
   <style>
     .muted { color: var(--slate-500); font-size: 12px; }
     .field { margin-top: 12px; }
@@ -416,10 +416,12 @@
       <ul class="reasons" id="reasons"></ul>
 
       <div class="sec-h">🔎 조건별 점검</div>
-      <table class="tbl" id="condTbl">
-        <thead><tr><th>확인 항목</th><th>기준</th><th>결과</th></tr></thead>
-        <tbody></tbody>
-      </table>
+      <div class="table-responsive">
+        <table class="tbl" id="condTbl">
+          <thead><tr><th>확인 항목</th><th>기준</th><th>결과</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
 
       <div id="subjectBox" style="display:none;">
         <div class="sec-h">🗓️ 안전검사 주기 <span class="pill info">시행규칙 제126조제1항제3호</span></div>
@@ -451,10 +453,11 @@
     <div class="prose">
       <p><b>가. 대상</b> — 화학공정 유체취급용기 또는 그 밖의 공정에 사용하는 용기(공기 또는 질소취급용기)로서 <b>설계압력이 게이지 압력으로 0.2 MPa(2 kgf/㎠)을 초과</b>하는 경우. 다만 다음 중 어느 하나에 해당하는 용기는 제외합니다.</p>
     </div>
-    <table class="tbl">
-      <thead><tr><th style="width:52px;">호</th><th>제외되는 용기</th></tr></thead>
-      <tbody>
-        <tr><td class="c">1)</td><td>용기의 길이·압력과 관계없이 <b>안지름·폭·높이·단면 대각선 길이가 150 mm 이하</b>(관을 쓰는 경우 호칭지름 150A 이하)인 용기</td></tr>
+    <div class="table-responsive">
+      <table class="tbl">
+        <thead><tr><th style="width:52px;">호</th><th>제외되는 용기</th></tr></thead>
+        <tbody>
+          <tr><td class="c">1)</td><td>용기의 길이·압력과 관계없이 <b>안지름·폭·높이·단면 대각선 길이가 150 mm 이하</b>(관을 쓰는 경우 호칭지름 150A 이하)인 용기</td></tr>
         <tr><td class="c">2)</td><td><b>원자력 용기</b></td></tr>
         <tr><td class="c">3)</td><td><b>수냉식 관형 응축기</b>(동체측에 냉각수가 흐르고 관측 사용압력이 동체측보다 낮은 경우)</td></tr>
         <tr><td class="c">4)</td><td><b>사용온도 60℃ 이하의 물만 취급하는 용기</b>(대기압하에서 수용액 인화점이 85℃ 이상이면 물에 미량의 첨가제가 있어도 됨)</td></tr>
@@ -475,21 +478,24 @@
         <tr><td class="c">19)</td><td><b>소형 공기압축기</b>(압력용기 상부에 왕복동 압축장치를 고정·부착한 형태)의 <b>구성품</b>인 것</td></tr>
         <tr><td class="c">20)</td><td><b>사용압력이 2 kgf/㎠ 미만</b>(약 0.196 MPa)인 압력용기</td></tr>
         <tr><td class="c">21)</td><td><b>「고압가스 안전관리법」 등 다른 법령</b>에서 안전성을 확인받거나 제외된 용기</td></tr>
-      </tbody>
-    </table>
+        </tbody>
+      </table>
+    </div>
     <div class="muted" style="margin-top:8px;">근거: 「산업안전보건법」 제93조 · 같은 법 시행령 제78조제1항제5호 · 같은 법 시행규칙 제126조 · 고용노동부 고시 「안전검사 절차에 관한 고시」(제2026-50호) 별표 1 제5호</div>
   </div>
 
   <!-- 검사 주기 -->
   <div class="card">
     <div class="card-title">🗓️ 압력용기 안전검사 주기 정리</div>
-    <table class="tbl">
-      <thead><tr><th>구분</th><th>최초 검사</th><th>이후 검사</th></tr></thead>
-      <tbody>
-        <tr><td class="c">일반 압력용기</td><td>사업장에 <b>설치가 끝난 날부터 3년 이내</b></td><td><b>2년마다</b></td></tr>
-        <tr><td class="c">공정안전보고서(PSM) 제출·확인 압력용기</td><td colspan="2"><b>4년마다</b> (시행규칙 제126조제1항제3호 괄호)</td></tr>
-      </tbody>
-    </table>
+    <div class="table-responsive">
+      <table class="tbl">
+        <thead><tr><th>구분</th><th>최초 검사</th><th>이후 검사</th></tr></thead>
+        <tbody>
+          <tr><td class="c">일반 압력용기</td><td>사업장에 <b>설치가 끝난 날부터 3년 이내</b></td><td><b>2년마다</b></td></tr>
+          <tr><td class="c">공정안전보고서(PSM) 제출·확인 압력용기</td><td colspan="2"><b>4년마다</b> (시행규칙 제126조제1항제3호 괄호)</td></tr>
+        </tbody>
+      </table>
+    </div>
     <div class="prose">
       <p>검사 주기는 <b>크레인·리프트처럼 사용 이력이 아니라 설치 시점</b>을 기준으로 삼습니다. 중고 용기를 옮겨 설치한 경우에도 <b>현 사업장에 설치가 끝난 날</b>부터 기산하는 것이 원칙이므로, 이전 사용 이력과 무관하게 최초 검사를 받아야 합니다. 검사를 받지 않고 사용하면 법 제93조 위반으로 과태료·사용중지 명령 대상이 될 수 있습니다.</p>
     </div>
