@@ -2229,7 +2229,9 @@ function paintLabel(cv, o, t, dry, offset) {
     if (n <= 3) rows = [n];
     else { const top = Math.ceil(n / 2); rows = [top, n - top]; }
     const cols = Math.max.apply(null, rows);
-    const cell = cw / cols;
+    // 지그재그(두 줄의 칸 수가 같을 때)는 반칸 폭을 더 잡아 칸을 줄여야 테두리 밖으로 넘치지 않는다
+    const zigzag = rows.length > 1 && rows[0] === rows[1] && !o.small;
+    const cell = cw / (cols + (zigzag ? 0.5 : 0));
     const cap = o.small
       ? Math.min(cw * 0.92, H * 0.40)
       : (n <= 2 ? Math.min(W * 0.30, H * 0.23) : Math.min(W * 0.24, H * 0.19));
@@ -2239,7 +2241,7 @@ function paintLabel(cv, o, t, dry, offset) {
       if (cnt <= 0) return;
       const rowW = cnt * cell;
       let sx = W / 2 - rowW / 2;
-      if (ri === 1 && rows[0] === rows[1] && cnt > 1 && !o.small) sx += cell / 2; // 지그재그
+      if (zigzag) sx += (ri === 0 ? -0.25 : 0.25) * cell; // 지그재그(양쪽 모두 칸 안)
       for (let i = 0; i < cnt; i++) {
         const code = o.pictograms[ri === 0 ? i : rows[0] + i];
         const img = GHS_IMG[code];
