@@ -1480,7 +1480,9 @@ function judgeBoxHTML() {
       + '</tr>';
   }).join('');
 
-  const mwfSel = (j.product && (j.product.metalworkingUsage || j.product.metalCutting === true || j.product.metalCutting === false))
+  /* 금속가공유(절삭·연삭) 판단이 걸린 제품에만 용도 칩을 띄운다 — 용접재처럼 관계없는 제품에는 안 나온다 */
+  const hasMwfRow = (j.all || []).some(s => s.kind === 'mwf');
+  const mwfSel = (j.product && (j.product.metalworkingUsage || hasMwfRow))
     ? '<div class="purposesel">'
       + '<b>실제 사용 용도</b>'
       + '<span class="hint">MSDS 1항은 공급자의 권고용도입니다. 현장에서 이 제품을 어떻게 쓰는지 고르면 AI를 다시 부르지 않고 바로 다시 판정합니다.</span>'
