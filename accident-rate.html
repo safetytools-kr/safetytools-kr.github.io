@@ -28,8 +28,32 @@
   <meta name="twitter:title" content="산업재해율 계산기 — 도수율·강도율·FSI·연천인율 무료 계산 | 세이프티툴즈">
   <meta name="twitter:description" content="연간 총 근로시간과 재해 실적을 넣으면 도수율(빈도율)·강도율·종합재해지수(FSI)·연천인율·사망만인율을 바로 계산합니다. 계산식과 근로손실일수 기준표, 예시, FAQ까지 한 페이지에 정리했습니다.">
   <meta name="twitter:image" content="https://safetytools.app/assets/og-image.png?v=3">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.15">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "산업재해율 계산기 (도수율·강도율·FSI·연천인율)",
+    "url": "https://safetytools.app/accident-rate",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "ko-KR",
+    "description": "연간 총 근로시간과 재해 실적을 입력하면 도수율·강도율·종합재해지수(FSI)·연천인율·사망만인율을 계산하고, 계산식과 법정 근로손실일수 기준을 함께 보여 주는 무료 도구입니다.",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+    "isPartOf": { "@type": "WebSite", "name": "세이프티툴즈 SafetyTools", "url": "https://safetytools.app/" }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "홈", "item": "https://safetytools.app/" },
+      { "@type": "ListItem", "position": 2, "name": "재해율 계산기", "item": "https://safetytools.app/accident-rate" }
+    ]
+  }
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/style.css?v=3.16">
   <!-- 내부 트래픽 제외 가드: 주소에 ?my=1 을 한 번 붙이면 이 브라우저는 GA4 집계에서 빠진다(?my=0 이면 해제) -->
   <script>
     (function () {
@@ -75,10 +99,6 @@
           <span class="brand-badge">산안 실무 도구</span>
         </div>
       </a>
-      <div class="header-tools">
-        <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
-        <span class="header-meta">재해율 계산</span>
-      </div>
       <div class="site-search" id="site-search" role="search">
         <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기" aria-expanded="false">🔍</button>
         <span class="s-icon" aria-hidden="true">🔍</span>
@@ -89,18 +109,46 @@
       <a href="/inquiry" class="header-inquiry" aria-label="건의·문의" title="건의·문의"><span aria-hidden="true">✉️</span></a>
     </div>
     <nav class="nav-tabs" aria-label="주 메뉴">
-      <a href="/accident-rate" class="active" aria-current="page">📊 재해율</a>
-      <a href="/appointment">📋 선임 진단</a>
-      <a href="/education-type">🎓 안전보건교육</a>
-      <a href="/penalty">🧮 과태료·벌금</a>
-      <a href="/hazard-cycle">🔬 작측·특검</a>
-      <a href="/msds">🧪 MSDS·경고표지</a>
-      <a href="/msds-ledger">📋 화학물질 대장</a>
-      <a href="/inspection">🛠️ 안전인증·검사</a>
-      <a href="/fire-map">🧯 소방 배치도</a>
-      <a href="/hood">📷 후드·플랜지</a>
-      <a href="/law-changes">📜 개정법령</a>
-      <a href="/inquiry">✉️ 건의·문의</a>
+      <button type="button" class="nav-all-btn" aria-expanded="false" aria-controls="nav-groups"><span>☰ 전체 도구</span><span class="caret" aria-hidden="true">▾</span></button>
+      <div class="nav-groups" id="nav-groups">
+        <div class="nav-group on" data-group="calc">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-calc"><span class="emo" aria-hidden="true">📊</span> 계산 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-calc">
+            <a href="/accident-rate" class="active" aria-current="page"><span class="emo" aria-hidden="true">📊</span> 재해율 계산</a>
+            <a href="/penalty"><span class="emo" aria-hidden="true">🧮</span> 과태료·벌금</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="edu">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-edu"><span class="emo" aria-hidden="true">📋</span> 선임·교육 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-edu">
+            <a href="/appointment"><span class="emo" aria-hidden="true">📋</span> 선임 진단</a>
+            <a href="/special-education"><span class="emo" aria-hidden="true">🎓</span> 특별교육 39개</a>
+            <a href="/education-type"><span class="emo" aria-hidden="true">📝</span> 교육일지 구분</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="chem">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-chem"><span class="emo" aria-hidden="true">🧪</span> 화학물질 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-chem">
+            <a href="/msds"><span class="emo" aria-hidden="true">🧪</span> MSDS·경고표지</a>
+            <a href="/msds-ledger"><span class="emo" aria-hidden="true">📋</span> 화학물질 대장</a>
+            <a href="/hazard-cycle"><span class="emo" aria-hidden="true">🔬</span> 작측·특검 주기</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="equip">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-equip"><span class="emo" aria-hidden="true">🛠️</span> 설비 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-equip">
+            <a href="/inspection"><span class="emo" aria-hidden="true">🛠️</span> 안전인증·검사</a>
+            <a href="/pressure"><span class="emo" aria-hidden="true">🏺</span> 압력용기</a>
+            <a href="/hood"><span class="emo" aria-hidden="true">📷</span> 후드·플랜지</a>
+          </div>
+        </div>
+        <div class="nav-group nav-group-single" data-group="fire">
+          <a href="/fire-map" class="nav-group-btn"><span class="emo" aria-hidden="true">🧯</span> 소방시설 배치도</a>
+        </div>
+        <div class="nav-group nav-group-single" data-group="law">
+          <a href="/law-changes" class="nav-group-btn"><span class="emo" aria-hidden="true">📜</span> 개정법령 비교</a>
+        </div>
+      </div>
     </nav>
   </header>  <div class="container">
 
@@ -260,6 +308,14 @@
       <div class="card">
         <div class="card-title">📐 계산식</div>
         <div class="card-desc">사업장 재해율 지표는 아래 식으로 계산합니다. 연간 총 근로시간은 <b>상시근로자수 × 1인당 연간 근로시간</b>으로 구합니다(예: 300일 × 8시간 = 2,400시간).</div>
+        <ol class="guide-list" style="margin:0 0 12px 18px;">
+          <li><b>연간 총 근로시간</b> = 상시근로자수 × 1인당 연간 근로시간 (기본 300일 × 8시간 = 2,400시간)</li>
+          <li><b>도수율</b> = 재해건수 ÷ 연간 총 근로시간 × 1,000,000</li>
+          <li><b>강도율</b> = 근로손실일수 ÷ 연간 총 근로시간 × 1,000</li>
+          <li><b>종합재해지수(FSI)</b> = √(도수율 × 강도율)</li>
+          <li><b>연천인율</b> = 재해자수 ÷ 상시근로자수 × 1,000</li>
+          <li><b>사망만인율</b> = 사망자수 ÷ 상시근로자수 × 10,000</li>
+        </ol>
         <div class="table-responsive">
           <table>
             <thead>
@@ -288,12 +344,19 @@
       <div class="card">
         <div class="card-title">📚 이 지표의 근거와 쓰임</div>
         <div class="card-desc">도수율·강도율·FSI·연천인율은 벌칙을 정한 조문이 아니라, 사업장 안전보건 성과를 재는 <b>통계 지표</b>입니다. 그래서 계산 결과가 곧 법적 판단이 되지는 않지만, 산업재해 발생 보고·감독·중대재해 대응에서 사업장의 안전보건 관리 수준을 보여 주는 자료로 쓰입니다.</div>
-        <ul style="font-size:13px;color:var(--slate-700);line-height:1.75;margin-left:18px;">
+        <ul class="guide-list">
           <li>재해율·사망만인율은 고용노동부가 공표하는 <b>산업재해 통계</b>와 같은 산식 계열로, 사업장 규모가 달라도 비교할 수 있게 만든 지표입니다.</li>
           <li>근로손실일수는 사망·장해등급별 손실일수 기준을 적용합니다. 휴업일수만 셀 때는 <b>휴업일수 × 300 / 365</b>로 연간 환산합니다.</li>
           <li>재해건수는 통상 <b>휴업 3일 이상</b> 재해를 기준으로 셉니다. 사내 기준이 다르면 같은 기준으로만 비교해야 합니다.</li>
-          <li>산업재해 발생 사실은 산업안전보건법 제57조에 따라 보고 의무가 있고, 중대재해는 지체 없이 보고해야 합니다(법 제54조). 보고 누락은 별도의 과태료·형사처벌 대상입니다.</li>
         </ul>
+
+        <h3 style="font-size:13.5px;font-weight:800;color:var(--slate-900);margin:16px 0 2px;">근거 조문</h3>
+        <ul class="guide-list">
+          <li><a href="https://www.law.go.kr/법령/산업안전보건법/제54조" target="_blank" rel="noopener"><b>산업안전보건법 제54조(중대재해 발생 시 사업주의 조치)</b></a> — 중대재해가 발생하면 즉시 작업을 중지시키고 근로자를 대피시키는 등 필요한 조치를 한 뒤, 지체 없이 고용노동부장관에게 보고해야 합니다(제2항).</li>
+          <li><a href="https://www.law.go.kr/법령/산업안전보건법/제57조" target="_blank" rel="noopener"><b>제57조(산업재해 발생 은폐 금지 및 보고 등)</b></a> — 사업주는 산업재해 발생 사실을 은폐해서는 안 되고, 발생 원인 등을 기록·보존해야 하며, 고용노동부령으로 정하는 산업재해는 발생 개요·원인·재발방지 계획 등을 보고해야 합니다.</li>
+          <li><a href="https://www.law.go.kr/법령/산업안전보건법/제164조" target="_blank" rel="noopener"><b>제164조(서류의 보존)</b></a> — 제57조제2항에 따른 산업재해 발생 원인 기록은 3년간 보존해야 합니다.</li>
+        </ul>
+        <div class="guide-meta">🗓️ 기준일 2026-12-18 · 최종 확인일 2026-12-18 · 산업안전보건법 [시행 2026. 12. 8.] · 출처: 국가법령정보센터(law.go.kr)</div>
         <div class="callout callout-info">
           과태료·벌금 기준이 궁금하다면 <a href="/penalty" style="font-weight:700;color:#1e40af;">과태료·벌금 계산기</a>에서 위반 항목별 금액과 벌칙 조문을 확인할 수 있습니다.
         </div>
@@ -345,6 +408,25 @@
       </div>
     </section>
 
+  <!-- 실무에서 자주 틀리는 점 · 관련 도구 -->
+  <section id="reference">
+    <div class="card">
+      <div class="card-title">⚠️ 실무에서 자주 틀리는 점</div>
+      <ul class="guide-list">
+        <li><b>재해건수와 재해자수를 섞어 계산</b> — 도수율은 <b>재해건수</b>, 연천인율·사망만인율은 <b>재해자수·사망자수</b>로 계산합니다. 사고 한 건에 두 명이 다치면 건수는 1, 재해자수는 2가 되어 연천인율이 두 배가 됩니다.</li>
+        <li><b>근로손실일수 기준을 매년 바꿈</b> — 실제 휴업일수(휴업일수 × 300 / 365 환산)와 장해등급별 법정 손실일수(사망·1급 7,500일 ~ 14급 50일)는 값이 크게 달라집니다. 어느 방식을 쓰든 연도 간 같은 기준을 유지해야 비교가 됩니다.</li>
+        <li><b>단위와 기준을 확인하지 않음</b> — 도수율은 연간 <b>100만</b> 근로시간당, 강도율은 <b>1,000</b> 근로시간당입니다. 곱하는 수(1,000,000 vs 1,000)를 바꾸면 지표가 1,000배 달라지고, 재해건수(통상 휴업 3일 이상)와 1인당 연간 근로시간(기본 2,400시간)도 연도 간 같은 기준을 써야 합니다.</li>
+      </ul>
+    </div>
+    <div class="card" id="related">
+      <div class="card-title">🔗 관련 도구</div>
+      <div class="related-tools">
+        <a href="/penalty"><b>🧮 과태료·벌금 계산기</b><span>산업재해 보고·기록 위반 등 위반 항목별 과태료·벌칙</span></a>
+        <a href="/appointment"><b>📋 선임 진단</b><span>안전보건관리책임자·안전관리자·보건관리자 선임 의무 확인</span></a>
+        <a href="/law-changes"><b>📜 개정법령 비교</b><span>재해원인조사·보고 제도 개정 항목과 시행일</span></a>
+      </div>
+    </div>
+  </section>
   </div>
 
   <footer class="site-footer">
@@ -365,13 +447,14 @@
     <div class="footer-links">
       <a href="/inquiry">건의·문의</a>
       <a href="/privacy">개인정보처리방침</a>
+      <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
     </div>
     <div class="footer-note">본 사이트의 계산 결과와 법정 기준은 참고용 자료이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
   </footer>
 
   <div id="toast">알림</div>
 
-  <script src="assets/site.js?v=4.2"></script>
+  <script src="assets/site.js?v=4.3"></script>
   <script src="assets/search.js?v=1.4"></script>
 
   <script>

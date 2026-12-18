@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>소방시설 배치도 만들기 — 도면에 소화기·소화전·비상구 표시, PNG·PDF 출력 | 세이프티툴즈 SafetyTools</title>
-  <meta name="description" content="공장 도면(이미지·PDF·PPTX·XLSX)을 올리고 소화기·옥내소화전·발신기·비상구·방화셔터·AED 위치를 찍어 소방시설 배치도를 만듭니다. 시설별 수량이 자동 집계되고, 도면 제목·층·작성일과 범례를 한 장으로 합쳐 고화질 PNG·A4 인쇄(PDF)·카톡 공유까지 됩니다. 무료, 도면은 브라우저 안에서만 처리됩니다.">
+  <title>소방시설 배치도 — 도면에 소화기·소화전·비상구 표시, PNG·PDF | 세이프티툴즈</title>
+  <meta name="description" content="공장 도면(이미지·PDF·PPT) 위에 소화기·소화전·비상구·방화셔터 위치를 찍어 소방시설 배치도를 만듭니다. 시설별 수량 자동 집계, PNG·A4 PDF 저장, 카톡 공유까지 무료.">
   <meta name="keywords" content="소방시설 배치도, 소방 배치도, 소화기 배치도, 소화전 위치, 피난안내도, 소방도면, 소화기 위치 표시, 발신기, 비상구, 피난유도등, 방화셔터, AED 위치, 소방점검, 도면 표시, 산업안전">
   <meta name="author" content="SafetyTools">
   <meta name="naver-site-verification" content="f81363db5ac560be8457c3b7a4648926fcea162b" />
@@ -74,8 +74,8 @@
     gtag('js', new Date());
     if (!window.__stNoTrack) gtag('config', 'G-P74R8VQV7W');
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.15">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/style.css?v=3.16">
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
   <style>
@@ -278,10 +278,6 @@
           <span class="brand-badge">산안 실무 도구</span>
         </div>
       </a>
-      <div class="header-tools">
-        <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
-        <span class="header-meta">소방 배치도</span>
-      </div>
       <div class="site-search" id="site-search" role="search">
         <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기" aria-expanded="false">🔍</button>
         <span class="s-icon" aria-hidden="true">🔍</span>
@@ -292,18 +288,46 @@
       <a href="/inquiry" class="header-inquiry" aria-label="건의·문의" title="건의·문의"><span aria-hidden="true">✉️</span></a>
     </div>
     <nav class="nav-tabs" aria-label="주 메뉴">
-      <a href="/accident-rate">📊 재해율</a>
-      <a href="/appointment">📋 선임 진단</a>
-      <a href="/education-type">🎓 안전보건교육</a>
-      <a href="/penalty">🧮 과태료·벌금</a>
-      <a href="/hazard-cycle">🔬 작측·특검</a>
-      <a href="/msds">🧪 MSDS·경고표지</a>
-      <a href="/msds-ledger">📋 화학물질 대장</a>
-      <a href="/inspection">🛠️ 안전인증·검사</a>
-      <a href="/fire-map" class="active" aria-current="page">🧯 소방 배치도</a>
-      <a href="/hood">📷 후드·플랜지</a>
-      <a href="/law-changes">📜 개정법령</a>
-      <a href="/inquiry">✉️ 건의·문의</a>
+      <button type="button" class="nav-all-btn" aria-expanded="false" aria-controls="nav-groups"><span>☰ 전체 도구</span><span class="caret" aria-hidden="true">▾</span></button>
+      <div class="nav-groups" id="nav-groups">
+        <div class="nav-group" data-group="calc">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-calc"><span class="emo" aria-hidden="true">📊</span> 계산 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-calc">
+            <a href="/accident-rate"><span class="emo" aria-hidden="true">📊</span> 재해율 계산</a>
+            <a href="/penalty"><span class="emo" aria-hidden="true">🧮</span> 과태료·벌금</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="edu">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-edu"><span class="emo" aria-hidden="true">📋</span> 선임·교육 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-edu">
+            <a href="/appointment"><span class="emo" aria-hidden="true">📋</span> 선임 진단</a>
+            <a href="/special-education"><span class="emo" aria-hidden="true">🎓</span> 특별교육 39개</a>
+            <a href="/education-type"><span class="emo" aria-hidden="true">📝</span> 교육일지 구분</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="chem">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-chem"><span class="emo" aria-hidden="true">🧪</span> 화학물질 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-chem">
+            <a href="/msds"><span class="emo" aria-hidden="true">🧪</span> MSDS·경고표지</a>
+            <a href="/msds-ledger"><span class="emo" aria-hidden="true">📋</span> 화학물질 대장</a>
+            <a href="/hazard-cycle"><span class="emo" aria-hidden="true">🔬</span> 작측·특검 주기</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="equip">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-equip"><span class="emo" aria-hidden="true">🛠️</span> 설비 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-equip">
+            <a href="/inspection"><span class="emo" aria-hidden="true">🛠️</span> 안전인증·검사</a>
+            <a href="/pressure"><span class="emo" aria-hidden="true">🏺</span> 압력용기</a>
+            <a href="/hood"><span class="emo" aria-hidden="true">📷</span> 후드·플랜지</a>
+          </div>
+        </div>
+        <div class="nav-group nav-group-single on" data-group="fire">
+          <a href="/fire-map" class="nav-group-btn active" aria-current="page"><span class="emo" aria-hidden="true">🧯</span> 소방시설 배치도</a>
+        </div>
+        <div class="nav-group nav-group-single" data-group="law">
+          <a href="/law-changes" class="nav-group-btn"><span class="emo" aria-hidden="true">📜</span> 개정법령 비교</a>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -469,6 +493,72 @@
       · 도면에 사내 보안자료가 들어 있으면 외부 공유 전에 확인하세요. 이 도구는 파일을 서버로 보내지 않습니다.
     </div>
   </section>
+  <!-- 근거 법령 · 실무 기준 -->
+  <section id="reference">
+    <div class="card">
+      <div class="card-title">📚 근거 법령</div>
+      <div class="card-desc">소방시설 설치·관리와 피난시설 관리의 기본 조문입니다. 링크는 국가법령정보센터(law.go.kr) 원문으로 연결됩니다.</div>
+      <ul class="guide-list">
+        <li><a href="https://www.law.go.kr/법령/소방시설설치및관리에관한법률/제12조" target="_blank" rel="noopener"><b>소방시설 설치 및 관리에 관한 법률 제12조(특정소방대상물에 설치하는 소방시설의 관리 등)</b></a> — 특정소방대상물의 관계인은 대통령령으로 정하는 소방시설을 화재안전기준에 따라 설치·관리해야 하고, 화재 시 기능·성능에 지장을 주는 폐쇄·차단을 해서는 안 됩니다.</li>
+        <li><a href="https://www.law.go.kr/법령/소방시설설치및관리에관한법률/제16조" target="_blank" rel="noopener"><b>제16조(피난시설, 방화구획 및 방화시설의 관리)</b></a> — 피난시설·방화구획·방화시설을 폐쇄·훼손하거나 주위에 물건을 쌓아 두어서는 안 됩니다. 배치도에 비상구·방화셔터를 표시해 두면 이런 장애물을 점검할 때 확인하기 쉽습니다.</li>
+        <li><a href="https://www.law.go.kr/법령/소방시설설치및관리에관한법률/제22조" target="_blank" rel="noopener"><b>제22조(소방시설등의 자체점검)</b></a> · <a href="https://www.law.go.kr/법령/소방시설설치및관리에관한법률/제24조" target="_blank" rel="noopener"><b>제24조(점검기록표 게시 등)</b></a> — 관계인은 정기적으로 자체점검을 하고, 점검 결과를 점검기록표에 적어 출입자가 쉽게 볼 수 있는 장소에 게시해야 합니다.</li>
+        <li><a href="https://www.law.go.kr/법령/화재의예방및안전관리에관한법률/제24조" target="_blank" rel="noopener"><b>화재의 예방 및 안전관리에 관한 법률 제24조(특정소방대상물의 소방안전관리)</b></a> — 소방안전관리대상물의 관계인은 소방안전관리자를 선임하고 소방안전관리업무를 수행해야 합니다.</li>
+      </ul>
+      <div class="guide-meta">🗓️ 기준일 2026-12-18 · 최종 확인일 2026-12-18 · 소방시설 설치 및 관리에 관한 법률 [시행 2024. 12. 1.] · 화재의 예방 및 안전관리에 관한 법률 [시행 2026. 2. 27.] · 출처: 국가법령정보센터(law.go.kr)</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧮 배치도 작성 · 확인 순서</div>
+      <ol class="guide-list">
+        <li><b>도면 준비</b> — 도면을 이미지(PNG·JPG·WEBP), PDF, PPTX·XLSX 안의 이미지 중 하나로 올립니다. 도형으로만 그린 PPT·엑셀은 PDF나 그림으로 저장해서 올립니다.</li>
+        <li><b>도면 정보 입력</b> — 도면 제목·층(구역)·작성일을 적습니다. 이 값은 결과물 머리말에 들어갑니다.</li>
+        <li><b>시설 표시</b> — 소화기·옥내소화전·발신기·비상구·방화셔터·AED·메모 도구를 고르고 도면을 눌러 찍습니다. 마커는 끌어 옮기고, 누르면 라벨을 고치거나 지울 수 있습니다.</li>
+        <li><b>수량 확인</b> — 오른쪽 범례의 시설별 수량과 합계가 마커에 맞춰 자동으로 다시 계산됩니다.</li>
+        <li><b>출력·보관</b> — PNG(가로 2000px)로 저장하거나 A4 인쇄(PDF 저장)로 내보내고, 계속 고칠 자료는 작업본(JSON)으로 저장합니다.</li>
+        <li><b>적합성 확인은 별도</b> — 이 배치도는 위치를 정리한 참고 자료입니다. 소화기 설치 대수·보행거리·설치 높이 등 적합 여부는 화재안전기준과 자체점검(법 제22조)으로 확인합니다.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧾 가상 사업장 예시</div>
+      <div class="card-desc">2공장 1층 조립동(층·구역: 1층 / 조립동 A·B구역) 도면에 시설을 찍은 경우입니다.</div>
+      <div class="table-responsive">
+        <table>
+          <thead><tr><th>시설</th><th>찍은 위치</th><th>수량</th></tr></thead>
+          <tbody>
+            <tr><td>소화기</td><td>사무실 입구 1, 조립라인 A 2, B 2, 출하장 1(분말 4·CO2 2)</td><td><b>6</b></td></tr>
+            <tr><td>옥내소화전</td><td>1층 복도 양 끝</td><td><b>2</b></td></tr>
+            <tr><td>발신기</td><td>비상구 3곳 옆</td><td><b>3</b></td></tr>
+            <tr><td>비상구·유도등</td><td>동쪽·서쪽·남쪽 비상구</td><td><b>4</b></td></tr>
+            <tr><td>방화셔터·문</td><td>조립동 A·B 구역 경계</td><td><b>1</b></td></tr>
+            <tr><td>AED·구급함</td><td>사무실 입구</td><td><b>1</b></td></tr>
+            <tr><td colspan="2"><b>합계</b></td><td><b>17</b></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-success">
+        이 배치도를 PNG로 저장하면 도면 제목·층·작성일과 범례(시설별 수량·합계 17개)가 한 장에 함께 나갑니다. 층별로 파일을 나눠 저장하고, 작업본(JSON)도 함께 보관하면 다음 점검 때 마커를 새로 찍지 않고 이어서 수정할 수 있습니다.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚠️ 실무에서 자주 틀리는 점</div>
+      <ul class="guide-list">
+        <li><b>배치도를 적합 판정으로 오해</b> — 배치도는 시설 위치를 정리한 참고 자료입니다. 소화기 설치 대수·보행거리·피난로 폭 등은 화재안전기준(소방청 고시)과 자체점검 결과로 판단합니다.</li>
+        <li><b>수량 집계를 법정 수량으로 착각</b> — 자동 집계는 <b>내가 찍은 마커</b> 기준입니다. 도면에 시설을 빠뜨리면 합계도 적게 나오므로, 실제 시설을 돌면서 찍고 누락이 없는지 한 번 더 대조하세요.</li>
+        <li><b>도면 방향·해상도를 확인하지 않음</b> — 도면이 돌아가 있으면 마커 위치가 어긋나 보일 수 있습니다. 저장 파일은 가로 2000px로 다시 그려지므로 원본이 그보다 작으면 흐려집니다. 도면을 바로 세운 상태에서 찍으세요.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="related">
+      <div class="card-title">🔗 관련 도구</div>
+      <div class="related-tools">
+        <a href="/inspection"><b>🛠️ 안전인증·안전검사</b><span>공장 설비의 안전검사 주기와 다음 검사 마감일</span></a>
+        <a href="/hood"><b>📷 후드·플랜지 사진 분석</b><span>현장 사진으로 국소배기장치 후드 상태 확인</span></a>
+        <a href="/law-changes"><b>📜 개정법령 비교</b><span>산업안전보건법 개정 항목과 시행일</span></a>
+      </div>
+    </div>
+  </section>
 </div>
 
   <footer class="site-footer">
@@ -489,6 +579,7 @@
     <div class="footer-links">
       <a href="/inquiry">건의·문의</a>
       <a href="/privacy">개인정보처리방침</a>
+      <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
     </div>
     <div class="footer-note">도면과 마커는 브라우저 안에서만 처리되며 서버에 저장되지 않습니다. 배치도는 참고자료이므로 소방시설 적합성은 관계 법령과 점검 결과로 확인하세요. © 2026 SafetyTools.</div>
   </footer>
@@ -496,7 +587,7 @@
 <div id="printArea"></div>
   <div id="toast">알림</div>
 
-<script src="assets/site.js?v=4.2"></script>
+<script src="assets/site.js?v=4.3"></script>
 <script src="assets/search.js?v=1.4"></script>
 <script src="assets/fire-map.js?v=1.4"></script>
 </body>

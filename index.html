@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>세이프티툴즈 SafetyTools | 산업안전보건 실무 도구 13종 (재해율·선임진단·특별교육·교육일지·과태료)</title>
+  <title>산업안전보건 실무 도구 13종 (재해율·선임진단·특별교육·교육일지·과태료) | 세이프티툴즈</title>
   <meta name="description" content="산업안전보건 실무자를 위한 무료 웹 도구 모음. 도수율·강도율·종합재해지수(FSI)·연천인율 계산, 안전보건관리자·보건관리자 선임 진단, 특별안전교육 39개 작업 검색, 안전보건교육일지 교육 구분 판별, 과태료·벌금 계산, 압력용기·기계 안전검사 판정까지 한곳에서 확인하세요.">
   <meta name="keywords" content="산업안전보건, 재해율 계산기, 도수율, 강도율, 종합재해지수, FSI, 연천인율, 안전보건관리자 선임, 보건관리자 선임, 특별안전교육, 안전보건교육일지, 교육일지 구분, 산업안전보건법, 안전보건 과태료, 안전관리자, 산업안전 실무">
   <meta name="author" content="SafetyTools">
@@ -60,8 +60,8 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.15">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/style.css?v=3.16">
   <style>
     /* 다른 페이지에서 index.html#tools 로 들어올 때 제목 줄이 고정 헤더에 가리지 않도록 */
     #tools { scroll-margin-top: 56px; }
@@ -113,10 +113,6 @@
           <span class="brand-badge">산안 실무 도구</span>
         </div>
       </a>
-      <div class="header-tools">
-        <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
-        <span class="header-meta">산안 실무 도구</span>
-      </div>
       <div class="site-search" id="site-search" role="search">
         <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기" aria-expanded="false">🔍</button>
         <span class="s-icon" aria-hidden="true">🔍</span>
@@ -127,18 +123,46 @@
       <a href="/inquiry" class="header-inquiry" aria-label="건의·문의" title="건의·문의"><span aria-hidden="true">✉️</span></a>
     </div>
     <nav class="nav-tabs" aria-label="주 메뉴">
-      <a href="/accident-rate">📊 재해율</a>
-      <a href="/appointment">📋 선임 진단</a>
-      <a href="/education-type">🎓 안전보건교육</a>
-      <a href="/penalty">🧮 과태료·벌금</a>
-      <a href="/hazard-cycle">🔬 작측·특검</a>
-      <a href="/msds">🧪 MSDS·경고표지</a>
-      <a href="/msds-ledger">📋 화학물질 대장</a>
-      <a href="/inspection">🛠️ 안전인증·검사</a>
-      <a href="/fire-map">🧯 소방 배치도</a>
-      <a href="/hood">📷 후드·플랜지</a>
-      <a href="/law-changes">📜 개정법령</a>
-      <a href="/inquiry">✉️ 건의·문의</a>
+      <button type="button" class="nav-all-btn" aria-expanded="false" aria-controls="nav-groups"><span>☰ 전체 도구</span><span class="caret" aria-hidden="true">▾</span></button>
+      <div class="nav-groups" id="nav-groups">
+        <div class="nav-group" data-group="calc">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-calc"><span class="emo" aria-hidden="true">📊</span> 계산 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-calc">
+            <a href="/accident-rate"><span class="emo" aria-hidden="true">📊</span> 재해율 계산</a>
+            <a href="/penalty"><span class="emo" aria-hidden="true">🧮</span> 과태료·벌금</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="edu">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-edu"><span class="emo" aria-hidden="true">📋</span> 선임·교육 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-edu">
+            <a href="/appointment"><span class="emo" aria-hidden="true">📋</span> 선임 진단</a>
+            <a href="/special-education"><span class="emo" aria-hidden="true">🎓</span> 특별교육 39개</a>
+            <a href="/education-type"><span class="emo" aria-hidden="true">📝</span> 교육일지 구분</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="chem">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-chem"><span class="emo" aria-hidden="true">🧪</span> 화학물질 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-chem">
+            <a href="/msds"><span class="emo" aria-hidden="true">🧪</span> MSDS·경고표지</a>
+            <a href="/msds-ledger"><span class="emo" aria-hidden="true">📋</span> 화학물질 대장</a>
+            <a href="/hazard-cycle"><span class="emo" aria-hidden="true">🔬</span> 작측·특검 주기</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="equip">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-equip"><span class="emo" aria-hidden="true">🛠️</span> 설비 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-equip">
+            <a href="/inspection"><span class="emo" aria-hidden="true">🛠️</span> 안전인증·검사</a>
+            <a href="/pressure"><span class="emo" aria-hidden="true">🏺</span> 압력용기</a>
+            <a href="/hood"><span class="emo" aria-hidden="true">📷</span> 후드·플랜지</a>
+          </div>
+        </div>
+        <div class="nav-group nav-group-single" data-group="fire">
+          <a href="/fire-map" class="nav-group-btn"><span class="emo" aria-hidden="true">🧯</span> 소방시설 배치도</a>
+        </div>
+        <div class="nav-group nav-group-single" data-group="law">
+          <a href="/law-changes" class="nav-group-btn"><span class="emo" aria-hidden="true">📜</span> 개정법령 비교</a>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -256,13 +280,14 @@
     <div class="footer-links">
       <a href="/inquiry">건의·문의</a>
       <a href="/privacy">개인정보처리방침</a>
+      <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
     </div>
     <div class="footer-note">본 사이트의 계산 결과와 법정 기준은 참고용 자료이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
   </footer>
 
   <div id="toast">알림</div>
 
-  <script src="assets/site.js?v=4.2"></script>
+  <script src="assets/site.js?v=4.3"></script>
   <script src="assets/search.js?v=1.4"></script>
 
   <script>

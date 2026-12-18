@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>작측·특검 대상 물질 주기 조회기 | 세이프티툴즈 SafetyTools</title>
-  <meta name="description" content="산업안전보건법 시행규칙 별표 21·22·23 원문 기준으로 유해인자별 작업환경측정 대상·주기(반기 1회, 3개월·1년 조건)와 특수건강진단 대상·배치전 건강진단·첫 검진 시기·주기를 물질명·영문명·CAS로 찾고, 작업환경측정 제외 기준(허용소비량·임시·단시간·함유량)과 특수건강진단은 제외 기준이 없음을 함께 확인합니다. 무료.">
+  <title>작측·특검 대상 물질 주기 조회기 | 세이프티툴즈</title>
+  <meta name="description" content="작업환경측정·특수건강진단 대상 유해인자 214종을 물질명·영문명·CAS로 찾아 측정 주기(반기·3개월·1년)와 특수건강진단 첫 검진 시기·주기를 법령 별표 원문 기준으로 확인합니다.">
   <meta name="keywords" content="작업환경측정 주기, 작업환경측정 제외 기준, 허용소비량, 임시작업, 단시간작업, 특별관리물질, 허가대상 유해물질, 특수건강진단 주기, 배치전 건강진단, 별표 21, 별표 22, 별표 23, 작업환경측정 대상 유해인자, 특수건강진단 대상 유해인자, CAS 검색, 산업안전보건법 시행규칙, 산안법, 안전보건">
   <meta name="author" content="SafetyTools">
   <meta name="naver-site-verification" content="f81363db5ac560be8457c3b7a4648926fcea162b" />
@@ -76,8 +76,8 @@
     gtag('js', new Date());
     if (!window.__stNoTrack) gtag('config', 'G-P74R8VQV7W');
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.15">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/style.css?v=3.16">
   <style>
     /* ---- 검색 패널 ---- */
     .searchbar { display: flex; gap: 8px; }
@@ -228,33 +228,56 @@
           <span class="brand-badge">산안 실무 도구</span>
         </div>
       </a>
-      <div class="header-tools">
-        <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
-        <span class="header-meta">작측·특검 주기</span>
-      </div>
       <div class="site-search" id="site-search" role="search">
         <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기" aria-expanded="false">🔍</button>
         <span class="s-icon" aria-hidden="true">🔍</span>
         <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" role="combobox" aria-label="사이트 메뉴·도구 검색" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results">
-        <div class="site-search-results" id="site-search-results" role="listbox" hidden></div>
+        <div class="site-search-results" id="site-search-results" role="listbox" aria-label="검색 결과" hidden></div>
         <button type="button" class="site-search-cancel" id="site-search-cancel">취소</button>
       </div>
       <a href="/inquiry" class="header-inquiry" aria-label="건의·문의" title="건의·문의"><span aria-hidden="true">✉️</span></a>
     </div>
-    <!-- Tabs -->
     <nav class="nav-tabs" aria-label="주 메뉴">
-      <a href="/accident-rate">📊 재해율</a>
-      <a href="/appointment">📋 선임 진단</a>
-      <a href="/education-type">🎓 안전보건교육</a>
-      <a href="/penalty">🧮 과태료·벌금</a>
-      <a href="/hazard-cycle" class="active" aria-current="page">🔬 작측·특검</a>
-      <a href="/msds">🧪 MSDS·경고표지</a>
-      <a href="/msds-ledger">📋 화학물질 대장</a>
-      <a href="/inspection">🛠️ 안전인증·검사</a>
-      <a href="/fire-map">🧯 소방 배치도</a>
-      <a href="/hood">📷 후드·플랜지</a>
-      <a href="/law-changes">📜 개정법령</a>
-      <a href="/inquiry">✉️ 건의·문의</a>
+      <button type="button" class="nav-all-btn" aria-expanded="false" aria-controls="nav-groups"><span>☰ 전체 도구</span><span class="caret" aria-hidden="true">▾</span></button>
+      <div class="nav-groups" id="nav-groups">
+        <div class="nav-group" data-group="calc">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-calc"><span class="emo" aria-hidden="true">📊</span> 계산 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-calc">
+            <a href="/accident-rate"><span class="emo" aria-hidden="true">📊</span> 재해율 계산</a>
+            <a href="/penalty"><span class="emo" aria-hidden="true">🧮</span> 과태료·벌금</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="edu">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-edu"><span class="emo" aria-hidden="true">📋</span> 선임·교육 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-edu">
+            <a href="/appointment"><span class="emo" aria-hidden="true">📋</span> 선임 진단</a>
+            <a href="/special-education"><span class="emo" aria-hidden="true">🎓</span> 특별교육 39개</a>
+            <a href="/education-type"><span class="emo" aria-hidden="true">📝</span> 교육일지 구분</a>
+          </div>
+        </div>
+        <div class="nav-group on" data-group="chem">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-chem"><span class="emo" aria-hidden="true">🧪</span> 화학물질 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-chem">
+            <a href="/msds"><span class="emo" aria-hidden="true">🧪</span> MSDS·경고표지</a>
+            <a href="/msds-ledger"><span class="emo" aria-hidden="true">📋</span> 화학물질 대장</a>
+            <a href="/hazard-cycle" class="active" aria-current="page"><span class="emo" aria-hidden="true">🔬</span> 작측·특검 주기</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="equip">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-equip"><span class="emo" aria-hidden="true">🛠️</span> 설비 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-equip">
+            <a href="/inspection"><span class="emo" aria-hidden="true">🛠️</span> 안전인증·검사</a>
+            <a href="/pressure"><span class="emo" aria-hidden="true">🏺</span> 압력용기</a>
+            <a href="/hood"><span class="emo" aria-hidden="true">📷</span> 후드·플랜지</a>
+          </div>
+        </div>
+        <div class="nav-group nav-group-single" data-group="fire">
+          <a href="/fire-map" class="nav-group-btn"><span class="emo" aria-hidden="true">🧯</span> 소방시설 배치도</a>
+        </div>
+        <div class="nav-group nav-group-single" data-group="law">
+          <a href="/law-changes" class="nav-group-btn"><span class="emo" aria-hidden="true">📜</span> 개정법령 비교</a>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -410,7 +433,20 @@
       <a href="data/hazard-cycle.csv" download style="font-weight:700;">CSV</a>
       <span style="font-size:11.5px;color:var(--slate-500);">(출처: 시행규칙 별표 21·22·23 · 기준일 2026-12-08)</span>
     </div>
+  <!-- 관련 도구 -->
+  <section id="related">
+    <div class="card">
+      <div class="card-title">🔗 관련 도구</div>
+      <div class="related-tools">
+        <a href="/msds"><b>🧪 MSDS·경고표지</b><span>제품 MSDS 분석과 경고표지·관리요령 만들기</span></a>
+        <a href="/msds-ledger"><b>📋 화학물질 대장</b><span>MSDS 일괄 → 작측·특검·PSM 판정 엑셀</span></a>
+        <a href="/inspection"><b>🛠️ 안전인증·안전검사</b><span>국소배기장치 등 설비의 안전검사 주기</span></a>
+      </div>
+    </div>
+  </section>
   </div>
+
+  <button type="button" class="to-top" id="toTop" aria-label="페이지 맨 위로">↑ 맨 위로</button>
 
   <footer class="site-footer">
     <nav class="footer-tools" aria-label="실무 도구 12종">
@@ -430,6 +466,7 @@
     <div class="footer-links">
       <a href="/inquiry">건의·문의</a>
       <a href="/privacy">개인정보처리방침</a>
+      <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
     </div>
     <div class="footer-note">본 사이트의 판정 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
   </footer>
@@ -775,7 +812,24 @@
   render();
 })();
 </script>
-<script src="assets/site.js?v=4.2"></script>
+<script src="assets/site.js?v=4.3"></script>
   <script src="assets/search.js?v=1.4"></script>
+
+<script>
+(function () {
+  var btn = document.getElementById('toTop');
+  if (!btn) return;
+  function sync() {
+    var y = window.pageYOffset || document.documentElement.scrollTop || 0;
+    btn.classList.toggle('show', y > 300);
+  }
+  window.addEventListener('scroll', sync, { passive: true });
+  btn.addEventListener('click', function () {
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+  sync();
+})();
+</script>
 </body>
 </html>

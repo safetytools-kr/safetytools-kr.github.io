@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>산업안전보건법 개정 법령 비교 분석 | 시행 예정·최근 시행 한눈에 | 세이프티툴즈</title>
-  <meta name="description" content="산업안전보건법·시행령·시행규칙의 시행 예정 및 최근 개정 항목을 현행과 개정 예정으로 나란히 비교합니다. 위험성평가 과태료(2027.1.1/2028.1.1), 외국인근로자 기초안전보건교육(2027.1.8), 작업중지권 완화·과징금(2027.4.28), 안전보건공시제·명예산업안전감독관(2026.8.1)을 규모·업종 필터로 확인하세요. 무료.">
+  <meta name="description" content="산업안전보건법 개정 법령을 현행과 시행 예정으로 비교합니다. 위험성평가 과태료(2027.1.1), 작업중지권 완화·과징금(2027.4.28), 안전보건공시제까지 시행일과 근거 조문을 확인하세요.">
   <meta name="keywords" content="산업안전보건법 개정, 개정 법령 비교, 위험성평가 과태료, 2027년 시행, 2028년 시행, 외국인근로자 기초안전보건교육, 작업중지권, 중대재해 과징금, 안전보건공시제, 명예산업안전감독관, 재해조사보고서 공개, 산업안전보건법 시행령 개정">
   <meta name="author" content="SafetyTools">
   <meta name="naver-site-verification" content="f81363db5ac560be8457c3b7a4648926fcea162b" />
@@ -90,8 +90,8 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.15">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+  <link rel="stylesheet" href="assets/style.css?v=3.16">
   <style>
     .filters { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
     .chip {
@@ -201,33 +201,56 @@
           <span class="brand-badge">산안 실무 도구</span>
         </div>
       </a>
-      <div class="header-tools">
-        <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
-        <span class="header-meta">개정법령 비교</span>
-      </div>
       <div class="site-search" id="site-search" role="search">
         <button type="button" class="site-search-toggle" id="site-search-toggle" aria-label="메뉴·도구 검색 열기" aria-expanded="false">🔍</button>
         <span class="s-icon" aria-hidden="true">🔍</span>
         <input type="search" id="site-search-input" placeholder="메뉴·도구 검색 (예: 특별교육, 벌금)" autocomplete="off" role="combobox" aria-label="사이트 메뉴·도구 검색" aria-autocomplete="list" aria-expanded="false" aria-controls="site-search-results">
-        <div class="site-search-results" id="site-search-results" role="listbox" hidden></div>
+        <div class="site-search-results" id="site-search-results" role="listbox" aria-label="검색 결과" hidden></div>
         <button type="button" class="site-search-cancel" id="site-search-cancel">취소</button>
       </div>
       <a href="/inquiry" class="header-inquiry" aria-label="건의·문의" title="건의·문의"><span aria-hidden="true">✉️</span></a>
     </div>
-    <!-- Tabs -->
     <nav class="nav-tabs" aria-label="주 메뉴">
-      <a href="/accident-rate">📊 재해율</a>
-      <a href="/appointment">📋 선임 진단</a>
-      <a href="/education-type">🎓 안전보건교육</a>
-      <a href="/penalty">🧮 과태료·벌금</a>
-      <a href="/hazard-cycle">🔬 작측·특검</a>
-      <a href="/msds">🧪 MSDS·경고표지</a>
-      <a href="/msds-ledger">📋 화학물질 대장</a>
-      <a href="/inspection">🛠️ 안전인증·검사</a>
-      <a href="/fire-map">🧯 소방 배치도</a>
-      <a href="/hood">📷 후드·플랜지</a>
-      <a href="/law-changes" class="active" aria-current="page">📜 개정법령</a>
-      <a href="/inquiry">✉️ 건의·문의</a>
+      <button type="button" class="nav-all-btn" aria-expanded="false" aria-controls="nav-groups"><span>☰ 전체 도구</span><span class="caret" aria-hidden="true">▾</span></button>
+      <div class="nav-groups" id="nav-groups">
+        <div class="nav-group" data-group="calc">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-calc"><span class="emo" aria-hidden="true">📊</span> 계산 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-calc">
+            <a href="/accident-rate"><span class="emo" aria-hidden="true">📊</span> 재해율 계산</a>
+            <a href="/penalty"><span class="emo" aria-hidden="true">🧮</span> 과태료·벌금</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="edu">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-edu"><span class="emo" aria-hidden="true">📋</span> 선임·교육 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-edu">
+            <a href="/appointment"><span class="emo" aria-hidden="true">📋</span> 선임 진단</a>
+            <a href="/special-education"><span class="emo" aria-hidden="true">🎓</span> 특별교육 39개</a>
+            <a href="/education-type"><span class="emo" aria-hidden="true">📝</span> 교육일지 구분</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="chem">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-chem"><span class="emo" aria-hidden="true">🧪</span> 화학물질 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-chem">
+            <a href="/msds"><span class="emo" aria-hidden="true">🧪</span> MSDS·경고표지</a>
+            <a href="/msds-ledger"><span class="emo" aria-hidden="true">📋</span> 화학물질 대장</a>
+            <a href="/hazard-cycle"><span class="emo" aria-hidden="true">🔬</span> 작측·특검 주기</a>
+          </div>
+        </div>
+        <div class="nav-group" data-group="equip">
+          <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-equip"><span class="emo" aria-hidden="true">🛠️</span> 설비 <span class="caret" aria-hidden="true">▾</span></button>
+          <div class="nav-menu" id="nav-menu-equip">
+            <a href="/inspection"><span class="emo" aria-hidden="true">🛠️</span> 안전인증·검사</a>
+            <a href="/pressure"><span class="emo" aria-hidden="true">🏺</span> 압력용기</a>
+            <a href="/hood"><span class="emo" aria-hidden="true">📷</span> 후드·플랜지</a>
+          </div>
+        </div>
+        <div class="nav-group nav-group-single" data-group="fire">
+          <a href="/fire-map" class="nav-group-btn"><span class="emo" aria-hidden="true">🧯</span> 소방시설 배치도</a>
+        </div>
+        <div class="nav-group nav-group-single on" data-group="law">
+          <a href="/law-changes" class="nav-group-btn active" aria-current="page"><span class="emo" aria-hidden="true">📜</span> 개정법령 비교</a>
+        </div>
+      </div>
     </nav>
   </header>
 
@@ -251,7 +274,8 @@
   <div class="card">
     <div class="card-title">🔎 필터 · 검색</div>
     <div class="filters" id="filters">
-      <button type="button" class="chip on" data-filter="all">전체</button>
+      <button type="button" class="chip on" data-filter="recent">시행 예정 + 최근 6개월</button>
+      <button type="button" class="chip" data-filter="all">전체 보기</button>
       <button type="button" class="chip" data-filter="y2027">2027년 시행</button>
       <button type="button" class="chip" data-filter="y2028">2028년 시행</button>
       <button type="button" class="chip" data-filter="over50">50인 이상</button>
@@ -259,6 +283,7 @@
       <button type="button" class="chip" data-filter="construction">건설업</button>
       <button type="button" class="chip" data-filter="done">최근 시행 완료</button>
     </div>
+    <div class="count" id="filterNote" style="margin-top:6px;font-weight:600;color:var(--slate-400);">기본은 <b>시행 예정</b>과 <b>최근 6개월 안에 시행된</b> 항목만 보여 줍니다. 지난 항목까지 보려면 <b>전체 보기</b>를 누르세요.</div>
     <div class="searchwrap">
       <input type="search" id="q" placeholder="키워드 검색 (예: 위험성평가, 작업중지, 과태료, 공시)">
     </div>
@@ -328,6 +353,69 @@
     </details>
   </div>
 
+  <!-- 근거 법령 · 실무 기준 -->
+  <section id="reference">
+    <div class="card">
+      <div class="card-title">📚 근거 법령과 원문 확인</div>
+      <div class="card-desc">이 페이지에 정리한 개정 항목의 근거가 되는 공포 법률과 조문입니다. 링크는 국가법령정보센터(law.go.kr) 원문으로 연결됩니다.</div>
+      <ul class="guide-list">
+        <li><b>법률 제21374호</b>(2026. 2. 19. 공포) — 위험성평가 절차·근로자 참여·결과 공유(<a href="https://www.law.go.kr/법령/산업안전보건법/제36조" target="_blank" rel="noopener">제36조</a>, 시행규칙 제37조~제37조의4), 안전보건 현황 공시(<a href="https://www.law.go.kr/법령/산업안전보건법/제10조의2" target="_blank" rel="noopener">제10조의2</a>), 명예산업안전감독관(<a href="https://www.law.go.kr/법령/산업안전보건법/제23조" target="_blank" rel="noopener">제23조</a>), 재해원인조사(<a href="https://www.law.go.kr/법령/산업안전보건법/제56조" target="_blank" rel="noopener">제56조</a>), 위험성평가 과태료(<a href="https://www.law.go.kr/법령/산업안전보건법/제175조" target="_blank" rel="noopener">제175조</a>)</li>
+        <li><b>법률 제21853호</b>(2026. 7. 7. 공포) — 외국인근로자 기초안전보건교육(<a href="https://www.law.go.kr/법령/산업안전보건법/제31조의2" target="_blank" rel="noopener">제31조의2</a>), 안전보건교육기관 사칭 금지(<a href="https://www.law.go.kr/법령/산업안전보건법/제33조" target="_blank" rel="noopener">제33조</a>), 금지물질 수입 허가 시 중복 승인 면제(<a href="https://www.law.go.kr/법령/산업안전보건법/제117조" target="_blank" rel="noopener">제117조</a>)</li>
+        <li><b>법률 제22122호</b>(2026. 10. 27. 공포) — 작업중지 요구권(<a href="https://www.law.go.kr/법령/산업안전보건법/제51조" target="_blank" rel="noopener">제51조</a>·<a href="https://www.law.go.kr/법령/산업안전보건법/제52조" target="_blank" rel="noopener">제52조</a>), 시정조치 완료 전 작업 금지(<a href="https://www.law.go.kr/법령/산업안전보건법/제53조" target="_blank" rel="noopener">제53조</a>), 장관 작업중지 명령 확대(<a href="https://www.law.go.kr/법령/산업안전보건법/제55조" target="_blank" rel="noopener">제55조</a>), 과징금(<a href="https://www.law.go.kr/법령/산업안전보건법/제161조의2" target="_blank" rel="noopener">제161조의2</a>), 등록말소 요청(<a href="https://www.law.go.kr/법령/산업안전보건법/제159조" target="_blank" rel="noopener">제159조</a>), 산업안전보건관리비(<a href="https://www.law.go.kr/법령/산업안전보건법/제72조" target="_blank" rel="noopener">제72조</a>), 건설공사 기간 연장(<a href="https://www.law.go.kr/법령/산업안전보건법/제70조" target="_blank" rel="noopener">제70조</a>), 안전한일터위원회·포상금(<a href="https://www.law.go.kr/법령/산업안전보건법/제7조의2" target="_blank" rel="noopener">제7조의2</a>·<a href="https://www.law.go.kr/법령/산업안전보건법/제158조의2" target="_blank" rel="noopener">제158조의2</a>)</li>
+        <li>시행일은 각 법률 <b>부칙</b>에 따릅니다. 과태료 부과기준(시행령 별표 35), 과징금 부과기준, 산업안전보건관리비 대상 업종 등은 대통령령·고용노동부 고시가 정합니다.</li>
+      </ul>
+      <div class="guide-meta">🗓️ 기준일 2026-12-18 · 최종 확인일 2026-12-18 · 법률 제21374호·제21853호·제22122호 및 부칙 · 출처: 국가법령정보센터(law.go.kr)</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧮 적용 시점 판정 순서</div>
+      <ol class="guide-list">
+        <li><b>우리 사업장 규모 확인</b> — 상시근로자 50명(건설업은 공사금액 50억 원) 이상·미만을 먼저 가릅니다. 규모에 따라 같은 개정의 시행일이 갈리는 조항이 있습니다.</li>
+        <li><b>조항별 시행일 확인</b> — 대표 시행일이 아니라 법률 부칙의 조항별 시행일을 봅니다. 예를 들어 법률 제22122호는 대표 시행일 2027. 4. 28.이지만, 제70조(폭염·한파)는 2026. 10. 27., 제72조제5항(산업안전보건관리비)은 2027. 10. 28.부터 시행됩니다.</li>
+        <li><b>의무 시행일과 제재 시행일 분리</b> — 위험성평가 의무는 2026. 6. 1.부터 시행 중이고, 과태료는 50명 이상 2027. 1. 1., 50명 미만 2028. 1. 1.부터 부과됩니다.</li>
+        <li><b>하위법령·고시 확인</b> — 금액·대상 업종처럼 대통령령·고시에 위임된 기준은 확정 발령 후 최신 원문으로 다시 확인합니다.</li>
+        <li><b>사내 반영</b> — 위험성평가 참여·공유 절차, 작업중지 요구 접수 창구, 외국인근로자 채용 시 교육 이수 확인처럼 현장 절차가 바뀌는 항목부터 사내 규정·교육자료를 손봅니다.</li>
+      </ol>
+    </div>
+
+    <div class="card">
+      <div class="card-title">🧾 가상 사업장 예시</div>
+      <div class="card-desc">상시근로자 120명 제조업 사업장(도급·수급 혼재 작업장)을 가정한 적용 예시입니다.</div>
+      <div class="table-responsive">
+        <table class="tbl">
+          <thead><tr><th>개정 항목</th><th>우리 사업장 적용</th><th>지금 할 일</th></tr></thead>
+          <tbody>
+            <tr><td>위험성평가 절차·참여·공유 (<a href="https://www.law.go.kr/법령/산업안전보건법/제36조" target="_blank" rel="noopener">제36조</a>)</td><td><b>2026. 6. 1. 시행 중</b></td><td>최초·정기·수시평가 절차서와 근로자 참여 기록 양식 정비</td></tr>
+            <tr><td>위험성평가 과태료 (<a href="https://www.law.go.kr/법령/산업안전보건법/제175조" target="_blank" rel="noopener">제175조</a>)</td><td>50명 이상 → <b>2027. 1. 1.부터</b></td><td>미실시 최대 1,000만 원 — 시행 전에 평가·공유·기록을 완료</td></tr>
+            <tr><td>외국인근로자 기초안전보건교육 (<a href="https://www.law.go.kr/법령/산업안전보건법/제31조의2" target="_blank" rel="noopener">제31조의2</a>)</td><td><b>2027. 1. 8.부터</b></td><td>채용 절차에 교육 이수증 확인 단계 추가</td></tr>
+            <tr><td>작업중지 요구권·시정조치 (<a href="https://www.law.go.kr/법령/산업안전보건법/제51조" target="_blank" rel="noopener">제51조</a>~<a href="https://www.law.go.kr/법령/산업안전보건법/제53조" target="_blank" rel="noopener">제53조</a>)</td><td><b>2027. 4. 28.부터</b></td><td>요구 접수 창구와 조치 완료 확인 절차 문서화</td></tr>
+            <tr><td>안전보건 현황 공시 (<a href="https://www.law.go.kr/법령/산업안전보건법/제10조의2" target="_blank" rel="noopener">제10조의2</a>)</td><td>500명 이상 대상 → <b>해당 없음</b>(120명)</td><td>도급 관계수급인 사망 현황 등 공시 항목은 참고</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout callout-success">
+        위 <b>필터</b>에서 <b>50인 이상</b>을 고르면 규모 기준이 있는 항목(위험성평가 과태료·공시 등)을 추려 볼 수 있습니다. 기본 목록은 시행 예정 항목과 최근 6개월 안에 시행된 항목만 보여 주며, <b>전체 보기</b>로 지난 항목까지 볼 수 있습니다.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⚠️ 실무에서 자주 틀리는 점</div>
+      <ul class="guide-list">
+        <li><b>공포일·대표 시행일만 봄</b> — 법률마다 조항별 시행일이 다릅니다. 대표 시행일(예: 2027. 4. 28.)보다 먼저 시행되는 조항(제70조 2026. 10. 27.)이나 늦게 시행되는 조항(제72조제5항 2027. 10. 28.)이 있으므로 부칙을 조항 단위로 확인해야 합니다.</li>
+        <li><b>의무 시행일과 과태료 시행일을 혼동</b> — 위험성평가 의무는 2026. 6. 1.부터 시행 중입니다. 과태료 시행일(2027. 1. 1. / 2028. 1. 1.) 전이라고 의무가 없는 것이 아닙니다.</li>
+        <li><b>법률만 보고 하위법령을 확인하지 않음</b> — 과태료 부과기준(시행령 별표 35), 과징금 부과기준, 산업안전보건관리비 대상 업종은 대통령령·고시가 정합니다. 실제 적용 전에 확정된 하위법령·고시를 확인하세요.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="related">
+      <div class="card-title">🔗 관련 도구</div>
+      <div class="related-tools">
+        <a href="/penalty"><b>🧮 과태료·벌금 계산기</b><span>개정 과태료·벌칙을 위반 항목·차수별로 확인</span></a>
+        <a href="/education-type"><b>📝 교육일지 구분</b><span>외국인근로자·채용 시 교육을 일지 어느 구분에 적는지</span></a>
+        <a href="/special-education"><b>🎓 특별교육 39개 작업</b><span>유해·위험작업 투입 전 특별안전보건교육 시간과 과태료</span></a>
+      </div>
+    </div>
+  </section>
 </div>
 
   <footer class="site-footer">
@@ -348,11 +436,12 @@
     <div class="footer-links">
       <a href="/inquiry">건의·문의</a>
       <a href="/privacy">개인정보처리방침</a>
+      <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
     </div>
     <div class="footer-note">본 페이지의 정리는 참고용이며, 적용 여부와 시점은 국가법령정보센터 원문과 관할 고용노동관서의 확인에 따릅니다. © 2026 SafetyTools.</div>
   </footer>
 
-<script src="assets/site.js?v=4.2"></script>
+<script src="assets/site.js?v=4.3"></script>
   <script src="assets/search.js?v=1.4"></script>
 <script>
 (function () {
@@ -641,7 +730,9 @@
   ];
 
   var TODAY = new Date();
-  var state = { filter: 'all', q: '' };
+  var RECENT_FROM = new Date(TODAY.getTime());
+  RECENT_FROM.setMonth(RECENT_FROM.getMonth() - 6);
+  var state = { filter: 'recent', q: '' };
 
   function parseDate(v) {
     var p = v.split('-');
@@ -660,7 +751,10 @@
   }
 
   function matches(item) {
-    if (state.filter !== 'all' && item.tags.indexOf(state.filter) < 0) return false;
+    if (state.filter === 'recent') {
+      /* 기본 필터: 시행 예정(오늘 이후) + 최근 6개월 안에 시행된 항목 */
+      if (parseDate(item.date) < RECENT_FROM) return false;
+    } else if (state.filter !== 'all' && item.tags.indexOf(state.filter) < 0) return false;
     if (state.q) {
       var hay = (item.title + ' ' + item.basis + ' ' + item.before.join(' ') + ' ' + item.after.join(' ') + ' ' + item.point).replace(/<[^>]+>/g, '');
       if (hay.toLowerCase().indexOf(state.q.toLowerCase()) < 0) return false;
@@ -694,7 +788,9 @@
     }
 
     $('list').innerHTML = html;
-    $('count').textContent = '총 ' + ITEMS.length + '건 중 ' + list.length + '건 표시';
+    $('count').textContent = '총 ' + ITEMS.length + '건 중 ' + list.length + '건 표시' + (state.filter === 'recent' ? ' (시행 예정 + 최근 6개월 기준)' : '');
+    var note = $('filterNote');
+    if (note) note.style.display = state.filter === 'recent' ? '' : 'none';
   }
 
   document.querySelectorAll('#filters .chip').forEach(function (btn) {
