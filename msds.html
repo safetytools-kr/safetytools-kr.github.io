@@ -2117,6 +2117,179 @@ function printCanvas(cv, wmm, hmm) {
 }
 
 /* =========================================================
+   GHS 그림문자 배치 — 경고표지·관리요령 공통
+   그림문자는 정사각형 이미지 안의 마름모다(대각선 = 한 변의 98%, 네 귀퉁이 투명).
+   두 줄을 반 칸 엇갈리게 놓으면 아랫줄 마름모가 윗줄 사이 골에 '맞물려'
+   둘째 줄이 높이를 약 0.5S만 더 쓴다(그냥 쌓으면 1S + 간격).
+   배치는 체커보드 격자 (u, v)로 나타낸다: x = u·h, y = v·dy, u+v는 짝수.
+     같은 행 이웃(Δu=2)      : 2h  ≥ F·S + gT      (꼭짓점 사이 gT)
+     같은 열 이웃(Δv=2)      : 2dy ≥ F·S + gT
+     대각 이웃(Δu=±1, Δv=1) : h + dy ≥ F·S + √2·gE  (마주 보는 변 사이 수직 간격 gE)
+   블록 크기: 폭 = uMax·h + S, 높이 = vMax·dy + S
+   ========================================================= */
+const GHS_FILL = 0.98;
+
+// 행별 개수 → 칸 목록. 이웃한 두 행의 시작 위치 홀짝이 같으면 반 칸 밀어 맞물리게 한다.
+function ghsCells(counts) {
+  const maxC = Math.max.apply(null, counts);
+  const cells = [];
+  let prev = null;
+  counts.forEach((c, v) => {
+    let u0 = maxC - c;
+    if (prev !== null && (u0 - prev) % 2 === 0) u0 += 1;
+    for (let i = 0; i < c; i++) cells.push([u0 + 2 * i, v]);
+    prev = u0;
+  });
+  const minU = Math.min.apply(null, cells.map(c => c[0]));
+  return cells.map(c => [c[0] - minU, c[1]]);
+}
+
+// 후보 배치: 한 줄 / 두 줄 맞물림(▽·지그재그·W) / 세 줄 맞물림(4개 이상)
+function ghsPatterns(n) {
+  const list = [[n]];
+  if (n >= 2) list.push([Math.ceil(n / 2), Math.floor(n / 2)]);
+  const three = { 4: [1, 2, 1], 5: [2, 1, 2], 6: [2, 2, 2], 7: [2, 3, 2], 8: [3, 2, 3], 9: [3, 3, 3] }[n];
+  if (three) list.push(three);
+  return list.map(counts => {
+    const cells = ghsCells(counts);
+    const has = (du, dv) => cells.some(a => cells.some(b => b[0] - a[0] === du && b[1] - a[1] === dv));
+    return {
+      counts: counts, cells: cells,
+      u: Math.max.apply(null, cells.map(c => c[0])), v: counts.length - 1,
+      rowPair: has(2, 0), colPair: has(0, 2), diag: has(1, 1) || has(-1, 1)
+    };
+  });
+}
+
+// 배치 하나를 wBox × hBox 안에 넣을 때 가장 큰 한 변 S(≤ cap)와 간격 h·dy
+function ghsFit(p, wBox, hBox, cap, g) {
+  const F = GHS_FILL;
+  const gT = S => g.gtA + g.gtB * S, gE = S => g.geA + g.geB * S;
+  const hLow = S => p.rowPair ? (F * S + gT(S)) / 2 : 0;
+  const dyLow = S => p.colPair ? (F * S + gT(S)) / 2 : 0;
+  const D = S => p.diag ? F * S + Math.SQRT2 * gE(S) : 0;
+  const h0 = S => Math.max(hLow(S), D(S) / 2);                              // 촘촘한 기본 반 피치
+  const hMax = S => p.u ? Math.min((wBox - S) / p.u, h0(S) + (p.v ? g.breathNest : g.breathRow) * S) : 0;
+  const dyMax = S => p.v ? (hBox - S) / p.v : 0;
+  const ok = S => S <= wBox + 1e-9 && S <= hBox + 1e-9 &&
+    (!p.u || (wBox - S) / p.u >= hLow(S) - 1e-9) &&
+    (!p.v || dyMax(S) >= dyLow(S) - 1e-9) &&
+    (!p.diag || hMax(S) + dyMax(S) >= D(S) - 1e-9);
+  let S = Math.min(wBox, hBox, cap);
+  if (!(S > 0.05)) return null;
+  if (!ok(S)) {
+    let lo = 0, hi = S;
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; }
+    S = lo;
+  }
+  if (!(S > 0.05)) return null;
+  // 맞물림은 촘촘한 기본형 → 높이가 모자랄 때만 가로로 벌려 dy를 줄인다. 한 줄은 가로 여유만큼 간격을 넓힌다.
+  let h = p.u ? Math.min(h0(S), (wBox - S) / p.u) : 0;
+  let dy = p.v ? Math.max(dyLow(S), D(S) - h) : 0;
+  if (p.v && dy > dyMax(S)) { dy = dyMax(S); h = Math.max(hLow(S), D(S) - dy); }
+  if (!p.v && p.u) h = hMax(S);
+  return { S: S, h: h, dy: dy, W: p.u * h + S, H: p.v * dy + S };
+}
+
+// n개를 wBox × hBox 안에 가장 크게 넣는 배치. 크기가 0.5% 안으로 같으면 낮은 쪽.
+function ghsBest(n, wBox, hBox, cap, g) {
+  let best = null;
+  ghsPatterns(n).forEach(p => {
+    const f = ghsFit(p, wBox, hBox, cap, g);
+    if (!f) return;
+    const score = f.S * (p.v ? (g.multiBias || 1) : 1);
+    if (!best || score > best.score * 1.005 || (score > best.score * 0.995 && f.H < best.H - 0.01)) {
+      best = { p: p, score: score, S: f.S, h: f.h, dy: f.dy, W: f.W, H: f.H };
+    }
+  });
+  if (!best) return null;
+  const order = best.p.cells.slice().sort((a, b) => a[1] - b[1] || a[0] - b[0]);
+  return {
+    S: best.S, W: best.W, H: best.H, rows: best.p.counts.length, counts: best.p.counts,
+    pos: order.map(c => ({ x: c[0] * best.h, y: c[1] * best.dy }))   // 윗줄부터, 왼쪽부터 = 그림문자 순서
+  };
+}
+
+function ghsDraw(ctx, codes, lay, left, top) {
+  lay.pos.forEach((q, i) => {
+    const img = GHS_IMG[codes[i]];
+    if (img) { try { ctx.drawImage(img, left + q.x, top + q.y, lay.S, lay.S); } catch (e) {} }
+  });
+}
+
+/* 고시 별표: 개별 그림문자 ≥ 인쇄·표찰 규격의 1/40, 최소 0.5㎠.
+   '크기'를 그림 정사각형으로 보면 한 변 √(면적/40), 마름모 면적으로 보면 √(2·면적/40)/F */
+function ghsLegalMin(W, H) {
+  const area = Math.max(W * H / 40, 50);
+  return LABEL_PIC.LEGAL_BY_DIAMOND ? Math.sqrt(2 * area) / GHS_FILL : Math.sqrt(area);
+}
+
+/* 경고표지 그림문자 크기 정책
+   글자 배율 t와 그림문자 한 변 S를 따로 정한다.
+   - 기준 크기 sRef: 1~2개는 기존 상한(cap0) 그대로, 3개 이상은 '그림문자 띠 높이 ≤ cap0 × BAND'
+     안에서 맞물림 배치로 넣을 수 있는 가장 큰 크기(→ 4개 A4 ≈ 58mm).
+   - t를 위에서부터 줄이며, 글자를 그린 뒤 남는 높이에 그림문자를 가장 크게 넣어 보고
+     S ≥ 목표(sRef·t^GAMMA)가 되는 가장 큰 t를 고른다. GAMMA 0.5는 기존 sqrt(t)와 같아서
+     1~2개 결과는 기존과 같다. 남는 높이는 목표의 ABSORB만큼 더 키우는 데 쓴다.
+   - T_SOFT까지 안 맞으면 그림문자를 법정 최소까지 줄이고, 그래도 안 맞으면 글자를 T_HARD까지. */
+const LABEL_PIC = {
+  T_MAX: 1.28, T_STEP: 0.02, T_SOFT: 0.60, T_HARD: 0.50,
+  GAMMA: 0.5,
+  BAND: 1.30,
+  ABSORB: 0.10,
+  PS_WARN_MM: 1.8,          // 예방조치문구가 이보다 작아지면 화면에 알림(약 5pt)
+  LEGAL_BY_DIAMOND: false   // true: 법정 1/40을 마름모 면적으로 보수 해석(A4 39.5mm → 56.5mm)
+};
+const LABEL_GAP = { gtA: 0.8, gtB: 0.07, geA: 0.5, geB: 0.035, breathRow: 0.10, breathNest: 0.10, multiBias: 1 };
+
+function fitLabel(cv, o) {
+  const P = LABEL_PIC, n = o.pictograms.length, W = o.W, H = o.H;
+  const m = Math.max(1.6, Math.min(W, H) * 0.045), pad = Math.min(W, H) * 0.05;
+  const cw = W - 2 * m - 2 * pad;                               // paintLabel과 같은 본문 폭
+  const sLegal = ghsLegalMin(W, H);
+  const avail = t => { const r = paintLabel(cv, o, t, true, 0, null); return r.limit + 0.5 - r.endY; };
+  const done = (t, lay) => {
+    const r = paintLabel(cv, o, t, true, 0, lay);
+    const warn = [];
+    if (lay && lay.S < sLegal - 0.05) warn.push('그림문자 ' + lay.S.toFixed(1) + 'mm < 법정 최소 ' + sLegal.toFixed(1) + 'mm');
+    if (r.endY > r.limit + 0.6) warn.push('내용이 표지에 다 들어가지 않음(더 큰 규격 권장)');
+    if (!o.small) {
+      const ps = Math.min(W * 0.0222, H * 0.028) * t;
+      if (ps < P.PS_WARN_MM) warn.push('예방조치문구 글자 ' + ps.toFixed(1) + 'mm(약 ' + Math.round(ps / 0.3528) + 'pt)');
+    }
+    return { t: t, pic: lay, offset: Math.max(0, Math.min((r.limit - r.endY) / 2, H * 0.12)), endY: r.endY, limit: r.limit, warn: warn };
+  };
+  if (!n) {
+    let t = P.T_MAX;
+    for (; t > P.T_HARD + 1e-9; t -= P.T_STEP) if (avail(t) >= 0) break;
+    return done(Math.max(t, P.T_HARD), null);
+  }
+  const cap0 = o.small ? Math.min(cw * 0.92, H * 0.40) : Math.min(W * 0.30, H * 0.23);   // 기존 1~2개 상한
+  const capHard = cap0 * Math.sqrt(P.T_MAX);
+  const ref = ghsBest(n, cw, cap0 * P.BAND, cap0, LABEL_GAP);
+  const sRef = ref ? ref.S : sLegal;
+  const goal = t => Math.max(sLegal, sRef * Math.pow(t, P.GAMMA));
+  let t, lay;
+  // ① 글자·그림문자를 함께 줄이는 구간
+  for (t = P.T_MAX; t > P.T_SOFT - 1e-9; t -= P.T_STEP) {
+    const g = goal(t);
+    lay = ghsBest(n, cw, avail(t), Math.min(capHard, g * (1 + P.ABSORB)), LABEL_GAP);
+    if (lay && lay.S >= g - 0.05) return done(t, lay);
+  }
+  // ② 글자는 T_SOFT에 두고 그림문자만 법정 최소까지
+  t = P.T_SOFT;
+  lay = ghsBest(n, cw, avail(t), goal(t), LABEL_GAP);
+  if (lay && lay.S >= sLegal - 0.05) return done(t, lay);
+  // ③ 그림문자는 법정 최소 근처, 글자만 T_HARD까지
+  for (t = P.T_SOFT - P.T_STEP; t > P.T_HARD - 1e-9; t -= P.T_STEP) {
+    lay = ghsBest(n, cw, avail(t), goal(t), LABEL_GAP);
+    if (lay && lay.S >= sLegal - 0.05) return done(t, lay);
+  }
+  // ④ 그래도 넘치면 법정 최소(폭이 안 되면 들어가는 최대)로 그리고 경고
+  return done(P.T_HARD, ghsBest(n, cw, 1e4, sLegal, LABEL_GAP));
+}
+
+/* =========================================================
    경고표지 그리기 (시행규칙 제170조 기재항목·고시 별표 3 규격)
    ========================================================= */
 function labelData() {
@@ -2143,21 +2316,17 @@ async function drawLabel() {
   if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
   const o = labelData();
   const cv = $('labelCanvas');
-  let t = 1.28, endY = 0, limit = 0;
-  for (; t > 0.6; t -= 0.04) {
-    const r = paintLabel(cv, o, t, true, 0);
-    endY = r.endY; limit = r.limit;
-    if (endY <= limit + 0.5) break;
-  }
-  const offset = Math.max(0, Math.min((limit - endY) / 2, o.H * 0.12));
-  const fin = paintLabel(cv, o, t, false, offset);
-  if (o.H - (fin.endY || endY) >= 3) drawMark(cv, o);
+  const fit = fitLabel(cv, o);
+  const fin = paintLabel(cv, o, fit.t, false, fit.offset, fit.pic);
+  if (o.H - (fin.endY || fit.endY) >= 3) drawMark(cv, o);
   $('labelPreview').style.display = 'block';
   S.labelShown = true;
-  $('labelMeta').textContent = o.W + ' × ' + o.H + ' mm · ' + o.dpi + ' dpi' + (o.small ? ' · 소분용기용' : '') + ' · 자동 맞춤 ' + Math.round(t * 100) + '%';
+  $('labelMeta').textContent = o.W + ' × ' + o.H + ' mm · ' + o.dpi + ' dpi' + (o.small ? ' · 소분용기용' : '') + ' · 자동 맞춤 ' + Math.round(fit.t * 100) + '%'
+    + (fit.pic ? ' · 그림문자 ' + fit.pic.S.toFixed(1) + 'mm(법정 ' + ghsLegalMin(o.W, o.H).toFixed(1) + 'mm 이상)' : '')
+    + (fit.warn.length ? ' · ⚠ ' + fit.warn.join(' · ') : '');
 }
 
-function paintLabel(cv, o, t, dry, offset) {
+function paintLabel(cv, o, t, dry, offset, pic) {
   const k = o.dpi / 25.4;
   cv.width = Math.round(o.W * k);
   cv.height = Math.round(o.H * k);
@@ -2222,35 +2391,13 @@ function paintLabel(cv, o, t, dry, offset) {
     y += Math.max(1, H * 0.014);
   }
 
-  /* 그림문자 */
+  /* 그림문자 — 크기·배치는 fitLabel()이 정해 pic으로 넘긴다(pic이 없으면 자리를 비워 둔 채 글자 높이만 잰다) */
   if (o.pictograms.length) {
-    const n = o.pictograms.length;
-    let rows;
-    if (n <= 3) rows = [n];
-    else { const top = Math.ceil(n / 2); rows = [top, n - top]; }
-    const cols = Math.max.apply(null, rows);
-    // 지그재그(두 줄의 칸 수가 같을 때)는 반칸 폭을 더 잡아 칸을 줄여야 테두리 밖으로 넘치지 않는다
-    const zigzag = rows.length > 1 && rows[0] === rows[1] && !o.small;
-    const cell = cw / (cols + (zigzag ? 0.5 : 0));
-    const cap = o.small
-      ? Math.min(cw * 0.92, H * 0.40)
-      : (n <= 2 ? Math.min(W * 0.30, H * 0.23) : Math.min(W * 0.24, H * 0.19));
-    const size = Math.min(cell * 0.94, cap) * Math.sqrt(t);
-    const rowGap = Math.max(1.2, size * 0.10);
-    rows.forEach((cnt, ri) => {
-      if (cnt <= 0) return;
-      const rowW = cnt * cell;
-      let sx = W / 2 - rowW / 2;
-      if (zigzag) sx += (ri === 0 ? -0.25 : 0.25) * cell; // 지그재그(양쪽 모두 칸 안)
-      for (let i = 0; i < cnt; i++) {
-        const code = o.pictograms[ri === 0 ? i : rows[0] + i];
-        const img = GHS_IMG[code];
-        const px = sx + i * cell + (cell - size) / 2;
-        const py = y + ri * (size + rowGap);
-        if (img && !dry) { try { ctx.drawImage(img, px, py, size, size); } catch (e) {} }
-      }
-    });
-    y += rows.length * size + (rows.length - 1) * rowGap + Math.max(1.8, H * 0.012);
+    if (pic) {
+      if (!dry) ghsDraw(ctx, o.pictograms, pic, x0 + (cw - pic.W) / 2, y);
+      y += pic.H;
+    }
+    y += Math.max(1.8, H * 0.012);
   }
 
   /* 신호어 */
@@ -2364,6 +2511,18 @@ async function drawNotice() {
   S.noticeShown = true;
   $('noticeMeta').textContent = 'A4 210 × 297 mm · 300 dpi';
 }
+
+/* 관리요령 1번(유해성·위험성 분류) 그림문자 정책
+   FLOOR: 개수별 최소 한 변(mm, ×clamp(s,0.75,1.2)) — 1~3개는 기존 basePic와 같다
+   MAX  : 개수별 최대 한 변(mm, ×min(1.25,s))
+   1번 섹션 높이 예산 = max(바닥 크기 배치 높이, 그때의 왼쪽 카드 높이). 그림문자는 이 예산 안에서만 키우므로
+   그림문자를 키워도 섹션이 높아져 전체 배율 s가 떨어지는 일은 없다. */
+const NOTICE_PIC = {
+  FLOOR: [0, 38, 33, 28, 24, 22, 20, 20, 18, 18],
+  MAX: [0, 44, 44, 44, 40, 38, 36, 34, 32, 32],
+  COL_MIN: 0.20, COL_MAX: 0.48
+};
+const NOTICE_GAP = { gtA: 1.0, gtB: 0.06, geA: 0.6, geB: 0.03, breathRow: 0, breathNest: 0.08, multiBias: 1.03 };
 
 function layoutNotice(cv, o, s, dry, extraY) {
   const W = 210, H = 297, M = 9.0;
@@ -2500,55 +2659,45 @@ function layoutNotice(cv, o, s, dry, extraY) {
     }
   }
 
-  /* 1. 유해성·위험성 분류 */
+  /* 1. 유해성·위험성 분류 — 왼쪽 분류 카드 + 오른쪽 그림문자(NOTICE_PIC 참고) */
   head('1. 유해성·위험성 분류');
   const s1y = y;
   const nPic = o.pictograms.length;
-  const picGap = 2.8 * Math.min(1.2, s);
-  let picRows = [];
-  if (nPic) {
-    const r = nPic <= 3 ? 1 : Math.ceil(nPic / 4);
-    const base = Math.floor(nPic / r), rem = nPic % r;
-    for (let i = 0; i < r; i++) picRows.push(base + (i < rem ? 1 : 0));
-  }
-  const maxPicCols = picRows.length ? Math.max.apply(null, picRows) : 0;
-  const maxPicRows = picRows.length || 0;
-  const picReserveW = nPic ? Math.min(CW * 0.48, maxPicCols === 1 ? 46 * Math.min(1.2, s) : (maxPicCols === 2 ? 82 * Math.min(1.2, s) : 92 * Math.min(1.2, s))) : 0;
-  const hazardTextW = picReserveW ? CW - picReserveW - 5 * Math.min(1.15, s) : CW;
-
   const hazSize = 4.05 * s;
   const hazLineH = hazSize * 1.34;
   const hazPadY = 1.4 * Math.min(1.15, s);
   const hazBaseGap = hazSize * 0.36;
-  const hazLinesAll = [];
-  if (o.hazardClass.length) {
-    o.hazardClass.forEach(c => {
-      setFont(ctx, hazSize, 700);
-      hazLinesAll.push(wrapText(ctx, c, hazardTextW - 8.0));
-    });
-  }
-  const hazCardHeights = hazLinesAll.map(lines => hazPadY * 2 + (lines.length - 1) * hazLineH + hazSize * 0.82);
-  let s1LeftH = 0;
-  if (hazLinesAll.length) {
-    s1LeftH = hazCardHeights.reduce((a, b) => a + b, 0) + Math.max(0, hazLinesAll.length - 1) * hazBaseGap;
-  } else {
-    s1LeftH = 3.7 * s * 1.48;
-  }
-
-  let picBlockH = 0;
-  let picSize = 0;
-  let picRowW = [];
+  const picColGap = 5 * Math.min(1.15, s);
+  const measureHaz = textW => {
+    const lines = o.hazardClass.map(c => { setFont(ctx, hazSize, 700); return wrapText(ctx, c, textW - 8.0); });
+    const heights = lines.map(ls => hazPadY * 2 + (ls.length - 1) * hazLineH + hazSize * 0.82);
+    const total = lines.length ? heights.reduce((a, b) => a + b, 0) + Math.max(0, lines.length - 1) * hazBaseGap : 3.7 * s * 1.48;
+    return { lines: lines, heights: heights, total: total };
+  };
+  let picLay = null;
   if (nPic) {
-    const scaleClamp = Math.min(1.2, Math.max(0.75, s));
-    const basePic = (nPic === 1 ? 38 : (nPic === 2 ? 33 : (nPic <= 3 ? 28 : 22))) * scaleClamp;
-    const maxPic = (nPic <= 3 ? 44 : 32) * Math.min(1.25, s);
-    const maxByW = (picReserveW - (maxPicCols - 1) * picGap) / maxPicCols;
-    const byTextH = (s1LeftH - (maxPicRows - 1) * picGap) / maxPicRows;
-    picSize = Math.max(basePic, Math.min(maxPic, maxByW, Math.max(basePic, byTextH)));
-    picSize = Math.min(picSize, maxByW);
-    picRowW = picRows.map(cnt => cnt * picSize + (cnt - 1) * picGap);
-    picBlockH = maxPicRows * picSize + (maxPicRows - 1) * picGap;
+    const NP = NOTICE_PIC, i = Math.min(nPic, 9);
+    const sFloor = NP.FLOOR[i] * Math.min(1.2, Math.max(0.75, s));
+    const sMax = Math.max(sFloor, NP.MAX[i] * Math.min(1.25, s));
+    // ① 바닥 크기를 가장 낮게 담는 배치 → 1번 섹션 높이 예산(이보다 높아지지 않게 키운다)
+    const floorLay = ghsBest(nPic, CW * NP.COL_MAX, 1e4, sFloor, Object.assign({}, NOTICE_GAP, { multiBias: 1 }));
+    const budget = Math.max(measureHaz(CW - floorLay.W - picColGap).total, floorLay.H);
+    picLay = floorLay;
+    // ② 오른쪽 열을 넓혀 가며, 좁아진 왼쪽 카드가 예산을 넘지 않는 한 그림문자를 가장 크게
+    const widths = [floorLay.W];
+    for (let f = NP.COL_MIN; f <= NP.COL_MAX + 1e-9; f += 0.04) if (CW * f > floorLay.W + 0.5) widths.push(CW * f);
+    for (const w of widths) {
+      if (measureHaz(CW - w - picColGap).total > budget + 0.01) break;
+      const lay = ghsBest(nPic, w, budget, sMax, NOTICE_GAP);
+      if (lay && lay.S > picLay.S + 0.05) picLay = lay;
+    }
   }
+  const hazardTextW = picLay ? CW - picLay.W - picColGap : CW;
+  const haz = measureHaz(hazardTextW);
+  const hazLinesAll = o.hazardClass.length ? haz.lines : [];
+  const hazCardHeights = haz.heights;
+  const s1LeftH = haz.total;
+  const picBlockH = picLay ? picLay.H : 0;
   const s1H = Math.max(s1LeftH, picBlockH);
   const picOffsetY = s1H > picBlockH ? (s1H - picBlockH) / 2 : 0;
 
@@ -2579,16 +2728,7 @@ function layoutNotice(cv, o, s, dry, extraY) {
     y += s1H > s1LeftH ? (s1H - s1LeftH) / 2 : 0;
     para('원문에 분류 정보가 없습니다.', 3.7 * s, 500, '#64748b');
   }
-  if (nPic && !dry) {
-    let idx = 0;
-    picRows.forEach((cnt, ri) => {
-      const sx = X + CW - picRowW[ri];
-      for (let i = 0; i < cnt; i++) {
-        const img = GHS_IMG[o.pictograms[idx++]];
-        if (img) { try { ctx.drawImage(img, sx + i * (picSize + picGap), s1y + picOffsetY + ri * (picSize + picGap), picSize, picSize); } catch (e) {} }
-      }
-    });
-  }
+  if (picLay && !dry) ghsDraw(ctx, o.pictograms, picLay, X + CW - picLay.W, s1y + picOffsetY);
   y = s1y + s1H + 2.0 + secGap;
 
   /* 2. 취급 시 주의사항 */
