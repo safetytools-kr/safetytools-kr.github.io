@@ -103,7 +103,24 @@
       transition: border-color .15s, background .15s, box-shadow .15s;
     }
     .inp:focus { outline: none; background: white; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(16,185,129,.15); }
+    .inp.invalid, .inp.invalid:focus { border-color: var(--red); background: var(--red-light); box-shadow: 0 0 0 3px rgba(220,38,38,.12); }
     select.inp { font-weight: 600; font-size: 14px; padding-right: 8px; }
+    .date-wrap { position: relative; display: flex; align-items: stretch; }
+    .date-wrap .inp { flex: 1 1 auto; min-width: 0; padding-right: 44px; letter-spacing: .02em; }
+    .date-btn {
+      position: absolute; top: 50%; right: 5px; transform: translateY(-50%);
+      width: 34px; height: 34px; display: grid; place-items: center; cursor: pointer;
+      border: 1px solid var(--slate-200); border-radius: 8px; background: white;
+      font-size: 16px; line-height: 1; padding: 0;
+    }
+    .date-btn:hover { border-color: var(--primary); background: var(--primary-light); }
+    .date-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
+    .date-native {
+      position: absolute; right: 5px; top: 50%; width: 1px; height: 1px;
+      margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none;
+    }
+    .date-msg { margin-top: 5px; font-size: 11.5px; font-weight: 700; color: #b91c1c; line-height: 1.4; }
+    .date-msg:empty { display: none; }
     .row { display: flex; gap: 8px; align-items: stretch; }
     .row .inp { flex: 1 1 auto; min-width: 0; }
     .row .suffix { flex: 0 0 auto; display: grid; place-items: center; font-size: 12.5px; font-weight: 700; color: var(--slate-500); background: var(--slate-100); border: 1px solid var(--slate-200); border-radius: 10px; padding: 0 10px; }
@@ -369,13 +386,24 @@
     <div class="date-grid">
       <div class="field">
         <label class="lbl" for="installDate"><span id="installLabel">사업장 설치 완료일</span></label>
-        <input class="inp" id="installDate" type="date">
+        <div class="date-wrap">
+          <input class="inp" id="installDate" type="text" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD (숫자 8자리)" autocomplete="off" aria-describedby="installDateMsg">
+          <button type="button" class="date-btn" id="installDateBtn" aria-label="달력에서 설치일 고르기" title="달력에서 고르기">📅</button>
+          <input class="date-native" id="installDatePicker" type="date" tabindex="-1" aria-label="달력 날짜 선택">
+        </div>
+        <div class="date-msg" id="installDateMsg" role="alert"></div>
       </div>
       <div class="field">
         <label class="lbl" for="lastDate">최근 안전검사일 <small>(합격일)</small></label>
-        <input class="inp" id="lastDate" type="date">
+        <div class="date-wrap">
+          <input class="inp" id="lastDate" type="text" inputmode="numeric" maxlength="10" placeholder="YYYY-MM-DD (숫자 8자리)" autocomplete="off" aria-describedby="lastDateMsg">
+          <button type="button" class="date-btn" id="lastDateBtn" aria-label="달력에서 최근 안전검사일 고르기" title="달력에서 고르기">📅</button>
+          <input class="date-native" id="lastDatePicker" type="date" tabindex="-1" aria-label="달력 날짜 선택">
+        </div>
+        <div class="date-msg" id="lastDateMsg" role="alert"></div>
       </div>
     </div>
+    <div class="muted" style="margin-top:8px; line-height:1.6;">날짜 칸을 누르고 숫자 8자리(예: <b>20240501</b>)를 이어서 치면 <b>2024-05-01</b>처럼 자동으로 하이픈이 들어갑니다. 오른쪽 📅 버튼을 누르면 달력에서 고를 수도 있습니다.</div>
     <div class="btn-row">
       <button type="button" class="btn" data-preset="press">예시: 프레스</button>
       <button type="button" class="btn" data-preset="crane">예시: 5톤 크레인</button>
@@ -597,11 +625,113 @@
   function addMonths(d, m) { var x = new Date(d.getTime()); x.setMonth(x.getMonth() + m); return x; }
   function parseDate(v) {
     if (!v) return null;
-    var p = v.split('-');
-    if (p.length !== 3) return null;
-    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-    return isNaN(d.getTime()) ? null : d;
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v).trim());
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]), day = Number(m[3]);
+    var d = new Date(y, mo - 1, day);
+    /* 존재하지 않는 날짜(2024-02-31, 2024-13-01 등)가 자동 보정되지 않게 원래 값과 되돌려 확인 */
+    if (d.getFullYear() !== y || d.getMonth() !== mo - 1 || d.getDate() !== day) return null;
+    return d;
   }
+
+  /* 날짜 입력: 숫자 8자리 → YYYY-MM-DD 자동 포맷 + 달력 선택 연동 */
+  var DATE_PICKERS = { installDate: 'installDatePicker', lastDate: 'lastDatePicker' };
+  function onlyDateDigits(s) { return String(s || '').replace(/\D/g, '').slice(0, 8); }
+  function formatDateDigits(d) {
+    if (d.length <= 4) return d;
+    if (d.length <= 6) return d.slice(0, 4) + '-' + d.slice(4);
+    return d.slice(0, 4) + '-' + d.slice(4, 6) + '-' + d.slice(6, 8);
+  }
+  function caretAfterDigits(formatted, n) {
+    if (n <= 0) return 0;
+    var seen = 0;
+    for (var i = 0; i < formatted.length; i++) {
+      if (/\d/.test(formatted.charAt(i))) {
+        seen++;
+        if (seen === n) return i + 1;
+      }
+    }
+    return formatted.length;
+  }
+  function dateErrorFor(digits) {
+    if (digits.length !== 8) return '';
+    if (!parseDate(formatDateDigits(digits))) return '존재하지 않는 날짜입니다. 월·일을 다시 확인하세요.';
+    return '';
+  }
+  function syncDatePicker(id) {
+    var el = $(id), pick = $(DATE_PICKERS[id]);
+    if (!el || !pick) return;
+    pick.value = parseDate(el.value) ? el.value : '';
+  }
+  function setDateStatus(id, err) {
+    var el = $(id), msg = $(id + 'Msg');
+    if (el) el.classList.toggle('invalid', !!err);
+    if (msg) msg.textContent = err || '';
+  }
+  function setDateField(id, value) {
+    var el = $(id);
+    if (!el) return;
+    var digits = onlyDateDigits(value);
+    el.value = formatDateDigits(digits);
+    setDateStatus(id, dateErrorFor(digits));
+    syncDatePicker(id);
+  }
+  function formatDateInput(id, caretHint) {
+    var el = $(id);
+    if (!el) return;
+    var digits = onlyDateDigits(el.value);
+    var next = formatDateDigits(digits);
+    if (el.value !== next) {
+      el.value = next;
+      if (document.activeElement === el) {
+        var pos = caretAfterDigits(next, caretHint == null ? digits.length : caretHint);
+        try { el.setSelectionRange(pos, pos); } catch (e) {}
+      }
+    }
+    setDateStatus(id, dateErrorFor(digits));
+    syncDatePicker(id);
+    render();
+  }
+  function openDatePicker(id) {
+    var el = $(id), pick = $(DATE_PICKERS[id]);
+    if (!pick) return;
+    pick.value = (el && parseDate(el.value)) ? el.value : '';
+    try {
+      if (typeof pick.showPicker === 'function') { pick.showPicker(); return; }
+    } catch (e) {}
+    try { pick.focus(); pick.click(); } catch (e) {}
+  }
+  Object.keys(DATE_PICKERS).forEach(function (id) {
+    var el = $(id), pick = $(DATE_PICKERS[id]), btn = $(id + 'Btn');
+    if (!el || !pick) return;
+    el.addEventListener('input', function () {
+      var raw = el.value;
+      var caret = (typeof el.selectionStart === 'number') ? el.selectionStart : raw.length;
+      var before = onlyDateDigits(raw.slice(0, caret)).length;
+      formatDateInput(id, before);
+    });
+    el.addEventListener('keydown', function (e) {
+      /* 하이픈 바로 뒤에서 백스페이스: 하이픈만 지우면 아무 일도 안 일어나므로 하이픈 앞 숫자까지 함께 지운다 */
+      if (e.key === 'Backspace' && el.selectionStart === el.selectionEnd && el.selectionStart > 0 && el.value.charAt(el.selectionStart - 1) === '-') {
+        e.preventDefault();
+        var pos = el.selectionStart;
+        el.value = el.value.slice(0, pos - 2) + el.value.slice(pos);
+        formatDateInput(id, onlyDateDigits(el.value.slice(0, pos - 2)).length);
+      }
+    });
+    el.addEventListener('paste', function (e) {
+      var txt = (e.clipboardData || window.clipboardData) ? (e.clipboardData || window.clipboardData).getData('text') : '';
+      if (!txt) return;
+      e.preventDefault();
+      setDateField(id, txt);
+      render();
+    });
+    pick.addEventListener('change', function () {
+      setDateField(id, pick.value);
+      render();
+    });
+    if (btn) btn.addEventListener('click', function () { openDatePicker(id); });
+  });
   function daysBetween(a, b) { return Math.round((b.getTime() - a.getTime()) / 86400000); }
 
   function show(id, on) { var el = $(id); if (el) el.style.display = on ? '' : 'none'; }
@@ -875,7 +1005,7 @@
 
   /* 이벤트 */
   $('machine').addEventListener('change', function () { render(); });
-  ['craneTon', 'injectKn', 'installDate', 'lastDate'].forEach(function (id) {
+  ['craneTon', 'injectKn'].forEach(function (id) {
     $(id).addEventListener('input', render);
     $(id).addEventListener('change', render);
   });
@@ -897,7 +1027,7 @@
       if (key === 'reset') {
         $('machine').value = 'press';
         $('craneTon').value = ''; $('injectKn').value = '';
-        $('installDate').value = ''; $('lastDate').value = '';
+        setDateField('installDate', ''); setDateField('lastDate', '');
         document.querySelectorAll('#condBox input[type=checkbox]').forEach(function (i) { i.checked = false; });
         render();
         $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -908,8 +1038,8 @@
       $('machine').value = p.machine;
       $('craneTon').value = p.craneTon;
       $('injectKn').value = p.injectKn;
-      $('installDate').value = p.install;
-      $('lastDate').value = p.last;
+      setDateField('installDate', p.install);
+      setDateField('lastDate', p.last);
       document.querySelectorAll('#condBox input[type=checkbox]').forEach(function (i) { i.checked = p.chk.indexOf(i.id) >= 0; });
       render();
       $('resultCard').scrollIntoView({ behavior: 'smooth', block: 'start' });
