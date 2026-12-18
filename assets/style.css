@@ -1029,6 +1029,38 @@ th {
   font-variant-numeric: tabular-nums;
 }
 
+/* 방문자 숫자 슬롯 롤링 — site.js 가 숫자를 자릿수 슬롯(.roll-slot)으로 그리고
+   .roll-track 을 --pos 칸만큼 위로 굴린다. 한 칸 높이는 .visitor-pill line-height(1.35)와 같다. */
+.visitor-pill b.roll-num {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1.35;
+  overflow: hidden;
+}
+.roll-slot {
+  display: inline-block;
+  height: 1.35em;
+  line-height: 1.35em;
+  overflow: hidden;
+  text-align: center;
+  vertical-align: top;
+}
+.roll-track {
+  display: block;
+  will-change: transform;
+  transform: translateY(calc(var(--pos, 0) * -1.35em));
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.roll-track > span {
+  display: block;
+  height: 1.35em;
+  line-height: 1.35em;
+}
+.roll-sep { display: inline-block; line-height: 1.35; }
+@media (prefers-reduced-motion: reduce) {
+  .roll-track { transition: none !important; }
+}
+
 .visitor-pill[hidden] { display: none !important; }
 
 /* 검색 */
