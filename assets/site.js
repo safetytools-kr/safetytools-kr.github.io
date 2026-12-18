@@ -115,6 +115,23 @@
     return 'st_visit_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
   }
 
+  /* 내부 트래픽 제외 가드 — GA4 스크립트와 같은 규칙·같은 저장소 키(st_notrack)를 쓴다.
+     주소에 ?my=1 을 붙이면 이 브라우저는 제외 플래그를 저장하고(?my=0 이면 해제),
+     자동화 브라우저(navigator.webdriver)도 제외한다.
+     제외된 브라우저는 방문자 카운터에 POST hit 을 보내지 않고 오늘 숫자만 읽어 표시한다. */
+  function isExcluded() {
+    var no = (navigator.webdriver === true);
+    try {
+      var m = location.search.match(/[?&]my=([01])/);
+      if (m) {
+        if (m[1] === '1') localStorage.setItem('st_notrack', '1');
+        else localStorage.removeItem('st_notrack');
+      }
+      if (localStorage.getItem('st_notrack') === '1') no = true;
+    } catch (e) {}
+    return no;
+  }
+
   /* 같은 브라우저에서는 하루 한 번만 집계되도록 localStorage를 쓰고, 지난 날짜 키는 정리한다 */
   function countKey() {
     try {
@@ -192,13 +209,16 @@
     if (!$('today-visitors')) return;
     var store = countKey();
     var counted = store.get() === '1';
-    var p = counted
-      ? req(API + '?action=today')
+    var excluded = isExcluded();
+    /* my=1(내부·검증 접속)이거나 오늘 이미 집계된 브라우저면 hit 없이 오늘 숫자만 읽는다 */
+    var skipHit = excluded || counted;
+    var p = skipHit
+      ? req(API + '?action=today&t=' + Date.now())
       : req(API, { type: 'hit' });
     p.then(function (res) {
       if (!res || !res.ok) { hide(); return; }
       if (typeof res.count === 'number' || typeof res.total === 'number') {
-        if (!counted) { store.set(); }
+        if (!skipHit) { store.set(); }
         showCounts(res.count, res.total);
       } else {
         hide();
