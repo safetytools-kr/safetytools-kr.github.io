@@ -51,7 +51,7 @@
     .img-drop-text { font-size: 12.5px; color: var(--slate-600); line-height: 1.6; }
     .img-drop-text b { font-size: 13px; color: var(--slate-700); }
     .img-drop-text kbd { font-family: inherit; font-size: 11px; border: 1px solid var(--slate-300); border-radius: 4px; padding: 0 4px; background: #fff; }
-    .img-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .img-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; max-width: 520px; }
     .img-list[hidden] { display: none; }
     .img-item { position: relative; border: 1px solid var(--slate-200); border-radius: 10px; overflow: hidden; background: #fff; }
     .img-item img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
@@ -308,6 +308,7 @@
       x.textContent = '×';
       x.addEventListener('click', function () {
         files.splice(idx, 1);
+        imgWarn = '';            // 지우면 자리가 나므로 '최대 3장' 경고는 지운다
         renderList();
       });
       item.appendChild(pic);
