@@ -24,7 +24,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  var VERSION = '1.1.0';
+  var VERSION = '1.2.0';
 
   var LEVELS = {
     ok: { code: 'ok', glyph: '●', label: '해당' },
@@ -430,7 +430,7 @@
     if (form === 'paste' || form === 'solid') {
       var dustish = all.filter(function (x) { return x.flags && x.flags.dust; });
       if (dustish.length) {
-        warnings.push('성상이 ' + ctx.formLabel + ' 상태라 지금은 분진이 흩날리지 않는 것으로 보았습니다. 경화 후 연마·절단·분쇄하면 분진이 발생하니 질문 칩으로 확인하세요.');
+        warnings.push('성상이 ' + ctx.formLabel + ' 상태라 지금은 분진이 흩날리지 않는 것으로 보았습니다. 경화 후 연마·절단·분쇄하면 분진이 발생하니 「취급 방식」에서 확인하세요.');
       }
     }
     if (ctx.usageIds.indexOf('hydraulic') > -1 && ctx.metalCutting !== true) {
@@ -798,14 +798,14 @@
     }
     var measText = {
       ok: '작업환경측정 대상입니다(별표 21). 최초 30일 이내, 이후 반기 1회 이상 — 노출기준 초과 시 3개월, 조건 충족 시 연 1회.',
-      cond: '작업환경측정 대상 여부가 조건에 따라 달라집니다. 아래 질문 칩으로 사용 형태를 확인하세요.',
+      cond: '작업환경측정 대상 여부가 조건에 따라 달라집니다. 「취급 방식」에서 사용 형태를 확인하세요.',
       excl: '지금 확인된 사용 형태에서는 작업환경측정 대상에서 제외할 수 있습니다(근거를 성분별로 확인).',
       unk: '성분이 공개되지 않아 판정할 수 없습니다. 공급자에게 성분 공개를 요청하세요.',
       none: '구성성분 중 별표 21 대상 물질이 없습니다.'
     }[meas.level];
     var specText = {
       ok: '특수건강진단 대상입니다(별표 22). 배치전 건강진단 후 별표 23 시기·주기로 실시합니다.',
-      cond: '특수건강진단 대상 여부가 조건에 따라 달라집니다.',
+      cond: '특수건강진단 대상 여부가 조건에 따라 달라집니다. 「취급 방식」을 확인하세요.',
       excl: '지금 확인된 사용 형태에서는 특수건강진단 대상 업무가 아닌 것으로 보입니다.',
       unk: '성분 미공개로 판정할 수 없습니다.',
       none: '구성성분 중 별표 22 대상 물질이 없습니다.'
