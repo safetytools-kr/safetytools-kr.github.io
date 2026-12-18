@@ -2235,7 +2235,8 @@ function ghsLegalMin(W, H) {
 const LABEL_PIC = {
   T_MAX: 1.28, T_STEP: 0.02, T_SOFT: 0.60, T_HARD: 0.50,
   GAMMA: 0.5,
-  BAND: 1.30,
+  BAND: 1.30, BAND_HI: 1.55, T_LO: 0.72, T_HI: 0.90,   // t ≥ T_HI에서 BAND_HI, t ≤ T_LO에서 BAND(긴 문구 보호)
+  PAD: 0.04,                // 테두리 안쪽 여백 = min(W,H)×PAD (기존 0.05)
   ABSORB: 0.10,
   PS_WARN_MM: 1.8,          // 예방조치문구가 이보다 작아지면 화면에 알림(약 5pt)
   LEGAL_BY_DIAMOND: false   // true: 법정 1/40을 마름모 면적으로 보수 해석(A4 39.5mm → 56.5mm)
@@ -2244,7 +2245,7 @@ const LABEL_GAP = { gtA: 0.8, gtB: 0.07, geA: 0.5, geB: 0.035, breathRow: 0.10, 
 
 function fitLabel(cv, o) {
   const P = LABEL_PIC, n = o.pictograms.length, W = o.W, H = o.H;
-  const m = Math.max(1.6, Math.min(W, H) * 0.045), pad = Math.min(W, H) * 0.05;
+  const m = Math.max(1.6, Math.min(W, H) * 0.045), pad = Math.max(1.2, Math.min(W, H) * P.PAD);
   const cw = W - 2 * m - 2 * pad;                               // paintLabel과 같은 본문 폭
   const sLegal = ghsLegalMin(W, H);
   const avail = t => { const r = paintLabel(cv, o, t, true, 0, null); return r.limit + 0.5 - r.endY; };
@@ -2266,9 +2267,13 @@ function fitLabel(cv, o) {
   }
   const cap0 = o.small ? Math.min(cw * 0.92, H * 0.40) : Math.min(W * 0.30, H * 0.23);   // 기존 1~2개 상한
   const capHard = cap0 * Math.sqrt(P.T_MAX);
-  const ref = ghsBest(n, cw, cap0 * P.BAND, cap0, LABEL_GAP);
-  const sRef = ref ? ref.S : sLegal;
-  const goal = t => Math.max(sLegal, sRef * Math.pow(t, P.GAMMA));
+  const refLo = ghsBest(n, cw, cap0 * P.BAND, cap0, LABEL_GAP);
+  const refHi = ghsBest(n, cw, cap0 * P.BAND_HI, cap0, LABEL_GAP);
+  const sLo = refLo ? refLo.S : sLegal, sHi = refHi ? Math.max(refHi.S, sLo) : sLo;
+  const goal = t => {
+    const k = Math.min(1, Math.max(0, (t - P.T_LO) / (P.T_HI - P.T_LO)));
+    return Math.max(sLegal, (sLo + (sHi - sLo) * k) * Math.pow(t, P.GAMMA));
+  };
   let t, lay;
   // ① 글자·그림문자를 함께 줄이는 구간
   for (t = P.T_MAX; t > P.T_SOFT - 1e-9; t -= P.T_STEP) {
@@ -2348,7 +2353,7 @@ function paintLabel(cv, o, t, dry, offset, pic) {
     ctx.strokeRect(m, m, bw, bh);
   }
 
-  const pad = Math.min(W, H) * 0.05;
+  const pad = Math.max(1.2, Math.min(W, H) * LABEL_PIC.PAD);
   const x0 = m + pad, cw = bw - 2 * pad;
   let y = m + pad + (offset || 0);
 
@@ -2397,7 +2402,7 @@ function paintLabel(cv, o, t, dry, offset, pic) {
       if (!dry) ghsDraw(ctx, o.pictograms, pic, x0 + (cw - pic.W) / 2, y);
       y += pic.H;
     }
-    y += Math.max(1.8, H * 0.012);
+    y += Math.max(1.4, H * 0.010);
   }
 
   /* 신호어 */
@@ -2514,15 +2519,23 @@ async function drawNotice() {
 
 /* 관리요령 1번(유해성·위험성 분류) 그림문자 정책
    FLOOR: 개수별 최소 한 변(mm, ×clamp(s,0.75,1.2)) — 1~3개는 기존 basePic와 같다
-   MAX  : 개수별 최대 한 변(mm, ×min(1.25,s))
+   MAX  : 개수별 최대 한 변(mm, ×clamp(s,0.85,1.2))
    1번 섹션 높이 예산 = max(바닥 크기 배치 높이, 그때의 왼쪽 카드 높이). 그림문자는 이 예산 안에서만 키우므로
    그림문자를 키워도 섹션이 높아져 전체 배율 s가 떨어지는 일은 없다. */
 const NOTICE_PIC = {
   FLOOR: [0, 38, 33, 28, 24, 22, 20, 20, 18, 18],
-  MAX: [0, 44, 44, 44, 40, 38, 36, 34, 32, 32],
-  COL_MIN: 0.20, COL_MAX: 0.48
+  MAX: [0, 52, 48, 44, 42, 40, 38, 36, 34, 34],
+  COL_MIN: 0.20, COL_MAX: 0.56
 };
 const NOTICE_GAP = { gtA: 1.0, gtB: 0.06, geA: 0.6, geB: 0.03, breathRow: 0, breathNest: 0.08, multiBias: 1.03 };
+/* 관리요령 2번 보호구: 카드(아이콘 위·이름 아래)를 한 줄(많으면 두 줄)로. 2번 섹션 높이 예산 =
+   max(바닥 아이콘 배치 높이, 그때 왼쪽 취급 카드 높이) — 그 안에서 열 폭·열 수를 바꿔 아이콘을 가장 크게 */
+const PPE_LAYOUT = {
+  FLOOR: [0, 26, 26, 24, 24, 22, 20],   // 개수별 최소 아이콘(mm) × clamp(s,0.75,1.15)
+  MAX: [0, 30, 30, 28, 28, 26, 24],     // 개수별 최대 아이콘(mm) × clamp(s,0.85,1.15)
+  COL_MIN: 0.20, COL_MAX: 0.66,         // 오른쪽 보호구 열 폭(CW 대비)
+  NAME_K: 4.4, NAME_MIN: 2.4, NAME_MAX: 3.0, NAME_LINES: 2
+};
 
 function layoutNotice(cv, o, s, dry, extraY) {
   const W = 210, H = 297, M = 9.0;
@@ -2678,7 +2691,7 @@ function layoutNotice(cv, o, s, dry, extraY) {
   if (nPic) {
     const NP = NOTICE_PIC, i = Math.min(nPic, 9);
     const sFloor = NP.FLOOR[i] * Math.min(1.2, Math.max(0.75, s));
-    const sMax = Math.max(sFloor, NP.MAX[i] * Math.min(1.25, s));
+    const sMax = Math.max(sFloor, NP.MAX[i] * Math.min(1.2, Math.max(0.85, s)));
     // ① 바닥 크기를 가장 낮게 담는 배치 → 1번 섹션 높이 예산(이보다 높아지지 않게 키운다)
     const floorLay = ghsBest(nPic, CW * NP.COL_MAX, 1e4, sFloor, Object.assign({}, NOTICE_GAP, { multiBias: 1 }));
     const budget = Math.max(measureHaz(CW - floorLay.W - picColGap).total, floorLay.H);
@@ -2731,42 +2744,78 @@ function layoutNotice(cv, o, s, dry, extraY) {
   if (picLay && !dry) ghsDraw(ctx, o.pictograms, picLay, X + CW - picLay.W, s1y + picOffsetY);
   y = s1y + s1H + 2.0 + secGap;
 
-  /* 2. 취급 시 주의사항 */
+  /* 2. 취급 시 주의사항 — 왼쪽 취급 카드 + 오른쪽 보호구 카드(PPE_LAYOUT 참고) */
   head('2. 취급 시 주의사항');
   const s2y = y;
   const nPpe = o.ppe.length;
-  const ppeColW = nPpe ? Math.min(CW * (nPpe >= 5 ? 0.50 : 0.46), nPpe === 1 ? 50 * Math.min(1.15, s) : (nPpe >= 5 ? 94 * Math.min(1.15, s) : 87 * Math.min(1.15, s))) : 0;
-  const handlingTextW = ppeColW ? CW - ppeColW - 5 * Math.min(1.15, s) : CW;
   const hArr = (o.handling && o.handling.length) ? o.handling : ['원문 내 별도 기재 없음'];
   const hFs = 4.25 * s;
-  const hLinesAll = hArr.map(item => {
-    setFont(ctx, hFs, 700);
-    return wrapText(ctx, item, handlingTextW - 8.2);
-  });
   const hBaseItemGap = hFs * 0.45;
   const hLineH = hFs * 1.34;
   const hCardPadY = 1.9 * Math.min(1.15, s);
-  const hMinH = hLinesAll.reduce((acc, lines) => acc + hCardPadY * 2 + (lines.length - 1) * hLineH + hFs * 0.82, 0) + Math.max(0, hLinesAll.length - 1) * hBaseItemGap;
-
-  let ppeBlockH = 0;
-  let rx = 0, labelSize = 0, gridTop = 0, cols = 1, rows = 1, gap = 0, cellW = 0, ppeNameSize = 0, ppeCardH = 0, d = 0;
+  const ppeColGap = 5 * Math.min(1.15, s);
+  const measureHand = textW => {
+    const lines = hArr.map(item => { setFont(ctx, hFs, 700); return wrapText(ctx, item, textW - 8.2); });
+    const total = lines.reduce((acc, ls) => acc + hCardPadY * 2 + (ls.length - 1) * hLineH + hFs * 0.82, 0) + Math.max(0, lines.length - 1) * hBaseItemGap;
+    return { lines: lines, total: total };
+  };
+  const labelSize = 3.85 * Math.min(1.15, s);
+  const ppeHeadH = labelSize * 1.5;
+  let ppe = null;
   if (nPpe) {
-    rx = X + CW - ppeColW;
-    labelSize = 3.85 * Math.min(1.15, s);
-    gridTop = s2y + labelSize * 1.5;
-    cols = nPpe === 1 ? 1 : (nPpe >= 5 ? 3 : 2);
-    rows = Math.ceil(nPpe / cols);
-    gap = 2.2 * Math.min(1.15, s);
-    cellW = (ppeColW - (cols - 1) * gap) / cols;
-    const availH = Math.max(hMinH - (gridTop - s2y), rows * 25 * Math.min(1.15, s));
-    const maxCardH = (availH - (rows - 1) * gap) / rows;
-    ppeNameSize = (cols === 3 ? 3.1 : 3.5) * Math.min(1.15, s);
-    ppeCardH = Math.max(22 * Math.min(1.15, s), maxCardH);
-    d = Math.max(12 * s, Math.min(22 * Math.min(1.15, s), cellW * 0.58, ppeCardH - ppeNameSize * 2.0 - 4.5));
-    ppeBlockH = (gridTop - s2y) + rows * ppeCardH + (rows - 1) * gap + 1.5;
+    const PL = PPE_LAYOUT, i = Math.min(nPpe, 6);
+    const gap = 2.2 * Math.min(1.15, s);
+    const nameSize = Math.min(PL.NAME_MAX, Math.max(PL.NAME_MIN, PL.NAME_K * s));
+    const nameLH = nameSize * 1.22, padX = 1.6, padY = 1.5, inGap = 1.2;
+    const dFloor = PL.FLOOR[i] * Math.min(1.15, Math.max(0.75, s));
+    const dMax = Math.max(dFloor, PL.MAX[i] * Math.min(1.15, Math.max(0.85, s)));
+    const cellMin = Math.max(dFloor + 2 * padX, nameSize * 6.5 + 2 * padX);   // 이름이 두 줄 안에 드는 최소 폭
+    const colsList = [nPpe, Math.ceil(nPpe / 2), 3].filter((c, k, a) => c >= 1 && c <= nPpe && a.indexOf(c) === k);
+    const nameLines = cellW => {
+      setFont(ctx, nameSize, 700);
+      return Math.min(PL.NAME_LINES, Math.max.apply(null, o.ppe.map(nm => wrapText(ctx, String(nm), cellW - 2 * padX).length)));
+    };
+    const plan = (w, cols, hBox, dFix) => {
+      const rows = Math.ceil(nPpe / cols);
+      const cellW = (w - (cols - 1) * gap) / cols;
+      const nl = nameLines(cellW);
+      const fixedH = 2 * padY + inGap + nl * nameLH;
+      const d = dFix != null ? dFix : Math.min(cellW - 2 * padX, (hBox - ppeHeadH - 1.5 - (rows - 1) * gap) / rows - fixedH, dMax);
+      return { w: w, cols: cols, rows: rows, cellW: cellW, nl: nl, d: d, fixedH: fixedH, blockH: ppeHeadH + rows * (d + fixedH) + (rows - 1) * gap + 1.5 };
+    };
+    // ① 바닥 크기(dFloor)를 가장 낮게 담는 배치 → 2번 섹션 높이 예산
+    let floor = null;
+    colsList.forEach(cols => {
+      const w = cols * cellMin + (cols - 1) * gap;
+      if (w > CW * PL.COL_MAX + 0.01) return;
+      const p = plan(w, cols, 0, dFloor);
+      if (!floor || p.blockH < floor.blockH - 0.01) floor = p;
+    });
+    if (!floor) {
+      const c = Math.min(3, nPpe), w = CW * PL.COL_MAX;
+      floor = plan(w, c, 0, Math.min(dFloor, (w - (c - 1) * gap) / c - 2 * padX));
+    }
+    const budget = Math.max(measureHand(CW - floor.w - ppeColGap).total, floor.blockH);
+    ppe = floor;
+    // ② 오른쪽 열을 넓혀 가며, 좁아진 취급 카드가 예산을 넘지 않는 한 아이콘을 가장 크게
+    const widths = [floor.w];
+    for (let f = PL.COL_MIN; f <= PL.COL_MAX + 1e-9; f += 0.04) if (CW * f > floor.w + 0.5) widths.push(CW * f);
+    for (const w of widths) {
+      if (measureHand(CW - w - ppeColGap).total > budget + 0.01) break;
+      colsList.forEach(cols => {
+        const p = plan(w, cols, budget);
+        if (p.cellW >= cellMin - 0.01 && p.d > ppe.d + 0.3) ppe = p;
+      });
+    }
+    Object.assign(ppe, { gap: gap, nameSize: nameSize, nameLH: nameLH, padX: padX, inGap: inGap });
   }
-
+  const handlingTextW = ppe ? CW - ppe.w - ppeColGap : CW;
+  const hand = measureHand(handlingTextW);
+  const hLinesAll = hand.lines;
+  const hMinH = hand.total;
+  const ppeBlockH = ppe ? ppe.blockH : 0;
   const s2H = Math.max(hMinH, ppeBlockH);
+  if (ppe) ppe.cardH = Math.max(ppe.d + ppe.fixedH, (s2H - ppeHeadH - 1.5 - (ppe.rows - 1) * ppe.gap) / ppe.rows);
   const hExtra = Math.max(0, s2H - hMinH);
   const hTopPad = hLinesAll.length === 1 ? hExtra / 2 : Math.min(hExtra * 0.12, 3.0);
   const hDistGap = hLinesAll.length > 1 ? hBaseItemGap + (hExtra - hTopPad * 2) / (hLinesAll.length - 1) : hBaseItemGap;
@@ -2788,28 +2837,31 @@ function layoutNotice(cv, o, s, dry, extraY) {
     hy += itemH + (idx < hLinesAll.length - 1 ? hDistGap : 0);
   });
 
-  if (nPpe && !dry) {
+  if (ppe && !dry) {
+    const rx = X + CW - ppe.w, gridTop = s2y + ppeHeadH;
     t('적정 보호구', rx, s2y + labelSize * 0.9, labelSize, 800, '#065f46');
     o.ppe.forEach((name, idx) => {
-      const r = Math.floor(idx / cols), c = idx % cols;
-      const cx = rx + c * (cellW + gap);
-      const cy = gridTop + r * (ppeCardH + gap);
+      const r = Math.floor(idx / ppe.cols), c = idx % ppe.cols;
+      const inRow = Math.min(ppe.cols, nPpe - r * ppe.cols);                // 덜 찬 마지막 줄은 가운데로
+      const cx = rx + (ppe.cols - inRow) * (ppe.cellW + ppe.gap) / 2 + c * (ppe.cellW + ppe.gap);
+      const cy = gridTop + r * (ppe.cardH + ppe.gap);
       ctx.fillStyle = '#f0f6ff'; ctx.strokeStyle = '#bfdbfe'; ctx.lineWidth = 0.32;
-      roundRect(ctx, cx, cy, cellW, ppeCardH, 2.4); ctx.fill(); ctx.stroke();
-      const ir = d / 2, icx = cx + cellW / 2;
-      const icy = cy + (ppeCardH - ppeNameSize * 1.55) / 2;
+      roundRect(ctx, cx, cy, ppe.cellW, ppe.cardH, 2.4); ctx.fill(); ctx.stroke();
+      const top = cy + (ppe.cardH - (ppe.d + ppe.inGap + ppe.nl * ppe.nameLH)) / 2;
+      const icx = cx + ppe.cellW / 2;
       const img = ppeIcon(name);
-      if (img) { try { ctx.drawImage(img, icx - ir, icy - ir, d, d); } catch (e) {} }
-      else { ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(icx, icy, ir, 0, Math.PI * 2); ctx.fill(); }
-      setFont(ctx, ppeNameSize, 700); ctx.fillStyle = '#1e3a8a';
-      let label = String(name);
-      const maxT = cellW - 3.2;
-      if (ctx.measureText(label).width > maxT) {
-        while (label.length > 1 && ctx.measureText(label + '…').width > maxT) label = label.slice(0, -1);
-        label += '…';
+      if (img) { try { ctx.drawImage(img, icx - ppe.d / 2, top, ppe.d, ppe.d); } catch (e) {} }
+      else { ctx.fillStyle = '#1d4ed8'; ctx.beginPath(); ctx.arc(icx, top + ppe.d / 2, ppe.d / 2, 0, Math.PI * 2); ctx.fill(); }
+      setFont(ctx, ppe.nameSize, 700);
+      const maxT = ppe.cellW - 2 * ppe.padX;
+      let lines = wrapText(ctx, String(name), maxT);
+      if (lines.length > ppe.nl) {
+        let last = lines.slice(ppe.nl - 1).join(/\s/.test(name) ? ' ' : '');
+        while (last.length > 1 && ctx.measureText(last + '…').width > maxT) last = last.slice(0, -1);
+        lines = lines.slice(0, ppe.nl - 1).concat([last + '…']);
       }
-      ctx.textAlign = 'center';
-      ctx.fillText(label, icx, cy + ppeCardH - 2.8);
+      ctx.fillStyle = '#1e3a8a'; ctx.textAlign = 'center';
+      lines.forEach((ln, k) => ctx.fillText(ln, icx, top + ppe.d + ppe.inGap + k * ppe.nameLH + ppe.nameSize * 0.86));
       ctx.textAlign = 'left';
     });
   }
