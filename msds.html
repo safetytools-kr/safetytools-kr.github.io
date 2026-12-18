@@ -565,10 +565,13 @@
       <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">내용량 100 g·100 mL 이하면 네 항목(명칭·그림문자·신호어·공급자 정보)만 표시하면 됩니다. 그래도 자리가 없으면 경고표지를 인쇄한 꼬리표를 다는 방법이 있습니다(고시 제5조제5항). 1 L 미만 용기에 직접 인쇄할 때는 용기 색이 두 가지 이하면 그 주 색을 그림문자 바탕으로 써도 됩니다(고시 제8조제3항).</p>
 
       <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">그림문자가 다섯 개 넘게 나옵니다.</h3>
-      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">5개 이상이면 4개까지만 표시할 수 있습니다. 해골과 엑스자 뼈와 감탄부호가 겹치면 해골만, 부식성과 자극성이 겹치면 부식성만, 호흡기 과민성과 피부 자극성이 겹치면 호흡기 과민성만 표시합니다(고시 제6조의2제2항).</p>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">해당하는 그림문자는 모두 표시하는 것이 원칙입니다. 해골과 X자형 뼈·감탄부호가 함께 해당하면 해골만, 부식성과 피부·눈 자극성이 함께 해당하면 부식성만, 호흡기 과민성과 피부 과민성·피부 자극성·눈 자극성이 함께 해당하면 호흡기 과민성만 표시합니다. 이렇게 정리해도 5개 이상이면 4개만 표시할 수 있지만(고시 제6조의2제2항), 고용노동부는 경고표지 크기 때문에 모두 넣기가 물리적으로 불가능할 때 쓰는 예외로 봅니다. 어느 4개를 남길지는 법에 정한 순서가 없어서 이 화면은 그림문자를 자동으로 빼지 않습니다. 줄여야 하면 그림문자 칩을 눌러 직접 고르세요.</p>
 
       <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">예방조치 문구가 너무 많아 한 장에 안 들어갑니다.</h3>
-      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">7개 이상이면 예방·대응·저장·폐기에서 각각 1개 이상(해당 문구가 있는 경우)을 넣어 6개까지만 표시해도 됩니다. 이때 표시하지 않은 문구는 MSDS를 보라고 적어야 합니다(고시 제6조의2제5항). 이 화면은 문구를 임의로 빼지 않고 글자 크기를 줄여서 고른 규격에 맞춥니다.</p>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">예방조치 문구도 모두 표시하는 것이 원칙입니다. 7개 이상이고 표지에 다 넣을 수 없을 때만 예방·대응·저장·폐기 문구를 각각 1개 이상(해당 문구가 있는 경우) 넣어 6개만 표시할 수 있고, 표시하지 않은 문구는 MSDS를 참고하라고 적어야 합니다(고시 제6조의2제5항). 이 화면은 먼저 모든 문구를 글자 크기를 줄여 넣어 보고, 읽을 수 있는 크기(약 5pt)로도 들어가지 않을 때만 6개로 줄인 뒤 「MSDS 참고」 문구를 자동으로 넣습니다. 더 큰 규격을 고르면 다시 전부 표시합니다.</p>
+
+      <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">유해·위험 문구도 줄일 수 있나요?</h3>
+      <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">아닙니다. 유해·위험 문구는 해당하는 것을 모두 표시해야 하고, 같은 문구가 겹칠 때 하나만 쓰거나 비슷한 문구를 합쳐 쓸 수 있을 뿐입니다(고시 제6조의2제4항). 그래도 자리가 모자라면 경고표지 규격을 키워야 합니다.</p>
 
       <h3 style="font-size:14px;font-weight:800;color:var(--slate-900);margin:14px 0 4px;">MSDS 교육은 언제, 몇 시간 해야 하나요?</h3>
       <p style="font-size:13px;color:var(--slate-600);line-height:1.65;">물질을 다루는 작업에 근로자를 배치할 때, 새 물질이 들어올 때, 유해성·위험성 정보가 바뀔 때 실시합니다(시행규칙 제169조제1항). 교육 내용은 시행규칙 별표 5를 따르고, 이 교육시간은 안전보건교육을 한 시간으로 인정됩니다. 교육시간과 내용은 기록해 보존해야 합니다(같은 조 제3항).</p>
@@ -1850,6 +1853,7 @@ function renderSummary() {
         </div>
         <div class="hint" style="margin:8px 0 4px;display:block">그림문자 (누르면 켜고 끌 수 있습니다 · 4개부터 2줄 배치)</div>
         <div class="ghs-row" id="ghsChips">${ghsChips}</div>
+        <div id="ghsRuleHint" class="hint" style="display:block;margin:4px 0 2px;line-height:1.65">${ghsRuleHintHTML()}</div>
         ${picDerived ? `<div class="hint" style="display:block;margin:6px 0 2px;color:#b45309;line-height:1.6">⚠ ${picBasis === 'msds+rules' ? '그림문자 칸의 아이콘 일부만 판독되어 유해성 분류 기준으로 모자란 그림문자를 보완했습니다.' : '원문 텍스트·이미지에서 그림문자를 판독하지 못해 2항 유해성 분류·H문구로 GHS 규칙에 따라 산출했습니다.'} 원문 2번 항목의 그림문자와 대조해 주세요.</div>` : ''}
         ${picWarnings.length ? `<div id="picWarnBox" style="margin:6px 0 4px;padding:7px 9px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;font-size:12px;line-height:1.6">${picWarnings.map(w => `<div style="color:${w.level === 'error' ? '#b91c1c' : (w.level === 'warn' ? '#b45309' : '#475569')}">${w.level === 'error' ? '⛔' : (w.level === 'warn' ? '⚠️' : 'ℹ️')} ${esc(w.message || '')}</div>`).join('')}</div>` : ''}
         ${area('ghs.hazard_class', '유해성·위험성 분류 (한 줄에 하나)', 3, 'lines', '예: 피부 부식성/피부 자극성 : 구분2')}
@@ -1943,10 +1947,23 @@ function renderSummary() {
     btn.classList.toggle('on');
     const badge = $('ghsCountBadge');
     if (badge) badge.textContent = `${(S.a.ghs && S.a.ghs.signal_word) || '신호어 없음'} · 그림문자 ${S.a.ghs.pictograms.length}개 · 수동 편집`;
+    const ruleHint = $('ghsRuleHint');
+    if (ruleHint) ruleHint.innerHTML = ghsRuleHintHTML();
     redraw();
   });
 
   bindJudge();
+}
+
+/* 그림문자 5개 이상·예방조치 문구 7개 이상일 때 고시 제6조의2②4호·⑤2호 안내 */
+function ghsRuleHintHTML() {
+  const a = S.a || {};
+  const np = (a.ghs && a.ghs.pictograms || []).length;
+  const nP = (a.ghs && a.ghs.precautionary_statements || []).length;
+  const rows = [];
+  if (np >= 5) rows.push('그림문자가 ' + np + '개입니다. 원칙은 모두 표시이며, 경고표지에 다 넣을 수 없을 때만 고시 제6조의2②4호에 따라 4개까지 표시할 수 있습니다. 남길 4개는 법정 순서가 없어 자동으로 빼지 않으니 칩을 눌러 직접 고르세요. 지금은 모두 표시합니다.');
+  if (nP >= 7) rows.push('예방조치 문구가 ' + nP + '개입니다. 표지에 다 안 들어가면 고시 제6조의2⑤2호에 따라 예방·대응·저장·폐기 문구를 고루 넣은 6개만 그리고, 나머지는 MSDS 참고 문구를 넣습니다.');
+  return rows.length ? '<div style="padding:7px 9px;border:1px solid #bfdbfe;border-radius:8px;background:#eff6ff;color:#1e3a8a;line-height:1.65">' + rows.map(r => 'ℹ️ ' + r).join('<br>') + '</div>' : '';
 }
 
 // 입력 → 상태 반영
@@ -2243,7 +2260,50 @@ const LABEL_PIC = {
 };
 const LABEL_GAP = { gtA: 0.8, gtB: 0.07, geA: 0.5, geB: 0.035, breathRow: 0.10, breathNest: 0.10, multiBias: 1 };
 
+/* 예방조치문구 요약 — 고시 제6조의2제5항제2호
+   7개 이상일 때만: 예방(P2xx)·대응(P3xx)·저장(P4xx)·폐기(P5xx) 첫 문구를 1개씩 넣고, 남은 자리는 원래 순서(일반 P1xx는 뒤로)로 채워 6개.
+   P코드가 하나도 없으면 범주를 확인할 수 없어 요약하지 않는다. 표시 순서는 원래 순서 그대로. */
+function summarizePrecautions(list, keep) {
+  if (!list || list.length <= keep) return null;
+  const cat = s => { const mm = /P\s*([1-5])\d{2}/i.exec(String(s)); return mm ? +mm[1] : 0; };
+  const items = list.map((s, i) => ({ i: i, c: cat(s) }));
+  if (!items.some(x => x.c >= 2)) return null;
+  const pick = new Set();
+  [2, 3, 4, 5].forEach(c => { const f = items.find(x => x.c === c); if (f) pick.add(f.i); });
+  items.filter(x => x.c !== 1).concat(items.filter(x => x.c === 1)).forEach(x => { if (pick.size < keep) pick.add(x.i); });
+  return { shown: list.filter((s, i) => pick.has(i)), omitted: list.length - pick.size };
+}
+
+function labelPsMM(o, t) { return Math.min(o.W * 0.0222, o.H * 0.028) * t; }
+
+/* 경고표지 맞춤 — 원칙은 전부 표시. 읽을 수 있는 크기(예방조치문구 ≥ PS_WARN_MM)로 전부 넣을 수 없을 때만
+   예방조치문구 6개 요약(고시 제6조의2⑤)으로 다시 맞춘다. 요약으로도 안 되면 전부 표시본(작은 글씨)이 들어가면 그것을,
+   그것도 안 되면 넘친 채(본문은 잘림) 경고한다. 그림문자는 자동으로 빼지 않는다. */
 function fitLabel(cv, o) {
+  const P = LABEL_PIC;
+  const legible = r => !!r && (o.small || labelPsMM(o, r.t) >= P.PS_WARN_MM);
+  const full = fitLabelTry(cv, o, false);
+  if (legible(full)) return full;
+  const sum = o.small ? null : summarizePrecautions(o.precautions, 6);
+  const o2 = sum ? Object.assign({}, o, {
+    precautions: sum.shown,
+    pNote: '※ 표시하지 않은 예방조치문구 ' + sum.omitted + '개는 물질안전보건자료(MSDS)를 참고하십시오.'
+  }) : null;
+  const tag = r => {
+    if (r && sum) r.warn.unshift('예방조치문구 ' + o.precautions.length + '개 중 6개만 표시(전부 넣을 공간이 없어 고시 제6조의2⑤ 적용 · MSDS 참고 문구 삽입 · 더 큰 규격이면 전부 표시)');
+    return r;
+  };
+  if (o2) { const r2 = fitLabelTry(cv, o2, false); if (r2) return tag(r2); }
+  if (full) return full;
+  const last = tag(fitLabelTry(cv, o2 || o, true));
+  if (o.pictograms.length >= 5 && fitLabelTry(cv, Object.assign({}, o2 || o, { pictograms: o.pictograms.slice(0, 4) }), false)) {
+    last.warn.push('그림문자를 4개로 줄이면 들어갑니다(고시 제6조의2②4호 · 선택 사항 · 뺄 그림문자는 칩에서 직접 고르세요)');
+  }
+  return last;
+}
+
+/* 한 데이터로 ①~③ 단계를 시도. last=false면 실패 시 null, true면 ④(넘친 채 법정 최소 그림문자) */
+function fitLabelTry(cv, o, last) {
   const P = LABEL_PIC, n = o.pictograms.length, W = o.W, H = o.H;
   const m = Math.max(1.6, Math.min(W, H) * 0.045), pad = Math.max(1.2, Math.min(W, H) * P.PAD);
   const cw = W - 2 * m - 2 * pad;                               // paintLabel과 같은 본문 폭
@@ -2251,19 +2311,19 @@ function fitLabel(cv, o) {
   const avail = t => { const r = paintLabel(cv, o, t, true, 0, null); return r.limit + 0.5 - r.endY; };
   const done = (t, lay) => {
     const r = paintLabel(cv, o, t, true, 0, lay);
+    const over = r.endY - r.limit;
     const warn = [];
     if (lay && lay.S < sLegal - 0.05) warn.push('그림문자 ' + lay.S.toFixed(1) + 'mm < 법정 최소 ' + sLegal.toFixed(1) + 'mm');
-    if (r.endY > r.limit + 0.6) warn.push('내용이 표지에 다 들어가지 않음(더 큰 규격 권장)');
+    if (over > 0.6) warn.push('내용이 표지를 약 ' + Math.ceil(over) + 'mm 넘어 아래가 잘립니다 — 더 큰 규격을 쓰세요');
     if (!o.small) {
-      const ps = Math.min(W * 0.0222, H * 0.028) * t;
+      const ps = labelPsMM(o, t);
       if (ps < P.PS_WARN_MM) warn.push('예방조치문구 글자 ' + ps.toFixed(1) + 'mm(약 ' + Math.round(ps / 0.3528) + 'pt)');
     }
-    return { t: t, pic: lay, offset: Math.max(0, Math.min((r.limit - r.endY) / 2, H * 0.12)), endY: r.endY, limit: r.limit, warn: warn };
+    return { o: o, t: t, pic: lay, offset: Math.max(0, Math.min((r.limit - r.endY) / 2, H * 0.12)), endY: r.endY, limit: r.limit, overflow: over > 0.6, warn: warn };
   };
   if (!n) {
-    let t = P.T_MAX;
-    for (; t > P.T_HARD + 1e-9; t -= P.T_STEP) if (avail(t) >= 0) break;
-    return done(Math.max(t, P.T_HARD), null);
+    for (let t = P.T_MAX; t > P.T_HARD - 1e-9; t -= P.T_STEP) if (avail(t) >= 0) return done(t, null);
+    return last ? done(P.T_HARD, null) : null;
   }
   const cap0 = o.small ? Math.min(cw * 0.92, H * 0.40) : Math.min(W * 0.30, H * 0.23);   // 기존 1~2개 상한
   const capHard = cap0 * Math.sqrt(P.T_MAX);
@@ -2290,13 +2350,24 @@ function fitLabel(cv, o) {
     lay = ghsBest(n, cw, avail(t), goal(t), LABEL_GAP);
     if (lay && lay.S >= sLegal - 0.05) return done(t, lay);
   }
-  // ④ 그래도 넘치면 법정 최소(폭이 안 되면 들어가는 최대)로 그리고 경고
+  if (!last) return null;
+  // ④ 법정 최소 그림문자를 가장 낮은 배치로(높이 무제한 = 크기가 같으면 낮은 배치 선택). 본문 넘침은 paintLabel이 잘라 낸다.
   return done(P.T_HARD, ghsBest(n, cw, 1e4, sLegal, LABEL_GAP));
 }
 
 /* =========================================================
    경고표지 그리기 (시행규칙 제170조 기재항목·고시 별표 3 규격)
    ========================================================= */
+function uniqStatements(arr) {
+  const seen = new Set();
+  return (arr || []).filter(s => {
+    const mm = /^\s*([HP]\d{3}[A-Za-z]{0,2}(?:\s*\+\s*[HP]\d{3}[A-Za-z]{0,2})*)/i.exec(String(s));
+    const key = mm ? mm[1].replace(/\s/g, '').toUpperCase() : String(s).trim();
+    if (!key || seen.has(key)) return false;
+    seen.add(key); return true;
+  });
+}
+
 function labelData() {
   const a = S.a || {};
   const b = a.basic || {};
@@ -2308,8 +2379,8 @@ function labelData() {
     product: name.trim(),
     pictograms: (a.ghs && a.ghs.pictograms) || [],
     signal: (a.ghs && a.ghs.signal_word) || '',
-    hazards: (a.ghs && a.ghs.hazard_statements) || [],
-    precautions: (a.ghs && a.ghs.precautionary_statements) || [],
+    hazards: uniqStatements(a.ghs && a.ghs.hazard_statements),
+    precautions: uniqStatements(a.ghs && a.ghs.precautionary_statements),
     supplier: supplier,
     small: S.small,
     watermark: S.wm
@@ -2322,13 +2393,14 @@ async function drawLabel() {
   const o = labelData();
   const cv = $('labelCanvas');
   const fit = fitLabel(cv, o);
-  const fin = paintLabel(cv, o, fit.t, false, fit.offset, fit.pic);
+  const fin = paintLabel(cv, fit.o || o, fit.t, false, fit.offset, fit.pic);
   if (o.H - (fin.endY || fit.endY) >= 3) drawMark(cv, o);
   $('labelPreview').style.display = 'block';
   S.labelShown = true;
   $('labelMeta').textContent = o.W + ' × ' + o.H + ' mm · ' + o.dpi + ' dpi' + (o.small ? ' · 소분용기용' : '') + ' · 자동 맞춤 ' + Math.round(fit.t * 100) + '%'
     + (fit.pic ? ' · 그림문자 ' + fit.pic.S.toFixed(1) + 'mm(법정 ' + ghsLegalMin(o.W, o.H).toFixed(1) + 'mm 이상)' : '')
     + (fit.warn.length ? ' · ⚠ ' + fit.warn.join(' · ') : '');
+  $('labelMeta').style.color = fit.overflow ? '#b91c1c' : '';
 }
 
 function paintLabel(cv, o, t, dry, offset, pic) {
@@ -2363,6 +2435,7 @@ function paintLabel(cv, o, t, dry, offset, pic) {
   const limit = m + bh - pad - reserve;
 
   let overflow = false;
+  if (!dry) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, limit + 0.6); ctx.clip(); }   // 넘쳐도 공급자·워터마크 줄을 덮지 않게
   const text = (str, x, yy, size, weight, color, align) => {
     setFont(ctx, size, weight || 500);
     if (dry) return;
@@ -2444,10 +2517,24 @@ function paintLabel(cv, o, t, dry, offset, pic) {
       lines.forEach(ln => { text(ln, x0, y + ps * 0.9, ps, 500, '#374151'); y += ps * 1.42; });
       y += ps * 0.3;
     });
+    if (o.pNote) {   // 고시 제6조의2⑤: 표시하지 않은 문구는 MSDS 참고 기재
+      y += ps * 0.1;
+      setFont(ctx, ps * 0.96, 700);
+      wrapText(ctx, o.pNote, cw).forEach(ln => { text(ln, x0, y + ps * 0.9, ps * 0.96, 700, '#111827'); y += ps * 1.38; });
+    }
   }
 
   const endY = y;
   if (endY > limit + 0.6) overflow = true;
+  if (!dry) {
+    ctx.restore();
+    if (overflow) {   // 잘린 자리를 빨간 점선으로 표시(이 표지는 쓰지 말라는 신호)
+      ctx.save();
+      ctx.strokeStyle = '#dc2626'; ctx.lineWidth = Math.max(0.3, Math.min(W, H) * 0.004); ctx.setLineDash([1.6, 1.2]);
+      ctx.beginPath(); ctx.moveTo(x0, limit + 0.6); ctx.lineTo(x0 + cw, limit + 0.6); ctx.stroke();
+      ctx.restore();
+    }
+  }
 
   /* 공급자 (하단 고정) */
   if (o.supplier && !o.small) {
@@ -2514,7 +2601,10 @@ async function drawNotice() {
   if (297 - (endY || 0) >= 5) drawMark(cv, { W: 210, H: 297, dpi: 300 });
   $('noticePreview').style.display = 'block';
   S.noticeShown = true;
-  $('noticeMeta').textContent = 'A4 210 × 297 mm · 300 dpi';
+  const over = (endY || 0) - (297 - 15.0);
+  $('noticeMeta').textContent = 'A4 210 × 297 mm · 300 dpi · 자동 맞춤 ' + Math.round(s * 100) + '%'
+    + (over > 0.5 ? ' · ⚠ 내용이 A4 한 장을 약 ' + Math.ceil(over) + 'mm 넘어 아래쪽이 잘리거나 하단 표기와 겹칩니다 — 취급·누출·보관 문구를 줄이거나 MSDS 원문을 함께 게시하세요' : '');
+  $('noticeMeta').style.color = over > 0.5 ? '#b91c1c' : '';
 }
 
 /* 관리요령 1번(유해성·위험성 분류) 그림문자 정책
