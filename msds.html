@@ -615,6 +615,7 @@
 <script src="assets/site.js?v=4.2"></script>
   <script src="assets/search.js?v=1.4"></script>
 <script src="assets/msds-judge.js?v=1.6"></script>
+<script src="assets/msds-section2.js?v=1"></script>
 <script src="assets/msds-store.js?v=1.1"></script>
 <script>
 /* =========================================================
@@ -947,7 +948,7 @@ function renderFileInfo() {
   setFileInfo(`<b>${esc(S.fileName)}</b> ${badge} <span class="muted">${extra}</span> ${btns}`);
 }
 
-const MSDS_CACHE_KEY = 'safetytools_msds_cache_v10';
+const MSDS_CACHE_KEY = 'safetytools_msds_cache_v11';
 const MSDS_CACHE_MAX = 8;
 const KOSHA_MSDS_NO_RE = /\b([A-Z]{2}\d{5}-\d{8,12})\b/g;
 
@@ -962,6 +963,33 @@ function extractKoshaMsdsNos(text) {
     if (!seen[m[1]]) { seen[m[1]] = true; found.push(m[1]); }
   }
   return found;
+}
+
+/* 텍스트 추출본에서 2번 항목(유해성·위험성 / 그림문자)이 들어 있는 페이지 번호를 고른다.
+   일신 락카처럼 그림문자가 텍스트가 아니라 이미지(아이콘)로만 들어 있는 MSDS는
+   해당 페이지를 이미지로 함께 보내야 그림문자를 읽을 수 있다. */
+function pickHazardPages(text, maxPages) {
+  const marks = [];
+  const re = /----- p\.(\d+) -----/g;
+  let m;
+  while ((m = re.exec(text || '')) !== null) marks.push({ page: Number(m[1]), start: m.index, textStart: re.lastIndex });
+  const scored = [];
+  for (let i = 0; i < marks.length; i++) {
+    const end = i + 1 < marks.length ? marks[i + 1].start : (text || '').length;
+    const t = (text || '').slice(marks[i].textStart, end);
+    let score = 0;
+    if (/그림\s*문자/.test(t)) score += 5;
+    if (/유해성\s*[·ㆍ∙・.]?\s*위험성/.test(t)) score += 3;
+    if (/(^|\n)\s*2\s*\./.test(t)) score += 1;
+    if (/경고\s*표지|GHS0[1-9]/.test(t)) score += 1;
+    if (score > 0) scored.push({ page: marks[i].page, score });
+  }
+  if (scored.length) {
+    scored.sort((a, b) => b.score - a.score || a.page - b.page);
+    const picked = scored.slice(0, maxPages || 2).map(x => x.page).sort((a, b) => a - b);
+    return picked;
+  }
+  return [1];
 }
 (function cleanupOldMsdsCache() {
   try {
@@ -1194,27 +1222,63 @@ async function runAnalyze(forceRefresh) {
       body.text = txt.slice(0, 100000);
     }
     let autoHeaderImg = false;
-    let sendImages = S.images.slice();
-    if (S.mode === 'pdf-text' && !sendImages.length && currentFile && !extractKoshaMsdsNos(S.text).length) {
+    let pictoCaptureKind = '';
+    let hazardPageImgs = 0;
+    const sendItems = [];   // { data, mimeType, role: 'header'|'pictogram'|'hazard'|'scan'|'image', kind, page }
+    if (S.mode === 'pdf-text' && currentFile) {
       try {
+        const needHeaderImg = !extractKoshaMsdsNos(S.text).length;
         const buf = await currentFile.arrayBuffer();
         const pdf = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
-        const page = await pdf.getPage(1);
-        const vp0 = page.getViewport({ scale: 1 });
-        const scale = Math.min(2.2, 1200 / vp0.width);
-        const vp = page.getViewport({ scale });
-        const cv = document.createElement('canvas');
-        cv.width = vp.width; cv.height = vp.height;
-        await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
-        const cropH = Math.round(cv.height * 0.35);
-        const hc = document.createElement('canvas');
-        hc.width = cv.width; hc.height = cropH;
-        hc.getContext('2d').drawImage(cv, 0, 0, cv.width, cropH, 0, 0, cv.width, cropH);
-        sendImages.push(hc.toDataURL('image/jpeg', 0.88).split(',')[1]);
-        autoHeaderImg = true;
+        if (needHeaderImg) {
+          const page = await pdf.getPage(1);
+          const vp0 = page.getViewport({ scale: 1 });
+          const scale = Math.min(2.2, 1200 / vp0.width);
+          const vp = page.getViewport({ scale });
+          const cv = document.createElement('canvas');
+          cv.width = vp.width; cv.height = vp.height;
+          await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+          const cropH = Math.round(cv.height * 0.35);
+          const hc = document.createElement('canvas');
+          hc.width = cv.width; hc.height = cropH;
+          hc.getContext('2d').drawImage(cv, 0, 0, cv.width, cropH, 0, 0, cv.width, cropH);
+          sendItems.push({ data: hc.toDataURL('image/jpeg', 0.88).split(',')[1], mimeType: 'image/jpeg', role: 'header', page: 1 });
+          autoHeaderImg = true;
+        }
+        // 2번 항목 "그림문자" 칸을 텍스트 좌표로 잘라 1장 첨부(아이콘은 텍스트로 안 잡히므로 이미지로 읽힌다)
+        if (typeof MsdsSection2 !== 'undefined') {
+          try {
+            const pic = await MsdsSection2.capture(pdf, { maxPages: 4 });
+            if (pic && pic.data && pic.data.length >= 100) {
+              sendItems.push({ data: pic.data, mimeType: pic.mimeType || 'image/png', role: 'pictogram', kind: pic.kind || '', page: (pic.pageNums && pic.pageNums[0]) || 0 });
+              pictoCaptureKind = pic.kind || 'pictogram';
+            }
+          } catch (e) {}
+        }
+        // 크롭 실패 시 폴백: 2번 항목 페이지 전체를 이미지로 보낸다
+        if (!pictoCaptureKind) {
+          for (const pn of pickHazardPages(S.text, 2)) {
+            if (sendItems.length >= 4) break;
+            let page;
+            try { page = await pdf.getPage(pn); } catch (e) { continue; }
+            const vp0 = page.getViewport({ scale: 1 });
+            const scale = Math.min(2.4, 1500 / vp0.width);
+            const vp = page.getViewport({ scale });
+            const cv = document.createElement('canvas');
+            cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+            await page.render({ canvasContext: cv.getContext('2d'), viewport: vp }).promise;
+            sendItems.push({ data: cv.toDataURL('image/jpeg', 0.85).split(',')[1], mimeType: 'image/jpeg', role: 'hazard', page: pn });
+            hazardPageImgs++;
+          }
+        }
       } catch (e) {}
+    } else {
+      const role = S.mode === 'image' ? 'image' : 'scan';
+      S.images.slice(0, 4).forEach((d, i) => sendItems.push({ data: d, mimeType: 'image/jpeg', role: role, page: i + 1 }));
     }
-    if (sendImages.length) body.images = sendImages.map(d => ({ mimeType: 'image/jpeg', data: d }));
+    if (sendItems.length) {
+      body.images = sendItems.map(x => ({ mimeType: x.mimeType || 'image/jpeg', data: x.data, role: x.role, kind: x.kind || '', page: x.page || 0 }));
+    }
     const res = await postJSON(body, 240000, ctrl.signal);
     if (ctrl.signal.aborted) { stopAnalyzeProg(false); return; }
     if (!res || !res.ok) { stopAnalyzeProg(false); st.textContent = ''; showAnalyzeErr(explainError(res)); return; }
@@ -1245,7 +1309,11 @@ async function runAnalyze(forceRefresh) {
       MsdsJudge.classifyForm(S.appearance.raw + ' ' + ((S.a.basic && S.a.basic.product_use) || ''), JUDGE.laws).form;
     renderSummary();
     stopAnalyzeProg(true);
-    st.textContent = (targetProd ? `[${targetProd}] ` : '') + '분석 완료 · 모델 ' + (res.model || '') + (autoHeaderImg ? ' (머리글 이미지 보완)' : '');
+    const imgNotes = [];
+    if (autoHeaderImg) imgNotes.push('머리글 이미지 보완');
+    if (pictoCaptureKind) imgNotes.push(pictoCaptureKind === 'pictogram-row' ? '그림문자 영역 이미지 판독' : '유해성 항목 이미지 판독');
+    if (hazardPageImgs) imgNotes.push(`유해성 페이지 이미지 ${hazardPageImgs}장 판독`);
+    st.textContent = (targetProd ? `[${targetProd}] ` : '') + '분석 완료 · 모델 ' + (res.model || '') + (imgNotes.length ? ' (' + imgNotes.join(' · ') + ')' : '');
   } catch (e) {
     stopAnalyzeProg(false);
     if (analyzeAborted || (e && e.name === 'AbortError')) {
@@ -1294,7 +1362,7 @@ function normalize(r) {
     special_exam: { status: (r.special_exam && r.special_exam.status) || '확인 필요', reason: (r.special_exam && r.special_exam.reason) || '', items: (r.special_exam && r.special_exam.items) || [] },
     ghs: {
       signal_word: g.signal_word || '',
-      pictograms: Array.isArray(g.pictograms) ? g.pictograms.filter(c => /^GHS0[1-9]$/.test(c)) : [],
+      pictograms: Array.isArray(g.pictograms) ? Array.from(new Set(g.pictograms.filter(c => /^GHS0[1-9]$/.test(c)))).sort() : [],
       hazard_class: g.hazard_class || [],
       hazard_statements: g.hazard_statements || [],
       precautionary_statements: g.precautionary_statements || []
@@ -1308,7 +1376,8 @@ function normalize(r) {
       fire_method: m.fire_method || '',
       spill: m.spill || [], storage: m.storage || [], disposal: m.disposal || []
     },
-    notes: r.notes || []
+    notes: r.notes || [],
+    pictogramMeta: (r.pictogramMeta && typeof r.pictogramMeta === 'object') ? r.pictogramMeta : null
   };
 }
 
@@ -1677,9 +1746,23 @@ function addToLedger() {
 
 function renderSummary() {
   const a = S.a;
+  const picMeta = a.pictogramMeta || null;
+  const picBasis = (picMeta && picMeta.basis) || '';
+  const picDerived = ['classification', 'hcode', 'classification+hcode', 'msds+rules'].indexOf(picBasis) > -1;
+  const picBasisLabel = picBasis === 'msds' ? '원문 판독'
+    : picBasis === 'msds+rules' ? '원문+분류 보완'
+    : picBasis === 'classification' ? '분류 기준 산출'
+    : picBasis === 'hcode' ? 'H문구 기준 산출'
+    : picBasis === 'classification+hcode' ? '분류·H문구 기준 산출'
+    : picBasis === 'none' ? '해당 없음'
+    : picBasis === 'unknown' ? '판정 근거 없음'
+    : picBasis === 'manual' ? '수동 편집' : '';
+  const picReasons = (picMeta && picMeta.reasons) || {};
+  const picWarnings = (picMeta && Array.isArray(picMeta.warnings)) ? picMeta.warnings : [];
   const ghsChips = GHS.map(g => {
     const on = a.ghs.pictograms.indexOf(g.code) > -1;
-    return `<button type="button" class="chip ${on ? 'on' : ''}" data-ghs="${g.code}"><img src="assets/ghs/${g.file}.svg" alt="${g.name}"><span>${g.name}</span></button>`;
+    const why = (Array.isArray(picReasons[g.code]) && picReasons[g.code].length) ? ` title="${esc(g.code + ' ' + g.name + ' — 근거: ' + picReasons[g.code].join(', '))}"` : '';
+    return `<button type="button" class="chip ${on ? 'on' : ''}" data-ghs="${g.code}"${why}><img src="assets/ghs/${g.file}.svg" alt="${g.name}"><span>${g.name}</span></button>`;
   }).join('');
 
   const subsCount = (a.substances || []).length;
@@ -1754,7 +1837,7 @@ function renderSummary() {
       <summary>
         <span class="acc-left">유해성·위험성 · 경고표지 항목</span>
         <span class="acc-badges">
-          <span class="acc-badge ok">${esc(a.ghs.signal_word || '신호어 없음')} · 그림문자 ${picCount}개</span>
+          <span class="acc-badge ok" id="ghsCountBadge">${esc(a.ghs.signal_word || '신호어 없음')} · 그림문자 ${picCount}개${picBasisLabel ? ' · ' + esc(picBasisLabel) : ''}</span>
         </span>
       </summary>
       <div class="acc-body">
@@ -1767,6 +1850,8 @@ function renderSummary() {
         </div>
         <div class="hint" style="margin:8px 0 4px;display:block">그림문자 (누르면 켜고 끌 수 있습니다 · 4개부터 2줄 배치)</div>
         <div class="ghs-row" id="ghsChips">${ghsChips}</div>
+        ${picDerived ? `<div class="hint" style="display:block;margin:6px 0 2px;color:#b45309;line-height:1.6">⚠ ${picBasis === 'msds+rules' ? '그림문자 칸의 아이콘 일부만 판독되어 유해성 분류 기준으로 모자란 그림문자를 보완했습니다.' : '원문 텍스트·이미지에서 그림문자를 판독하지 못해 2항 유해성 분류·H문구로 GHS 규칙에 따라 산출했습니다.'} 원문 2번 항목의 그림문자와 대조해 주세요.</div>` : ''}
+        ${picWarnings.length ? `<div id="picWarnBox" style="margin:6px 0 4px;padding:7px 9px;border:1px solid #e2e8f0;border-radius:8px;background:#f8fafc;font-size:12px;line-height:1.6">${picWarnings.map(w => `<div style="color:${w.level === 'error' ? '#b91c1c' : (w.level === 'warn' ? '#b45309' : '#475569')}">${w.level === 'error' ? '⛔' : (w.level === 'warn' ? '⚠️' : 'ℹ️')} ${esc(w.message || '')}</div>`).join('')}</div>` : ''}
         ${area('ghs.hazard_class', '유해성·위험성 분류 (한 줄에 하나)', 3, 'lines', '예: 피부 부식성/피부 자극성 : 구분2')}
         ${area('ghs.hazard_statements', '유해·위험문구 (한 줄에 하나)', 5, 'lines', '예: H315 피부에 자극을 일으킴')}
         ${area('ghs.precautionary_statements', '예방조치문구 (한 줄에 하나)', 5, 'lines', '예: P280 보호장갑·보안경을 착용하시오.')}
@@ -1845,7 +1930,7 @@ function renderSummary() {
     }
   }
 
-  // 그림문자 토글
+  // 그림문자 토글 (사람이 직접 고치면 '수동 편집'으로 표시)
   $('ghsChips').addEventListener('click', e => {
     const btn = e.target.closest('[data-ghs]');
     if (!btn) return;
@@ -1853,7 +1938,11 @@ function renderSummary() {
     const i = S.a.ghs.pictograms.indexOf(code);
     if (i > -1) S.a.ghs.pictograms.splice(i, 1);
     else S.a.ghs.pictograms.push(code);
+    S.a.ghs.pictograms.sort();
+    S.a.pictogramMeta = Object.assign({}, S.a.pictogramMeta || {}, { basis: 'manual' });
     btn.classList.toggle('on');
+    const badge = $('ghsCountBadge');
+    if (badge) badge.textContent = `${(S.a.ghs && S.a.ghs.signal_word) || '신호어 없음'} · 그림문자 ${S.a.ghs.pictograms.length}개 · 수동 편집`;
     redraw();
   });
 
