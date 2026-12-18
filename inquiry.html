@@ -140,6 +140,7 @@
         <div class="nav-group" data-group="edu">
           <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-edu"><span class="emo" aria-hidden="true">📋</span> 선임·교육 <span class="caret" aria-hidden="true">▾</span></button>
           <div class="nav-menu" id="nav-menu-edu">
+            <a href="/first-duty"><span class="emo" aria-hidden="true">🧭</span> 첫 선임 체크리스트</a>
             <a href="/appointment"><span class="emo" aria-hidden="true">📋</span> 선임 진단</a>
             <a href="/special-education"><span class="emo" aria-hidden="true">🎓</span> 특별교육 39개</a>
             <a href="/education-type"><span class="emo" aria-hidden="true">📝</span> 교육일지 구분</a>
@@ -189,6 +190,8 @@
           <option value="기능 제안">기능 제안 — 이런 기능이 있으면 좋겠어요</option>
           <option value="오류 신고">오류 신고 — 계산·표·검색 결과가 이상해요</option>
           <option value="화면 오류">화면 오류 — 휴대폰/PC에서 깨져 보여요</option>
+          <option value="양식 의견">양식 의견 — 양식 칸·문구 제안</option>
+          <option value="체크리스트 의견">체크리스트 의견 — 빠진 항목·틀린 내용</option>
           <option value="기타">기타</option>
         </select>
       </div>
@@ -255,10 +258,13 @@
 </div>
 
   <footer class="site-footer">
-    <nav class="footer-tools" aria-label="실무 도구 12종">
+    <nav class="footer-tools" aria-label="실무 도구">
       <a href="/accident-rate">재해율</a>
+      <a href="/first-duty">첫 선임</a>
       <a href="/appointment">선임 진단</a>
       <a href="/special-education">특별교육</a>
+      <a href="/education-type">교육일지 구분</a>
+      <a href="/agency-grade">기관 평가등급</a>
       <a href="/penalty">과태료·벌금</a>
       <a href="/hazard-cycle">작측·특검</a>
       <a href="/msds">MSDS·경고표지</a>
@@ -278,7 +284,7 @@
   </footer>
 
 <script src="assets/site.js?v=4.3"></script>
-  <script src="assets/search.js?v=1.4"></script>
+  <script src="assets/search.js?v=1.5"></script>
 <script>
 (function () {
   var API = window.SAFETYTOOLS_API || '';
@@ -286,6 +292,16 @@
   var btn = document.getElementById('submitBtn');
   var status = document.getElementById('status');
   var result = document.getElementById('result');
+
+  /* 페이지에서 건너온 주제(?topic=)가 있으면 문의 유형을 미리 골라 둔다. 허용 목록 밖의 값은 무시한다. */
+  (function () {
+    var TOPIC = { 'form-edu-log': '양식 의견', 'first-duty': '체크리스트 의견', 'education-type': '기능 제안', 'bug': '오류 신고' };
+    try {
+      var t = new URLSearchParams(location.search).get('topic');
+      var sel = document.getElementById('kind');
+      if (t && TOPIC[t] && sel) sel.value = TOPIC[t];
+    } catch (e) {}
+  })();
 
   function show(kind, html) {
     result.className = 'result on ' + kind;

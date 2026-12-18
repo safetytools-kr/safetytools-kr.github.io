@@ -50,7 +50,7 @@
           {
             "@type": "Question",
             "name": "안전보건교육일지에 법정 서식이 있나요?",
-            "acceptedAnswer": { "@type": "Answer", "text": "교육일지 자체는 법정 서식이 없어 사업장이 자유롭게 만듭니다. 다만 교육일시·장소·내용·강사·이수자 명단이 담긴 일지는 3년간 보존해야 하며(법 제164조), 이를 어기면 별표 35 뮤목에 따른 과태료가 부과될 수 있습니다." }
+            "acceptedAnswer": { "@type": "Answer", "text": "교육일지의 서식이나 기재사항을 정한 법조문은 없고, 법 제164조의 보존 대상 목록에도 안전보건교육 기록은 들어 있지 않습니다. 그래서 일지에는 교육시간(시행규칙 별표 4), 교육내용(별표 5), 강사 자격(시행규칙 제26조제3항), 이수자 명단·서명처럼 교육 의무를 이행했음을 입증하는 항목을 담습니다. 보존기간은 법에 따로 없어 과태료 부과 제척기간(5년)을 고려해 3년 이상, 가능하면 5년 보관을 권장합니다." }
           },
           {
             "@type": "Question",
@@ -379,6 +379,29 @@
       .tabbar-btn { flex: 1 0 auto; }
     }
 
+
+    /* ── 무료 양식 배포 섹션 ───────────────────────────────────── */
+    .forms-sec { background: #fff; border: 1px solid var(--slate-200); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 14px; margin-top: 14px; }
+    .forms-head h2 { font-size: 15.5px; font-weight: 800; color: var(--slate-900); letter-spacing: -0.3px; line-height: 1.4; }
+    .forms-free { font-size: 11px; font-weight: 800; color: var(--primary-darker); background: var(--primary-light); border: 1px solid var(--primary-border); border-radius: 9999px; padding: 2px 8px; vertical-align: 2px; margin-left: 4px; white-space: nowrap; }
+    .forms-head p { font-size: 12.5px; color: var(--slate-600); margin-top: 5px; line-height: 1.6; }
+    .forms-previews { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 12px 0 10px; }
+    .forms-previews figure { margin: 0; }
+    .forms-previews img { width: 100%; height: auto; display: block; border: 1px solid var(--slate-200); border-radius: 10px; background: #fff; box-shadow: var(--shadow-sm); }
+    .forms-previews figcaption { font-size: 11px; color: var(--slate-500); margin-top: 4px; text-align: center; }
+    .forms-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+    .forms-btn { width: auto; flex: 1 1 auto; padding: 9px 12px; font-size: 12.5px; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 40px; }
+    .forms-inquiry { font-size: 12px; color: var(--slate-600); margin-top: 9px; line-height: 1.55; }
+    .forms-inquiry a, .forms-legal a { color: var(--primary-dark); font-weight: 800; text-decoration: none; }
+    .forms-inquiry a:hover, .forms-legal a:hover { text-decoration: underline; }
+    .forms-guide { margin-top: 10px; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 10px; padding: 10px 12px; }
+    .forms-guide-t { font-size: 12px; font-weight: 800; color: var(--slate-800); margin-bottom: 4px; }
+    .forms-guide ol { margin: 0 0 0 18px; font-size: 12px; color: var(--slate-600); line-height: 1.65; }
+    .forms-guide li + li { margin-top: 4px; }
+    .forms-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 11px; color: var(--slate-500); margin-top: 9px; line-height: 1.5; }
+    .forms-meta b { color: var(--slate-700); }
+    .forms-legal { font-size: 11px; color: var(--slate-500); margin-top: 6px; line-height: 1.6; }
+    @media (max-width: 560px) { .forms-previews { gap: 6px; } .forms-sec { padding: 12px; } .forms-btn { font-size: 12px; padding: 9px 10px; } }
   </style>
 </head>
 <body>
@@ -414,6 +437,7 @@
         <div class="nav-group on" data-group="edu">
           <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-edu"><span class="emo" aria-hidden="true">📋</span> 선임·교육 <span class="caret" aria-hidden="true">▾</span></button>
           <div class="nav-menu" id="nav-menu-edu">
+            <a href="/first-duty"><span class="emo" aria-hidden="true">🧭</span> 첫 선임 체크리스트</a>
             <a href="/appointment"><span class="emo" aria-hidden="true">📋</span> 선임 진단</a>
             <a href="/special-education"><span class="emo" aria-hidden="true">🎓</span> 특별교육 39개</a>
             <a href="/education-type" class="active" aria-current="page"><span class="emo" aria-hidden="true">📝</span> 교육일지 구분</a>
@@ -450,7 +474,9 @@
 
   <nav class="sub-nav-tabs" aria-label="안전보건교육 하위 메뉴">
     <a href="/education-type" class="active" aria-current="page">📝 교육 구분·관리감독자·강사 자격</a>
+    <a href="/education-type#forms">📄 교육일지·서명부 양식</a>
     <a href="/special-education">🎓 특별교육 39개 작업 판별기 →</a>
+    <a href="/first-duty">🧭 첫 선임 체크리스트 →</a>
   </nav>
 
     <section class="hero hero-lead">
@@ -622,7 +648,7 @@
     <!-- 탭 2 · 과태료·보존 -->
     <section id="penalty" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-penalty" tabindex="0" hidden>
       <div class="callout callout-warn" style="margin:0 0 10px;">
-        <b>일지 자체에는 법정 서식이 없습니다</b> — 양식은 사업장이 정하면 됩니다. 다만 교육일시·장소·내용·강사·이수자 명단이 담긴 일지는 3년간 보존해야 하고(법 제164조), 어기면 별표 35 뮤목에 따른 과태료가 따로 부과됩니다.
+        <b>일지 자체에는 법정 서식이 없습니다</b> — 양식은 사업장이 정하면 됩니다. 법 제164조의 보존 목록에도 교육 기록은 없어 법정 보존기간이 따로 없습니다. 과태료 부과 제척기간이 5년이므로 3년 이상, 가능하면 5년 보관을 권장합니다. 미실시 과태료는 아래에서 확인하세요.
       </div>
 
       <div class="card" style="margin:0;">
@@ -749,7 +775,7 @@
           <span class="chev" aria-hidden="true"></span>
         </summary>
         <div class="acc-body">
-          <p>교육일지는 법정 서식이 아니어서 교육 구분 칸의 구성도 사업장마다 다릅니다. 다만 교육일시·장소·내용·강사·이수자 명단이 담긴 일지는 3년간 보존해야 하고(법 제164조), 이를 어기면 별표 35 뮤목에 따라 과태료가 부과됩니다.</p>
+          <p>교육일지는 법정 서식이 아니어서 교육 구분 칸의 구성도 사업장마다 다릅니다. 교육일지의 기재사항이나 보존기간을 정한 법조문은 없고, 법 제164조의 보존 목록에도 교육 기록은 없습니다. 그래도 교육 미실시 과태료(법 제175조)의 부과 제척기간이 5년이므로, 교육일시·장소·내용·강사·자격 근거·이수자 명단·서명을 남겨 3년 이상(가능하면 5년) 보관하세요.</p>
           <p>그래서 구분을 맞게 적는 것과 함께, 교육내용 칸에 별표 5의 항목명을 그대로 적어 두는 것이 가장 실속 있는 대비입니다.</p>
         </div>
       </details>
@@ -842,6 +868,45 @@
 
     <div class="hint-line" style="margin-top:14px;">판정과 근거는 2026-12-18 기준 현행 법령(산업안전보건법·시행규칙·안전보건기준규칙)을 따랐습니다. 사업장 특성·유권해석에 따라 달라질 수 있습니다.</div>
 
+    <!-- 무료 양식 배포 -->
+    <section id="forms" class="forms-sec" aria-labelledby="forms-title">
+      <div class="forms-head">
+        <h2 id="forms-title">📄 정기 안전보건교육 일지·참석자 서명부 양식 <span class="forms-free">무료</span></h2>
+        <p>정기안전보건교육을 실시하고 기록할 때 바로 쓰는 <b>일지(1쪽)</b>와 <b>참석자 서명부(2쪽)</b>입니다. 한글(hwpx)·워드(docx)로 고쳐 쓰거나, PDF로 바로 인쇄하세요. 법정 서식이 아닌 세이프티툴즈 자체 제작 참고 양식입니다.</p>
+      </div>
+      <div class="forms-previews">
+        <figure>
+          <img src="/forms/edu-regular-log-v1.0-p1.png" width="600" height="847" loading="lazy" alt="정기 안전보건교육 일지 양식 1쪽 미리보기 — 기본 정보, 강사 자격 근거, 시행규칙 별표 5 교육내용 8개 항목, 감면·산입 확인">
+          <figcaption>1쪽 · 정기 안전보건교육 일지</figcaption>
+        </figure>
+        <figure>
+          <img src="/forms/edu-regular-log-v1.0-p2.png" width="600" height="847" loading="lazy" alt="정기 안전보건교육 참석자 서명부 양식 2쪽 미리보기 — 연번 1~25번, 부서·반, 성명, 직종, 이수 시간, 서명, 비고">
+          <figcaption>2쪽 · 참석자 서명부 (한 쪽 25명)</figcaption>
+        </figure>
+      </div>
+      <div class="forms-actions">
+        <a class="btn-primary forms-btn" href="/forms/edu-regular-log-v1.0.hwpx" download="정기안전보건교육일지_서명부_v1.0.hwpx">📥 한글(hwpx) 다운로드</a>
+        <a class="btn-secondary forms-btn" href="/forms/edu-regular-log-v1.0.docx" download="정기안전보건교육일지_서명부_v1.0.docx">📄 워드(docx) 다운로드</a>
+        <a class="btn-secondary forms-btn" href="/forms/edu-regular-log-v1.0.pdf" target="_blank" rel="noopener">🖨️ PDF 새 창에서 열기</a>
+      </div>
+      <p class="forms-inquiry">우리 사업장과 맞지 않는 칸이 있나요? 필요한 칸을 알려 주시면 다음 버전에 반영합니다. <a href="/inquiry?topic=form-edu-log">양식 의견 보내기 →</a></p>
+      <div class="forms-guide">
+        <div class="forms-guide-t">작성 요령 5줄</div>
+        <ol>
+          <li><b>회차마다 1부</b> — 교육을 한 번 할 때마다 일지와 서명부를 함께 작성합니다. 인원이 25명을 넘으면 서명부 2쪽(같은 양식)을 더 인쇄해 연번을 이어 씁니다.</li>
+          <li><b>반기 누계 관리</b> — 정기교육 시간은 반기 단위입니다. 사무직·판매업무 직접 종사자는 매반기 6시간, 그 밖의 근로자는 매반기 12시간 이상(시행규칙 별표 4). 일지의 '반기 누계'에 이번 교육을 더해 적습니다.</li>
+          <li><b>강사 자격 근거 체크</b> — 자체 교육은 시행규칙 제26조제3항 각 호의 자격이 있는 사람이 합니다. 자격 근거에 체크하고, 위탁이면 기관명과 실시확인서를 적습니다.</li>
+          <li><b>별표 5 항목 체크</b> — 실제로 다룬 교육내용에 체크하고 세부 내용·사용 자료와 시간(분)을 적습니다. 마지막 '그 밖에' 행은 사업장 자체 주제용입니다.</li>
+          <li><b>3년 이상, 가능하면 5년 보관</b> — 교육 기록의 보존기간을 정한 조문은 없습니다. 과태료 부과 제척기간(5년)을 고려해 5년 보관을 권장합니다.</li>
+        </ol>
+      </div>
+      <div class="forms-meta">
+        <span>버전 <b>v1.0</b></span><span>법령 기준일 <b>2026.12.19</b></span><span>근거 <b>산업안전보건법 제29조 · 시행규칙 제26조·제27조·제169조 · 별표 4·5</b></span><span>변경 이력 <b>2026.12.19 최초 제작</b></span>
+      </div>
+      <p class="forms-legal">※ 고용노동부·공단이 만든 공식 서식이 아닙니다. 관리감독자 정기교육(연간 16시간, 별표 5 항목 13개) 일지는 v1.1 별도 양식으로 준비할 예정입니다. 대상 구분마다 시간 기준이 달라 같은 날 교육이라도 일지를 따로 쓰세요.</p>
+      <p class="forms-legal">교육 구분이 헷갈리는 사례를 보내 주시면 예시로 추가합니다. <a href="/inquiry?topic=education-type">교육 구분 의견 보내기 →</a></p>
+    </section>
+
   <!-- 관련 도구 -->
   <section id="related">
     <div class="card">
@@ -856,11 +921,13 @@
   </div>
 
   <footer class="site-footer">
-    <nav class="footer-tools" aria-label="실무 도구 13종">
+    <nav class="footer-tools" aria-label="실무 도구">
       <a href="/accident-rate">재해율</a>
+      <a href="/first-duty">첫 선임</a>
       <a href="/appointment">선임 진단</a>
       <a href="/special-education">특별교육</a>
       <a href="/education-type">교육일지 구분</a>
+      <a href="/agency-grade">기관 평가등급</a>
       <a href="/penalty">과태료·벌금</a>
       <a href="/hazard-cycle">작측·특검</a>
       <a href="/msds">MSDS·경고표지</a>
@@ -882,7 +949,7 @@
   <div id="toast">알림</div>
 
   <script src="assets/site.js?v=4.3"></script>
-  <script src="assets/search.js?v=1.4"></script>
+  <script src="assets/search.js?v=1.5"></script>
   <script src="assets/education-type.js?v=3"></script>
 
   <script>

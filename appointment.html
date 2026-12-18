@@ -121,6 +121,7 @@
         <div class="nav-group on" data-group="edu">
           <button type="button" class="nav-group-btn" aria-expanded="false" aria-controls="nav-menu-edu"><span class="emo" aria-hidden="true">📋</span> 선임·교육 <span class="caret" aria-hidden="true">▾</span></button>
           <div class="nav-menu" id="nav-menu-edu">
+            <a href="/first-duty"><span class="emo" aria-hidden="true">🧭</span> 첫 선임 체크리스트</a>
             <a href="/appointment" class="active" aria-current="page"><span class="emo" aria-hidden="true">📋</span> 선임 진단</a>
             <a href="/special-education"><span class="emo" aria-hidden="true">🎓</span> 특별교육 39개</a>
             <a href="/education-type"><span class="emo" aria-hidden="true">📝</span> 교육일지 구분</a>
@@ -339,6 +340,8 @@
     <div class="card" id="related">
       <div class="card-title">🔗 관련 도구</div>
       <div class="related-tools">
+        <a href="/first-duty"><b>🧭 첫 선임 체크리스트</b><span>선임 직후 챙길 업무와 법정 기한 68개 — 안전·보건관리자별</span></a>
+        <a href="/agency-grade"><b>🏅 기관 평가등급</b><span>위탁·측정·교육기관의 고용노동부 평가등급 찾기</span></a>
         <a href="/penalty"><b>🧮 과태료·벌금 계산기</b><span>미선임·전담 위반 등 위반 항목별 과태료 확인</span></a>
         <a href="/education-type"><b>📝 교육일지 구분</b><span>관리감독자·정기·채용 시 교육을 일지 어느 칸에 적는지</span></a>
         <a href="/law-changes"><b>📜 개정법령 비교</b><span>산업안전보건법 개정 항목과 시행일</span></a>
@@ -348,10 +351,13 @@
   </div>
 
   <footer class="site-footer">
-    <nav class="footer-tools" aria-label="실무 도구 12종">
+    <nav class="footer-tools" aria-label="실무 도구">
       <a href="/accident-rate">재해율</a>
+      <a href="/first-duty">첫 선임</a>
       <a href="/appointment">선임 진단</a>
       <a href="/special-education">특별교육</a>
+      <a href="/education-type">교육일지 구분</a>
+      <a href="/agency-grade">기관 평가등급</a>
       <a href="/penalty">과태료·벌금</a>
       <a href="/hazard-cycle">작측·특검</a>
       <a href="/msds">MSDS·경고표지</a>
@@ -373,7 +379,7 @@
   <div id="toast">알림</div>
 
   <script src="assets/site.js?v=4.3"></script>
-  <script src="assets/search.js?v=1.4"></script>
+  <script src="assets/search.js?v=1.5"></script>
 
   <script>
     function showToast(msg) {
