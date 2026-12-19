@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>국소배기장치 후드·플랜지 사진 분석 | 세이프티툴즈</title>
-  <meta name="description" content="국소배기장치(후드) 사진을 올리면 AI가 후드 위치와 플랜지 설치 여부를 판정하고, 2D 개념도로 흡입 기류를 보여 줍니다. 판정이 애매하면 직접 지정할 수 있습니다. 무료.">
+  <meta name="description" content="국소배기장치(후드) 사진을 올리면 AI가 후드 위치와 플랜지 설치 여부를 판정하고, 2D 개념도로 흡입 기류를 보여 줍니다. 사진에 후드가 여러 개면 각각 번호를 붙여 판정하며, 판정이 애매하면 직접 지정할 수 있습니다. 무료.">
   <meta name="keywords" content="국소배기장치, 후드, 플랜지, 외부식 후드, 흡입 기류, 산업환기, AI 사진 분석, 안전보건">
   <meta name="author" content="SafetyTools">
   <meta name="naver-site-verification" content="f81363db5ac560be8457c3b7a4648926fcea162b" />
@@ -76,6 +76,28 @@
     .legend .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
     .legend .dot.cool { background: #7dd3fc; }
     .legend .dot.warm { background: #fb923c; margin-left: 4px; }
+    /* 여러 후드: 전체 요약 + 후드별 목록 */
+    .hoodsum { margin-top: 12px; border: 1px solid var(--slate-200); background: var(--slate-50); border-radius: 10px; padding: 10px 12px; }
+    .hoodsum[hidden] { display: none; }
+    .hoodsum-head { font-size: 13.5px; font-weight: 800; color: var(--slate-800); }
+    .hoodsum-line { margin-top: 3px; font-size: 13px; color: var(--slate-700); }
+    .hoodsum-tip { margin-top: 5px; font-size: 11.5px; color: var(--slate-500); line-height: 1.55; }
+    .hoodlist { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
+    .hoodlist[hidden] { display: none; }
+    .hoodlist .row {
+      display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; font-family: inherit;
+      border: 1px solid var(--slate-200); background: #fff; border-radius: 10px; padding: 8px 10px; cursor: pointer;
+    }
+    .hoodlist .row:active { background: var(--slate-50); }
+    .hoodlist .row.on { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,.16); }
+    .hoodlist .badge { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; border-radius: 9999px; padding: 3px 9px; border: 1px solid; }
+    .hoodlist .r-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .hoodlist .r-main b { font-size: 13px; color: var(--slate-800); font-weight: 700; }
+    .hoodlist .r-main .r-sub { font-size: 11.5px; color: var(--slate-500); }
+    .b-inst { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+    .b-none { background: #fee2e2; border-color: #fca5a5; color: #b91c1c; }
+    .b-unc { background: #f1f5f9; border-color: #cbd5e1; color: #475569; }
+    .b-na { background: #dbeafe; border-color: #93c5fd; color: #1d4ed8; }
     .seg { display: inline-flex; border: 1px solid var(--slate-200); border-radius: 10px; overflow: hidden; background: var(--slate-100); }
     .seg button {
       appearance: none; border: 0; background: transparent; font-family: inherit; font-size: 13px; font-weight: 700;
@@ -210,7 +232,7 @@
 
   <section class="hero">
     <h1>국소배기장치 사진 분석 — 후드 위치와 플랜지 설치 여부</h1>
-    <p>후드 사진을 올리면 AI가 <b>후드(흡입구)</b>와 <b>플랜지</b>의 위치를 잡아 표시하고, 흡입 기류를 2D 개념도로 보여 줍니다. 판정이 애매하면 직접 지정할 수 있습니다.</p>
+    <p>후드 사진을 올리면 AI가 <b>후드(흡입구)</b>와 <b>플랜지</b>의 위치를 잡아 표시하고, 흡입 기류를 2D 개념도로 보여 줍니다. 사진에 후드가 여러 개 찍혀 있으면 <b>번호(#1·#2…)</b>를 붙여 각각 판정합니다. 판정이 애매하면 직접 지정할 수 있습니다.</p>
   </section>
 
   <!-- 필수 고지 (숨길 수 없음) -->
@@ -225,7 +247,7 @@
 
   <div class="card">
     <div class="card-title">1️⃣ 사진 올리기</div>
-    <div class="card-desc">후드 정면이나 측면에서 찍은 사진이 가장 잘 판정됩니다. 플랜지는 후드 개구부 둘레의 판(칼라)입니다.</div>
+    <div class="card-desc">후드 정면이나 측면에서 찍은 사진이 가장 잘 판정됩니다. 플랜지는 후드 개구부 둘레의 판(칼라)입니다. 한 사진에 후드가 여러 개 있어도 각각 판정하지만, 후드가 작게 보이면 확실하지 않으니 후드별로 가까이 찍는 편이 정확합니다.</div>
 
     <div id="drop" class="drop" style="margin-top:12px;" role="button" tabindex="0" aria-label="사진 선택 (갤러리 또는 파일)">
       <div class="big">📷</div>
@@ -272,11 +294,15 @@
       </div>
       <button class="btn small" id="btnManualHood">✏️ 후드 위치 직접 지정</button>
       <button class="btn small" id="btnManualFlange">✏️ 플랜지 위치 직접 지정</button>
+      <button class="btn small" id="btnAddHood">➕ 빠진 후드 직접 추가</button>
     </div>
+
+    <div class="hoodsum" id="hoodSum" hidden></div>
+    <div class="hoodlist" id="hoodList" hidden role="group" aria-label="후드별 판정 목록"></div>
 
     <div class="result" id="result">
       <dl class="kv" style="margin-top:14px;">
-        <dt>후드 종류</dt><dd id="rHoodType">-</dd>
+        <dt id="dtType">후드 종류</dt><dd id="rHoodType">-</dd>
         <dt>플랜지</dt><dd id="rFlange">-</dd>
         <dt>신뢰도</dt><dd id="rConf">-</dd>
         <dt>판단 근거</dt><dd id="rReason">-</dd>
@@ -292,7 +318,7 @@
   <div class="card">
     <div class="card-title">ℹ️ 이 화면이 하는 일 / 하지 않는 일</div>
     <ul style="margin:8px 0 0 18px;font-size:13px;color:var(--slate-600);line-height:1.75;">
-      <li><b>하는 일</b> — 사진에서 후드 개구부와 플랜지(개구부 둘레의 판)로 보이는 부분을 표시하고, 후드로 빨려 들어가는 공기의 흐름을 개념도로 보여 줍니다. 플랜지가 없으면 후드 뒤·측면에서 공기가 함께 빨려 들어가는 모습을 추가로 표시합니다.</li>
+      <li><b>하는 일</b> — 사진에서 후드 개구부와 플랜지(개구부 둘레의 판)로 보이는 부분을 찾아 표시하고, 후드로 빨려 들어가는 공기의 흐름을 개념도로 보여 줍니다. 후드가 여러 개면 번호(#1·#2…)를 붙여 각각의 플랜지 상태를 따로 판정하고, 플랜지가 없으면 후드 뒤·측면에서 공기가 함께 빨려 들어가는 모습을 추가로 표시합니다.</li>
       <li><b>하지 않는 일</b> — 유속(m/s)·풍량(㎥/min)·제어풍속을 계산하거나 측정하지 않습니다. 법정 기준 충족 여부를 판정하지 않습니다.</li>
       <li>플랜지는 같은 제어풍속을 얻는 데 필요한 송풍량을 약 25% 줄여 주는 것으로 알려져 있습니다(외부식 후드 Q = 0.75·Vc·(10X²+A)). 정확한 판단은 실측과 전문가 검토로 확인하세요.</li>
     </ul>
@@ -405,14 +431,18 @@ const state = {
   img: null,          // HTMLImageElement
   imgDataUrl: '',
   mode: 'none',       // none | hood | flange
-  hoodBox: null,      // {x,y,w,h} 0~1 정규화
+  hoods: [],          // [{no, type, box, flangeStatus, flangeBox, confidence, reason, evidence, manual}]
+  selected: null,     // 선택한 후드 (hoods 인덱스)
+  hoodCount: 0,       // 모델이 본 전체 후드 수 (5개를 넘을 수 있음)
+  summary: '',        // 모델 요약 문장(참고용)
+  hoodBox: null,      // 선택한 후드의 박스 {x,y,w,h} 0~1 정규화
   flangeBox: null,
   hoodType: '',
-  flangeStatus: '',   // installed | not_installed | uncertain | ''
+  flangeStatus: '',   // installed | not_installed | uncertain | not_applicable | ''
   confidence: '',
   reason: '',
   observation: '',
-  manualTarget: null, // 'hood' | 'flange'
+  manualTarget: null, // 'hood' | 'flange' | 'hoodNew'
   drag: null,
   clock: 0,
   notes: [],
@@ -478,9 +508,7 @@ function loadFile(file) {
     if (state.img && state.img.width) { state.img.width = 0; state.img.height = 0; } // 이전 캔버스 메모리 해제
     state.img = scaled.canvas;
     state.imgDataUrl = scaled.dataUrl;
-    state.hoodBox = null; state.flangeBox = null;
-    state.hoodType = ''; state.flangeStatus = ''; state.confidence = ''; state.reason = ''; state.observation = '';
-    state.notes = []; state.issues = []; state.flangeEvidence = '';
+    clearHoods();
     state.mode = 'none'; state.manualTarget = null; state.drag = null;
     stage.classList.add('on');
     canvas.classList.remove('drawing');
@@ -495,6 +523,9 @@ function loadFile(file) {
     document.getElementById('legend').hidden = true;
     document.getElementById('stageHint').style.display = 'none';
     document.getElementById('stageHint').textContent = '드래그해서 부위를 직접 지정할 수 있습니다';
+    document.getElementById('hoodSum').hidden = true;
+    document.getElementById('hoodList').hidden = true;
+    document.getElementById('dtType').textContent = '후드 종류';
     setSegment('none');
     resizeCanvas();
     render();
@@ -523,8 +554,7 @@ function downscale(img, maxSide) {
 document.getElementById('btnReset').onclick = () => {
   fileInput.value = ''; camInput.value = '';
   state.img = null; state.imgDataUrl = '';
-  state.hoodBox = null; state.flangeBox = null;
-  state.hoodType = ''; state.flangeStatus = ''; state.confidence = ''; state.reason = ''; state.observation = '';
+  clearHoods();
   state.mode = 'none'; state.manualTarget = null; state.drag = null;
   stage.classList.remove('on');
   document.getElementById('analyzeCard').style.display = 'none';
@@ -537,6 +567,10 @@ document.getElementById('btnReset').onclick = () => {
   document.getElementById('legend').hidden = true;
   document.getElementById('stageHint').style.display = 'none';
   document.getElementById('stageHint').textContent = '드래그해서 부위를 직접 지정할 수 있습니다';
+  document.getElementById('hoodSum').hidden = true;
+  document.getElementById('hoodList').hidden = true;
+  document.getElementById('hoodList').innerHTML = '';
+  document.getElementById('dtType').textContent = '후드 종류';
   document.getElementById('uploadError').style.display = 'none';
   document.getElementById('uploadError').textContent = '';
   document.getElementById('rNotes').style.display = 'none';
@@ -683,14 +717,8 @@ function render() {
   if (!state.img) return;
   drawImageBase();
 
-  if (state.mode === 'hood' && state.hoodBox) dimExcept(state.hoodBox);
-  if (state.mode === 'flange' && state.flangeBox) dimExcept(state.flangeBox);
-
-  if (state.hoodBox) drawFlow();
-  if (state.hoodBox && state.flangeBox) drawFlangeRing();
-
-  if (state.hoodBox) strokeBox(state.hoodBox, state.mode === 'hood' ? '#3b82f6' : 'rgba(59,130,246,0.85)', '후드(흡입구)');
-  if (state.flangeBox) strokeBox(state.flangeBox, state.mode === 'flange' ? '#f59e0b' : 'rgba(245,158,11,0.85)', '플랜지');
+  if (state.hoods.length > 1) renderMany();
+  else renderOne();
 
   if (state.drag) {
     const d = state.drag;
@@ -701,6 +729,110 @@ function render() {
     ctx.strokeRect(d.x, d.y, d.w, d.h);
     ctx.restore();
   }
+}
+
+/* ---------------- 후드 여러 개 렌더 ---------------- */
+const ST_COLOR = { installed: '#f59e0b', not_installed: '#ef4444', uncertain: '#94a3b8', not_applicable: '#3b82f6' };
+const ST_TEXT = { installed: '플랜지 있음', not_installed: '플랜지 없음', uncertain: '판별 불가', not_applicable: '해당 없음' };
+const ST_CLASS = { installed: 'b-inst', not_installed: 'b-none', uncertain: 'b-unc', not_applicable: 'b-na' };
+
+function hexA(hex, a) {
+  const n = parseInt(String(hex).slice(1), 16);
+  return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+}
+function overlapArea(a, b) {
+  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+  return (w > 0 && h > 0) ? w * h : 0;
+}
+
+// 한 후드: 기존 화면 그대로 (라벨 하나 + 기류)
+function renderOne() {
+  if (state.mode === 'hood' && state.hoodBox) dimExcept(state.hoodBox);
+  if (state.mode === 'flange' && state.flangeBox) dimExcept(state.flangeBox);
+  if (state.hoodBox) drawFlow();
+  if (state.hoodBox && state.flangeBox) drawFlangeRing();
+  if (state.hoodBox) strokeBox(state.hoodBox, state.mode === 'hood' ? '#3b82f6' : 'rgba(59,130,246,0.85)', '후드(흡입구)');
+  if (state.flangeBox) strokeBox(state.flangeBox, state.mode === 'flange' ? '#f59e0b' : 'rgba(245,158,11,0.85)', '플랜지');
+}
+
+// 두 개 이상: 번호 배지(#1·#2…) + 상태별 색, 선택한 후드만 기류·라벨
+function renderMany() {
+  if (state.mode === 'hood' && state.hoodBox) dimExcept(state.hoodBox);
+  if (state.mode === 'flange' && state.flangeBox) dimExcept(state.flangeBox);
+
+  if (state.hoodBox) drawFlow();
+  if (state.hoodBox && state.flangeBox) drawFlangeRing();
+
+  const occ = [];
+  state.hoods.forEach(h => { if (h.box) { const b = boxPx(h.box); occ.push({ x: b.x, y: b.y, w: b.w, h: b.h }); } });
+
+  state.hoods.forEach((h, i) => {
+    if (!h.box) return;
+    const b = boxPx(h.box);
+    const col = ST_COLOR[h.flangeStatus] || '#3b82f6';
+    const sel = (state.selected === i);
+    ctx.save();
+    ctx.lineWidth = sel ? 3.2 : 2.2;
+    ctx.strokeStyle = sel ? col : hexA(col, 0.7);
+    ctx.setLineDash(sel ? [] : [6, 4]);
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.restore();
+    if (h.flangeBox) {
+      const f = boxPx(h.flangeBox);
+      ctx.save();
+      ctx.lineWidth = sel ? 2.4 : 1.6;
+      ctx.strokeStyle = sel ? '#f59e0b' : 'rgba(245,158,11,0.6)';
+      ctx.setLineDash([]);
+      ctx.strokeRect(f.x, f.y, f.w, f.h);
+      ctx.restore();
+    }
+  });
+
+  // 번지 배지는 박스 위에: 서로 겹치지 않게 빈 자리를 골라 그린다
+  state.hoods.forEach((h, i) => {
+    if (!h.box) return;
+    const sel = (state.selected === i);
+    drawBadge(boxPx(h.box), '#' + h.no + ' ' + (ST_TEXT[h.flangeStatus] || ''), ST_COLOR[h.flangeStatus] || '#3b82f6', occ, sel);
+  });
+}
+
+function drawBadge(b, text, color, occ, isSel) {
+  const fs = Math.max(10.5, Math.min(15, Math.round(state.cssW / 44)));
+  ctx.save();
+  ctx.font = `800 ${fs}px Pretendard, sans-serif`;
+  const tw = Math.min(state.cssW - 4, ctx.measureText(text).width + 14);
+  const th = fs + 9;
+  const clamp = r => ({
+    x: Math.max(2, Math.min(state.cssW - r.w - 2, r.x)),
+    y: Math.max(2, Math.min(state.cssH - r.h - 2, r.y)),
+    w: r.w, h: r.h
+  });
+  const cands = [
+    { x: b.x, y: b.y - th - 3 },
+    { x: b.x, y: b.y + 3 },
+    { x: b.x, y: b.y + b.h + 3 },
+    { x: b.x + b.w - tw, y: b.y - th - 3 },
+    { x: b.x + b.w - tw, y: b.y + b.h + 3 },
+    { x: b.x, y: b.y + Math.max(0, (b.h - th) / 2) }
+  ].map(clamp);
+  let pick = cands[0], best = -1;
+  for (let i = 0; i < cands.length; i++) {
+    const ov = occ.reduce((s, o) => s + overlapArea(o, cands[i]), 0);
+    if (best < 0 || ov < best) { best = ov; pick = cands[i]; }
+    if (ov === 0) break;
+  }
+  occ.push(pick);
+  ctx.globalAlpha = isSel ? 1 : 0.9;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  if (ctx.roundRect) { ctx.roundRect(pick.x, pick.y, tw, th, 6); ctx.fill(); }
+  else { ctx.fillRect(pick.x, pick.y, tw, th); }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#fff';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, pick.x + 7, pick.y + th / 2 + 1);
+  ctx.restore();
 }
 
 // 플랜지 바깥 테두리와 후드 개구부 사이를 고리 모양으로 강조 (새 응답의 별도 박스일 때)
@@ -729,13 +861,16 @@ function setSegment(mode) {
   state.mode = mode;
   document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === mode));
   const info = document.getElementById('partInfo');
+  const multi = state.hoods.length > 1;
+  const sel = (state.selected != null && state.hoods[state.selected]) ? state.hoods[state.selected] : null;
+  const tag = (multi && sel) ? '후드 #' + sel.no + ' ' : '';
   if (mode === 'hood') {
-    if (!state.hoodBox) { info.style.display = 'block'; info.textContent = '후드 위치가 아직 지정되지 않았습니다. “후드 위치 직접 지정”으로 사진 위를 드래그해 표시해 주세요.'; }
-    else { info.style.display = 'block'; info.innerHTML = '<b>후드(흡입구)</b> — 오염물질을 빨아들이는 개구부입니다. 이 개구부에서 충분한 제어풍속이 유지되어야 포집이 됩니다.'; }
+    if (!state.hoodBox) { info.style.display = 'block'; info.textContent = multi ? '이 후드의 위치가 아직 지정되지 않았습니다. “후드 위치 직접 지정”으로 사진 위를 드래그해 표시해 주세요.' : '후드 위치가 아직 지정되지 않았습니다. “후드 위치 직접 지정”으로 사진 위를 드래그해 표시해 주세요.'; }
+    else { info.style.display = 'block'; info.innerHTML = '<b>' + tag + '후드(흡입구)</b> — 오염물질을 빨아들이는 개구부입니다. 이 개구부에서 충분한 제어풍속이 유지되어야 포집이 됩니다.'; }
   } else if (mode === 'flange') {
     if (state.flangeStatus === 'not_applicable' && !state.flangeBox) { info.style.display = 'block'; info.textContent = '이 후드는 플랜지 판정 대상이 아닙니다(포위식이거나 후드가 아님). 필요하면 “플랜지 위치 직접 지정”으로 표시할 수 있습니다.'; }
-    else if (!state.flangeBox) { info.style.display = 'block'; info.textContent = '플랜지 위치가 지정되지 않았습니다. “플랜지 위치 직접 지정”으로 사진 위를 드래그해 표시해 주세요.'; }
-    else { info.style.display = 'block'; info.innerHTML = '<b>플랜지</b> — 후드 개구부 둘레에 직각으로 붙인 판입니다. 후드 뒤·측면의 불필요한 공기 유입을 막아 같은 제어풍속에 필요한 송풍량을 약 25% 줄입니다.'; }
+    else if (!state.flangeBox) { info.style.display = 'block'; info.textContent = (multi && sel ? '후드 #' + sel.no + '의 ' : '') + '플랜지 위치가 지정되지 않았습니다. “플랜지 위치 직접 지정”으로 사진 위를 드래그해 표시해 주세요.'; }
+    else { info.style.display = 'block'; info.innerHTML = '<b>' + tag + '플랜지</b> — 후드 개구부 둘레에 직각으로 붙인 판입니다. 후드 뒤·측면의 불필요한 공기 유입을 막아 같은 제어풍속에 필요한 송풍량을 약 25% 줄입니다.'; }
   } else {
     info.style.display = 'none';
   }
@@ -749,11 +884,16 @@ document.querySelectorAll('#seg button').forEach(b => b.onclick = () => {
 
 document.getElementById('btnManualHood').onclick = () => startManual('hood');
 document.getElementById('btnManualFlange').onclick = () => startManual('flange');
+document.getElementById('btnAddHood').onclick = () => startManual('hoodNew');
 function startManual(target) {
   state.manualTarget = target;
-  setSegment(target);
+  if (target !== 'hoodNew') setSegment(target);
+  else { state.mode = 'none'; document.querySelectorAll('#seg button').forEach(b => b.classList.toggle('on', b.dataset.mode === 'none')); document.getElementById('partInfo').style.display = 'none'; }
   canvas.classList.add('drawing'); // 이 모드에서만 터치 스크롤을 잠그고 드래그로 그린다
-  document.getElementById('stageHint').textContent = (target === 'hood' ? '후드' : '플랜지') + ' 부위를 사진 위에서 드래그하세요';
+  const sel = (state.selected != null && state.hoods[state.selected]) ? state.hoods[state.selected] : null;
+  document.getElementById('stageHint').textContent = target === 'hoodNew'
+    ? '추가할 후드를 사진 위에서 드래그하세요'
+    : (target === 'hood' ? (sel && state.hoods.length > 1 ? '후드 #' + sel.no + ' 위치를 드래그하세요' : '후드 부위를 사진 위에서 드래그하세요') : (sel && state.hoods.length > 1 ? '후드 #' + sel.no + '의 플랜지를 드래그하세요' : '플랜지 부위를 사진 위에서 드래그하세요'));
   document.getElementById('stageHint').style.display = 'block';
 }
 
@@ -784,13 +924,40 @@ function onUp(e) {
   if (d.w < 12 || d.h < 12) { render(); return; }
   const W = state.cssW, H = state.cssH;
   const box = { x: +(d.x / W).toFixed(4), y: +(d.y / H).toFixed(4), w: +(d.w / W).toFixed(4), h: +(d.h / H).toFixed(4) };
-  if (state.manualTarget === 'hood') { state.hoodBox = box; }
-  else { state.flangeBox = box; state.flangeStatus = 'installed'; }
+  const target = state.manualTarget;
+  if (target === 'hoodNew') {
+    state.hoods.push({
+      no: state.hoods.length + 1, type: '판단 불가', box: box,
+      flangeStatus: 'uncertain', flangeBox: null, confidence: 'low',
+      reason: '사용자가 직접 지정한 위치입니다(AI 판정 아님).', evidence: '', manual: true
+    });
+    state.hoodCount = Math.max(state.hoodCount, state.hoods.length);
+    state.selected = state.hoods.length - 1;
+  } else if (target === 'hood') {
+    if (state.hoods.length) {
+      const h = state.hoods[state.selected != null ? state.selected : 0];
+      h.box = box;
+      if (!h.reason) h.reason = '사용자가 직접 지정한 위치입니다(AI 판정 아님).';
+    } else {
+      state.hoods.push({ no: 1, type: '판단 불가', box: box, flangeStatus: 'uncertain', flangeBox: null, confidence: 'low', reason: '사용자가 직접 지정한 위치입니다(AI 판정 아님).', evidence: '', manual: true });
+      state.selected = 0;
+    }
+  } else {
+    if (state.hoods.length) {
+      const h = state.hoods[state.selected != null ? state.selected : 0];
+      h.flangeBox = box; h.flangeStatus = 'installed';
+      if (h.confidence === 'low' && !h.manual) h.confidence = 'medium';
+    } else {
+      state.hoods.push({ no: 1, type: '판단 불가', box: null, flangeStatus: 'installed', flangeBox: box, confidence: 'medium', reason: '사용자가 직접 지정한 위치입니다(AI 판정 아님).', evidence: '', manual: true });
+      state.selected = 0;
+    }
+  }
   state.manualTarget = null;
+  syncSelected();
   canvas.classList.remove('drawing');
   document.getElementById('stageHint').style.display = 'none';
   document.getElementById('stageHint').textContent = '드래그해서 부위를 직접 지정할 수 있습니다';
-  setSegment(state.manualTarget || (state.hoodBox && state.flangeBox ? 'none' : state.mode));
+  setSegment('none');
   render();
   updateResult();
 }
@@ -940,38 +1107,105 @@ function pickHoodType(t) {
   return '기타';
 }
 
+function clearHoods() {
+  state.hoods = []; state.selected = null; state.hoodCount = 0; state.summary = '';
+  state.hoodBox = null; state.flangeBox = null;
+  state.hoodType = ''; state.flangeStatus = ''; state.confidence = ''; state.reason = '';
+  state.observation = ''; state.flangeEvidence = '';
+  state.notes = []; state.issues = [];
+}
+
+// 선택한 후드의 값을 기존 단일 후드 변수에 맞춰 둔다 (기류·세그먼트·결과행이 그대로 동작)
+function syncSelected() {
+  const h = (state.selected != null && state.hoods[state.selected]) ? state.hoods[state.selected] : null;
+  state.hoodBox = h ? h.box : null;
+  state.flangeBox = h ? h.flangeBox : null;
+  state.hoodType = h ? h.type : '';
+  state.flangeStatus = h ? h.flangeStatus : '';
+  state.confidence = h ? h.confidence : '';
+  state.reason = h ? h.reason : '';
+  state.flangeEvidence = h ? (h.evidence || '') : '';
+}
+
+function selectHood(i) {
+  if (!(i >= 0 && i < state.hoods.length)) return;
+  state.selected = i;
+  syncSelected();
+  setSegment(state.mode === 'none' ? 'none' : state.mode);
+  updateResult();
+  render();
+}
+
+// 기본 선택: 플랜지 없는 후드를 먼저 보여 준다 (가장 먼저 봐야 할 것)
+function pickDefaultHood(list) {
+  let i = list.findIndex(h => h.flangeStatus === 'not_installed');
+  if (i < 0) i = list.findIndex(h => h.flangeStatus === 'uncertain');
+  return i < 0 ? 0 : i;
+}
+
+function hoodFromItem(h, i) {
+  h = h || {};
+  const type = pickHoodType(h.hood_type);
+  let st = String(h.flange_status || 'uncertain');
+  if (['installed', 'not_installed', 'uncertain', 'not_applicable'].indexOf(st) < 0) st = 'uncertain';
+  if (type === '전체환기(후드 아님)' || type === '판단 불가') st = 'not_applicable';
+  const conf = CONF.indexOf(String(h.confidence)) >= 0 ? String(h.confidence) : 'low';
+  return {
+    no: i + 1,
+    type: type,
+    box: norm(h.hood_box_2d || h.hood_box),
+    flangeStatus: st,
+    flangeBox: st === 'installed' ? norm(h.flange_box_2d || h.flange_box) : null,
+    confidence: conf,
+    reason: String(h.reason || ''),
+    evidence: String(h.flange_evidence || ''),
+    manual: false
+  };
+}
+
 function applyResult(r, model) {
   if (!r) return;
-  const v2 = ('hood_box_2d' in r) || ('flange_evidence' in r) || ('photo_issues' in r);
-  state.hoodType = pickHoodType(r.hood_type);
-  const noHood = (state.hoodType === '전체환기(후드 아님)' || state.hoodType === '판단 불가');
-  const fs = String(r.flange_status || 'uncertain');
-  state.flangeStatus = (['installed', 'not_installed', 'uncertain', 'not_applicable'].indexOf(fs) >= 0) ? fs : 'uncertain';
-  if (noHood) state.flangeStatus = 'not_applicable';
-  const cf = String(r.confidence || 'low');
-  state.confidence = CONF.indexOf(cf) >= 0 ? cf : 'low';
-  state.reason = String(r.reason || '');
+  clearHoods();
   state.observation = String(r.observation || '');
-  state.flangeEvidence = String(r.flange_evidence || '');
-  state.hoodBox = noHood ? null : norm(v2 ? r.hood_box_2d : r.hood_box);
-  state.flangeBox = state.flangeStatus === 'installed' ? norm(v2 ? r.flange_box_2d : r.flange_box) : null;
-
-  // 촬영 조건·누락에 따른 신뢰도 보정과 안내 문구
+  state.summary = String(r.summary || '');
   const issues = Array.isArray(r.photo_issues) ? r.photo_issues.filter(k => ISSUE_LABEL[k]) : [];
   state.issues = issues;
+
+  let list = [];
+  if (Array.isArray(r.hoods)) {
+    list = r.hoods.map(hoodFromItem); // 신 스키마(여러 개)
+  } else if (r.hood_type || r.flange_status || r.hood_box_2d || r.hood_box) {
+    list = [hoodFromItem(r, 0)];        // 구 스키마(한 개)
+  }
+  // 후드가 아닌 것으로 본 항목(전체환기·판단 불가+박스 없음)은 목록에서 뺀다
+  list = list.filter(h => h.type !== '전체환기(후드 아님)' && !(h.type === '판단 불가' && !h.box));
+  list.forEach((h, i) => { h.no = i + 1; });
+
+  // 촬영 조건·누락에 따른 신뢰도 보정과 안내
+  list.forEach(h => {
+    if (issues.length >= 2) h.confidence = 'low';
+    else if (issues.length === 1 && h.confidence === 'high') h.confidence = 'medium';
+    if (issues.indexOf('opening_not_visible') >= 0 && h.flangeStatus !== 'not_applicable') { h.flangeStatus = 'uncertain'; h.flangeBox = null; }
+    if (h.flangeStatus === 'uncertain') h.confidence = 'low';
+    if (h.flangeStatus === 'installed' && !h.flangeBox && h.confidence === 'high') h.confidence = 'medium';
+    if (!h.box && h.confidence === 'high') h.confidence = 'medium';
+  });
+
+  state.hoods = list;
+  const cnt = Number(r.hood_count);
+  state.hoodCount = Math.max(list.length, isFinite(cnt) && cnt > 0 ? Math.round(cnt) : list.length);
+  state.selected = list.length ? pickDefaultHood(list) : null;
+  syncSelected();
+
   const notes = [];
-  if (issues.length) {
-    state.confidence = CONF[Math.min(CONF.indexOf(state.confidence), issues.length >= 2 ? 0 : 1)];
-    notes.push('촬영 조건: ' + issues.map(k => ISSUE_LABEL[k]).join(', '));
+  if (issues.length) notes.push('촬영 조건: ' + issues.map(k => ISSUE_LABEL[k]).join(', '));
+  if (list.length > 1) {
+    const noBox = list.filter(h => !h.box).length;
+    if (noBox) notes.push('위치를 표시하지 못한 후드 ' + noBox + '개는 “직접 지정”으로 표시할 수 있습니다.');
   }
-  if (issues.indexOf('opening_not_visible') >= 0 && state.flangeStatus !== 'not_applicable') {
-    state.flangeStatus = 'uncertain'; state.flangeBox = null;
-  }
-  if (state.flangeStatus === 'uncertain') state.confidence = 'low';
-  if (!noHood && !state.hoodBox) { if (state.confidence === 'high') state.confidence = 'medium'; notes.push('후드 위치를 사진에 표시하지 못했습니다.'); }
-  if (state.flangeStatus === 'installed' && !state.flangeBox) { if (state.confidence === 'high') state.confidence = 'medium'; notes.push('플랜지 위치는 표시하지 못했습니다.'); }
-  if (state.flangeStatus === 'not_applicable' && state.hoodType === '포위식(밀폐식)') notes.push('포위식 후드는 플랜지 판정 대상이 아닙니다.');
-  if (state.flangeEvidence) notes.push('플랜지 근거: ' + state.flangeEvidence);
+  const sel = state.hoods[state.selected];
+  if (sel && sel.evidence) notes.push('플랜지 근거: ' + sel.evidence);
+  if (sel && sel.type === '포위식(밀폐식)' && sel.flangeStatus === 'not_applicable') notes.push('포위식 후드는 플랜지 판정 대상이 아닙니다.');
   state.notes = notes;
 
   updateResult();
@@ -980,11 +1214,65 @@ function applyResult(r, model) {
   render();
 }
 
+function hoodSummaryHtml() {
+  const n = state.hoods.length;
+  const none = state.hoods.filter(h => h.flangeStatus === 'not_installed').length;
+  const inst = state.hoods.filter(h => h.flangeStatus === 'installed').length;
+  const unc = state.hoods.filter(h => h.flangeStatus === 'uncertain').length;
+  const na = state.hoods.filter(h => h.flangeStatus === 'not_applicable').length;
+  const parts = [];
+  if (none) parts.push('<b>' + none + '개에 플랜지 없음</b>');
+  if (unc) parts.push(unc + '개 판별 불가');
+  if (inst) parts.push(inst + '개 플랜지 있음');
+  if (na) parts.push(na + '개 해당 없음');
+  let head = '사진에서 후드 <b>' + n + '개</b>를 찾아 각각 판정했습니다';
+  if (state.hoodCount > n) head = '사진에 후드가 <b>' + state.hoodCount + '개</b> 보이지만, 선명하게 보이는 <b>' + n + '개</b>만 판정했습니다';
+  return '<div class="hoodsum-head">' + head + '</div>'
+    + '<div class="hoodsum-line">' + (parts.join(' · ') || '판정 결과 없음') + '</div>'
+    + '<div class="hoodsum-tip">번호(#1·#2…)를 누르면 사진에서 그 후드만 강조되고, 아래에 그 후드의 근거가 표시됩니다. 위치가 틀렸으면 “직접 지정”으로 고쳐 주세요.</div>';
+}
+
+function hoodRowHtml(h, i) {
+  const cls = ST_CLASS[h.flangeStatus] || 'b-unc';
+  const conf = { high: '높음', medium: '보통', low: '낮음' }[h.confidence] || '-';
+  const on = state.selected === i;
+  return '<button type="button" class="row' + (on ? ' on' : '') + '" data-hood="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+    + '<span class="badge ' + cls + '">#' + h.no + '</span>'
+    + '<span class="r-main"><b>' + escapeHtml(h.type || '판단 불가') + '</b>'
+    + '<span class="r-sub">' + (ST_TEXT[h.flangeStatus] || '-') + ' · 신뢰도 ' + conf + '</span></span>'
+    + '</button>';
+}
+
 function updateResult() {
   const box = document.getElementById('result');
   box.classList.add('on');
+  const multi = state.hoods.length > 1;
+  const anyNone = state.hoods.some(h => h.flangeStatus === 'not_installed');
   const legend = document.getElementById('legend');
-  if (legend) legend.hidden = state.flangeStatus !== 'not_installed';
+  if (legend) legend.hidden = !(multi ? anyNone : state.flangeStatus === 'not_installed');
+
+  const sumEl = document.getElementById('hoodSum');
+  const listEl = document.getElementById('hoodList');
+  if (multi) {
+    sumEl.hidden = false;
+    sumEl.innerHTML = hoodSummaryHtml();
+    listEl.hidden = false;
+    listEl.innerHTML = state.hoods.map(hoodRowHtml).join('');
+    listEl.querySelectorAll('[data-hood]').forEach(btn => {
+      btn.onclick = () => {
+        selectHood(Number(btn.dataset.hood));
+        if (window.matchMedia && window.matchMedia('(max-width: 560px)').matches && stage.scrollIntoView) {
+          stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      };
+    });
+  } else {
+    sumEl.hidden = true; sumEl.innerHTML = '';
+    listEl.hidden = true; listEl.innerHTML = '';
+  }
+
+  const sel = (state.selected != null && state.hoods[state.selected]) ? state.hoods[state.selected] : null;
+  document.getElementById('dtType').textContent = (multi && sel) ? '#' + sel.no + ' 후드 종류' : '후드 종류';
   document.getElementById('rHoodType').textContent = state.hoodType || (state.hoodBox ? '직접 지정' : '-');
   const fl = document.getElementById('rFlange');
   const map = {
@@ -1012,10 +1300,17 @@ function updateResult() {
   }
 
   const warn = document.getElementById('rWarn');
-  if (state.hoodType === '판단 불가' || state.hoodType === '전체환기(후드 아님)') {
+  const uncNos = state.hoods.filter(h => h.flangeStatus === 'uncertain').map(h => '#' + h.no);
+  if (!state.hoods.length) {
     warn.style.display = 'block';
     warn.innerHTML = '<b>사진에서 국소배기장치 후드를 찾지 못했습니다 — 직접 선택해 주세요.</b> 후드(흡입구)가 화면에 크게 보이도록 다시 찍으시거나, “후드 위치 직접 지정”으로 부위를 표시해 주세요.';
-  } else if (state.flangeStatus === 'uncertain') {
+  } else if (multi && state.hoodCount > state.hoods.length) {
+    warn.style.display = 'block';
+    warn.innerHTML = '<b>사진에 후드가 더 보입니다.</b> 후드 ' + state.hoodCount + '개 중 선명한 ' + state.hoods.length + '개만 판정했습니다. 나머지는 후드가 크게 보이도록 나누어 다시 찍거나, “빠진 후드 직접 추가”로 표시해 주세요.';
+  } else if (multi && uncNos.length) {
+    warn.style.display = 'block';
+    warn.innerHTML = '<b>일부 후드는 판별하지 못했습니다(' + uncNos.join(', ') + ').</b> 겹침·거리·각도 때문에 플랜지 유무가 분명하지 않습니다. 해당 후드를 가까이에서 다시 찍거나 “직접 지정”으로 표시하고, 현장에서도 확인해 주세요.';
+  } else if (!multi && state.flangeStatus === 'uncertain') {
     warn.style.display = 'block';
     warn.innerHTML = '<b>AI가 확신하지 못함 — 직접 선택해 주세요.</b> 사진에서 플랜지 유무가 분명하지 않습니다. “플랜지 위치 직접 지정”으로 실제 부위를 표시하거나, 현장에서 확인해 주세요.';
   } else if (state.confidence === 'low') {
