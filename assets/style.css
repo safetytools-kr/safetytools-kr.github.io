@@ -724,6 +724,22 @@ input[type=number] {
 }
 
 .notice b { color: #7c2d12; }
+
+/* AI를 쓰는 업로드 화면의 한 줄 고지 (2026-12-19) */
+.ai-upload-note {
+  margin: 10px 0 0;
+  padding: 8px 11px;
+  background: var(--slate-50);
+  border: 1px solid var(--slate-200);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--slate-600);
+}
+.ai-upload-note b { color: var(--slate-800); font-weight: 700; }
+@media (max-width: 640px) {
+  .ai-upload-note { font-size: 12px; padding: 8px 10px; }
+}
 .notice ul { margin: 6px 0 0 16px; }
 .notice li { margin-top: 3px; }
 

@@ -51,7 +51,7 @@
   }
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.17">
+  <link rel="stylesheet" href="assets/style.css?v=3.18">
   <style>
     .drop {
       border: 2px dashed var(--slate-300); border-radius: var(--radius); background: var(--slate-50);
@@ -307,6 +307,7 @@
       <button class="btn" id="btnCam">📸 카메라로 촬영</button>
       <button class="btn" id="btnReset" style="display:none">↺ 다른 사진</button>
     </div>
+    <p class="ai-upload-note" role="note">AI 분석을 위해 업로드한 파일·이미지는 <b>Google Gemini API(무료 등급)</b>로 전송되며, <b>사업장명·개인정보 등 민감정보는 가리고</b> 올려 주세요.</p>
     <div id="uploadError" class="errbox" style="display:none" role="alert"></div>
   </div>
 
@@ -486,7 +487,7 @@
     <div class="footer-note">본 사이트의 분석 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
   </footer>
 
-<script src="assets/site.js?v=4.4"></script>
+<script src="assets/site.js?v=4.5"></script>
   <script src="assets/search.js?v=1.5"></script>
 <script>
 /* ---------------- 상태 ---------------- */
@@ -1436,7 +1437,7 @@ btnAnalyze.onclick = async () => {
     status.textContent = 'AI가 사진을 분석하고 있습니다 (' + Math.round((Date.now() - t0) / 1000) + '초 · 보통 10~20초)';
   }, 1000);
   try {
-    const res = await postJSON({ type: 'analyze', imageBase64: state.imgDataUrl.split(',')[1], mimeType: 'image/jpeg' }, ANALYZE_TIMEOUT_MS, ctrl);
+    const res = await postJSON({ type: 'analyze', tool: 'hood', bid: (window.SafetyTools ? SafetyTools.browserId() : ''), my: (window.SafetyTools ? SafetyTools.isOperator() : 0), imageBase64: state.imgDataUrl.split(',')[1], mimeType: 'image/jpeg' }, ANALYZE_TIMEOUT_MS, ctrl);
     if (seq !== analyzeSeq) return; // 그새 사진 변경·리셋·재요청 → 이 응답은 버림
     if (!res || res.ok !== true) {
       status.textContent = '';

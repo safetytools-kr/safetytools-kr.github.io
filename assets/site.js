@@ -5,6 +5,33 @@
   var CONFIGURED = API.indexOf('PLACEHOLDER') < 0;
   window.SAFETYTOOLS_API = CONFIGURED ? API : '';
 
+  /* ---- 익명 브라우저 ID · 운영자 표시 (AI 호출 기록용) ----
+     localStorage에 한 번 만든 무작위 값이라 개인을 식별하지 못한다.
+     주소에 ?my=1 로 들어오면 st_notrack=1이 저장되고, 그 브라우저의 AI 호출은 '운영자'로 표시된다. */
+  function browserId() {
+    try {
+      var k = 'st_bid', v = localStorage.getItem(k);
+      if (!v || !/^[A-Za-z0-9_-]{8,48}$/.test(v)) {
+        v = '';
+        try {
+          if (window.crypto && crypto.getRandomValues) {
+            var a = new Uint8Array(12); crypto.getRandomValues(a);
+            for (var i = 0; i < a.length; i++) v += ('0' + a[i].toString(16)).slice(-2);
+          }
+        } catch (e) {}
+        if (!v) v = 'b' + Math.random().toString(36).slice(2) + Date.now().toString(36);
+        localStorage.setItem(k, v);
+      }
+      return v;
+    } catch (e) { return ''; }
+  }
+  function isOperator() {
+    try { return localStorage.getItem('st_notrack') === '1' ? 1 : 0; } catch (e) { return 0; }
+  }
+  window.SafetyTools = window.SafetyTools || {};
+  window.SafetyTools.browserId = browserId;
+  window.SafetyTools.isOperator = isOperator;
+
   /* ---- 깔끔한 URL: 방문자가 *.html 로 들어와도 주소창에서 확장자를 지운다 ----
      쿼리스트링(?my=1 등)과 해시(#...) 는 그대로 보존한다. */
   function cleanUrl() {

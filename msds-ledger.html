@@ -75,7 +75,7 @@
     if (!window.__stNoTrack) gtag('config', 'G-P74R8VQV7W');
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.17">
+  <link rel="stylesheet" href="assets/style.css?v=3.18">
   <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
@@ -185,6 +185,12 @@
       .basis { max-width: 220px; }
       .ptable th, .ptable td { padding: 6px; }
     }
+
+    /* 이어서 하기 안내 (2026-12-19) */
+    .resume-note { margin-top: 10px; padding: 8px 10px; border: 1px dashed var(--slate-300); border-radius: 9px;
+      background: var(--slate-50); font-size: 12px; color: var(--slate-600); line-height: 1.5; }
+    .resume-note .row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+    .resume-note .btn.small { padding: 4px 9px; font-size: 11.5px; }
   </style>
 </head>
 <body>
@@ -265,7 +271,7 @@
     <b>먼저 읽어 주세요</b>
     <ul>
       <li>AI가 MSDS 원문에서 값을 <b>추출</b>하고, 법령 판정은 브라우저에서 <b>별표 21·22·23·12, 시행령 별표 13</b>과 대조해 계산합니다. AI가 법령을 판단하지 않습니다.</li>
-      <li>무료 Gemini 티어를 쓰기 때문에 <b>하루·분당 처리량 제한</b>이 있습니다. 여러 개를 올리면 순서대로 처리하며, 429(한도)가 나면 잠시 기다렸다 다시 시도합니다.</li>
+      <li>무료 Gemini 티어를 쓰기 때문에 <b>하루·분당 처리량 제한</b>이 있습니다. 여러 개를 올리면 <b>한 번에 1건씩, 5초 간격</b>으로 순서대로 처리하고, 429(분당 한도)·일시 혼잡이 나면 <b>60초 뒤 자동으로 다시 시도</b>합니다. 분석을 마친 항목은 이 브라우저에 저장되어 새로고침해도 이어서 할 수 있습니다.</li>
       <li>결과는 <b>참고자료</b>입니다. 실제 대상 판정은 취급 형태·노출 실태, 그리고 측정기관·담당자의 확인으로 확정하세요. MSDS 파일은 브라우저에서 읽고, <b>「순서대로 분석 시작」을 누를 때만</b> 해당 파일의 원문 텍스트(또는 스캔 이미지·PDF)가 Google Apps Script를 거쳐 Google Gemini API로 전송됩니다. 무료 등급이라 입력 내용이 Google의 서비스 개선·검토에 활용될 수 있으니 사업장 기밀·개인정보가 담긴 파일은 올리지 마세요. 본 사이트 자체 서버에는 저장하지 않습니다.</li>
     </ul>
   </div>
@@ -288,8 +294,10 @@
       <button class="btn" id="btnClearQ" style="display:none">↺ 대기열 비우기</button>
       <span class="muted" id="runStatus"></span>
     </div>
+    <p class="ai-upload-note" role="note">AI 분석을 위해 업로드한 파일·이미지는 <b>Google Gemini API(무료 등급)</b>로 전송되며, <b>사업장명·개인정보 등 민감정보는 가리고</b> 올려 주세요.</p>
     <div class="bar" id="bar" style="display:none"><i id="barFill"></i></div>
     <div class="queue" id="queue"></div>
+    <div class="resume-note" id="resumeNote" style="display:none"></div>
     <div class="errbox" id="err" style="display:none"></div>
   </div>
 
@@ -478,7 +486,7 @@
     <div class="footer-note">분석 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
   </footer>
 
-<script src="assets/site.js?v=4.4"></script>
+<script src="assets/site.js?v=4.5"></script>
 <script src="assets/search.js?v=1.5"></script>
 <script src="assets/msds-judge.js?v=1.6"></script>
 <script src="assets/msds-store.js?v=1.1"></script>
@@ -663,22 +671,38 @@
   }
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-  function analyze(file, text, images, tries) {
-    tries = tries || 0;
-    var body = { type: 'msds_analyze' };
+  var MAX_RETRY = 3;          // 429·일시 혼잡 자동 재시도 최대 횟수
+  var RETRY_WAIT_MS = 60000;  // 429(분당 한도)·ai_busy는 60초 뒤 재시도
+  function analyze(file, text, images, opt) {
+    opt = opt || {};
+    var tries = opt.tries || 0;
+    var body = {
+      type: 'msds_analyze', tool: 'ledger',
+      bid: (window.SafetyTools ? SafetyTools.browserId() : ''),
+      my: (window.SafetyTools ? SafetyTools.isOperator() : 0),
+      job: (D.job && D.job.id) || '',
+      fileCount: (D.job && D.job.total) || 0
+    };
     if (text) body.text = text.slice(0, 100000);
     if (images && images.length) body.images = images.map(function (d) { return { mimeType: 'image/jpeg', data: d }; });
     return postJSON(body, 240000).then(function (res) {
       if (res && res.ok) return res;
       var code = (res && res.error) || '';
-      if (/^gemini_(429|503|500)/.test(code) && tries < 3) {
-        return wait(20000 + tries * 15000).then(function () { return analyze(file, text, images, tries + 1); });
+      var quota = (code === 'ai_busy' || /^gemini_429/.test(code));
+      var transient = quota || /^gemini_(503|500)/.test(code);
+      if (transient && tries < MAX_RETRY) {
+        var delay = quota ? RETRY_WAIT_MS : (20000 + tries * 15000);
+        if (opt.onWait) opt.onWait(code, delay, tries + 1);
+        return wait(delay).then(function () { return analyze(file, text, images, Object.assign({}, opt, { tries: tries + 1 })); });
       }
       var e = new Error(explainError(res));
       e.code = code;
       throw e;
     }, function (err) {
-      if (tries < 2) return wait(6000).then(function () { return analyze(file, text, images, tries + 1); });
+      if (tries < 2) {
+        if (opt.onWait) opt.onWait('network', 6000, tries + 1);
+        return wait(6000).then(function () { return analyze(file, text, images, Object.assign({}, opt, { tries: tries + 1 })); });
+      }
       throw new Error('AI 분석에 연결하지 못했습니다(네트워크).');
     });
   }
@@ -777,17 +801,127 @@
     }, D.laws);
   }
 
+  /* ── 분석 결과 저장(이어서 하기) ──────────────────────
+     PDF 원본·base64는 저장하지 않고, 분석을 마친 제품 결과(JSON)만 localStorage에 둔다.
+     새로고침·종료 뒤 같은 파일을 다시 고르면 AI를 다시 부르지 않고 저장된 결과를 바로 쓴다. */
+  var PROGRESS_KEY = 'st_ledger_progress_v1';
+  var PROGRESS_BUDGET = 1500000; // JSON 글자 수 상한(localStorage 용량 보호)
+
+  function fileKey(f) { return [f.name || '', f.size || 0, f.lastModified || 0].join('|'); }
+  function readProgress() {
+    try {
+      var raw = localStorage.getItem(PROGRESS_KEY);
+      var o = raw ? JSON.parse(raw) : null;
+      if (o && typeof o === 'object' && o.items && typeof o.items === 'object') return o;
+    } catch (e) {}
+    return { items: {}, updatedAt: 0 };
+  }
+  function trimProgress(store) {
+    var keys = Object.keys(store.items);
+    function sizeOf(k) { try { return k.length + 200 + JSON.stringify(store.items[k]).length; } catch (e) { return k.length + 200; } }
+    var total = 0; keys.forEach(function (k) { total += sizeOf(k); });
+    keys.sort(function (a, b) { return (store.items[a].ts || 0) - (store.items[b].ts || 0); });
+    while (total > PROGRESS_BUDGET && keys.length > 1) {
+      var k0 = keys.shift();
+      total -= sizeOf(k0);
+      delete store.items[k0];
+    }
+    return store;
+  }
+  function writeProgress(store) {
+    store.updatedAt = Date.now();
+    trimProgress(store);
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(store)); return true; }
+      catch (e) { // 용량 초과: 가장 오래된 항목부터 버리고 다시 시도
+        var keys = Object.keys(store.items).sort(function (a, b) { return (store.items[a].ts || 0) - (store.items[b].ts || 0); });
+        if (!keys.length) break;
+        keys.slice(0, Math.max(1, Math.ceil(keys.length / 4))).forEach(function (k) { delete store.items[k]; });
+      }
+    }
+    return false;
+  }
+  function compactProduct(p) {
+    var copy = JSON.parse(JSON.stringify(p));
+    delete copy.judgment; // 판정은 불러올 때 다시 계산
+    return copy;
+  }
+  function progressCount() { return Object.keys(readProgress().items).length; }
+  function saveProgressItem(key, product) {
+    if (!key || !product) return;
+    var store = readProgress();
+    store.items[key] = { name: product.file || '', ts: Date.now(), product: compactProduct(product) };
+    writeProgress(store);
+    updateResumeNote();
+  }
+  function removeProgressItem(key) {
+    if (!key) return;
+    var store = readProgress();
+    if (store.items[key]) { delete store.items[key]; writeProgress(store); }
+    updateResumeNote();
+  }
+  function clearProgress() {
+    try { localStorage.removeItem(PROGRESS_KEY); } catch (e) {}
+    updateResumeNote();
+  }
+  function productFromProgress(key, rec) {
+    if (!rec || !rec.product) return null;
+    var p = JSON.parse(JSON.stringify(rec.product));
+    p.id = 'p' + Date.now() + Math.random().toString(36).slice(2, 6);
+    p.qkey = key;
+    p.judgment = D.laws ? judgeProduct(p) : null;
+    return p;
+  }
+  function restoreProgress() {
+    var store = readProgress();
+    var added = 0;
+    Object.keys(store.items).forEach(function (k) {
+      if (D.products.some(function (x) { return x.qkey === k; })) return;
+      var p = productFromProgress(k, store.items[k]);
+      if (p) { D.products.push(p); added++; }
+    });
+    if (added) renderProducts();
+    updateResumeNote();
+    return added;
+  }
+  function updateResumeNote() {
+    var el = $('resumeNote');
+    if (!el) return;
+    var n = progressCount();
+    if (!n) { el.style.display = 'none'; el.innerHTML = ''; return; }
+    el.style.display = 'block';
+    el.innerHTML = '<div class="row"><span>💾 이전에 분석을 마친 항목 ' + n + '건이 이 브라우저에 저장되어 있습니다. 같은 파일을 다시 고르면 AI를 다시 부르지 않고 이어서 처리합니다.</span>'
+      + '<button type="button" class="btn small" id="btnClearProgress">저장된 진행분 지우기</button></div>';
+  }
+  $('resumeNote').addEventListener('click', function (e) {
+    if (!e.target.closest('#btnClearProgress')) return;
+    if (!confirm('이 브라우저에 저장된 분석 진행분(이어서 하기용)을 지웁니다. 화면의 제품 목록은 그대로 남습니다. 계속할까요?')) return;
+    clearProgress();
+  });
+
   /* ── 대기열 처리 ───────────────────────────────────── */
-  var GAP_MS = 4500; // Gemini 무료 티어(분당 15회) 여유
+  var GAP_MS = 5000; // 호출 간 최소 5초 — Gemini 무료 티어(분당 15회) 보호, 분당 12회 이하
   function addFiles(files) {
     var arr = Array.prototype.slice.call(files || []);
     if (!arr.length) return;
     showErr('');
+    var store = readProgress();
     arr.forEach(function (f) {
-      D.queue.push({ file: f, state: 'wait', msg: '대기' });
+      var key = fileKey(f);
+      var rec = store.items[key];
+      var already = D.products.some(function (x) { return x.qkey === key; });
+      var restored = null;
+      if (rec && !already) restored = productFromProgress(key, rec);
+      if (rec && (already || restored)) {
+        if (restored) { D.products.push(restored); already = true; }
+        D.queue.push({ file: f, key: key, state: 'done', msg: '완료 · 저장분' });
+      } else {
+        D.queue.push({ file: f, key: key, state: 'wait', msg: '대기' });
+      }
     });
     renderQueue();
-    $('btnRun').disabled = false;
+    if (D.products.length) renderProducts();
+    $('btnRun').disabled = !D.queue.some(function (q) { return q.state === 'wait' || q.state === 'err'; });
     $('btnClearQ').style.display = 'inline-flex';
     if (!API_BASE) showErr('AI 분석 서버 주소가 없어 파일 분석은 할 수 없습니다. 화면 구성은 예시로 확인할 수 있습니다.');
   }
@@ -799,47 +933,83 @@
   function showErr(m) { var el = $('err'); el.textContent = m; el.style.display = m ? 'block' : 'none'; }
 
   function runQueue() {
-    if (D.busy || !D.queue.length) return;
+    if (D.busy) return;
+    var items = D.queue.filter(function (q) { return q.state === 'wait' || q.state === 'err'; });
+    if (!items.length) { $('btnRun').disabled = true; return; }
     if (!API_BASE) { showErr('AI 분석 서버가 연결되지 않았습니다.'); return; }
+    items.forEach(function (q) { if (q.state === 'err') { q.state = 'wait'; q.msg = '대기'; } });
     D.busy = true;
     $('btnRun').disabled = true;
     $('bar').style.display = 'block';
-    var items = D.queue.slice();
     var total = items.length, done = 0, idx = 0;
+    var retryTimer = null;
+    D.job = { id: 'j' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), total: total };
     function setBar() { $('barFill').style.width = Math.round(done / total * 100) + '%'; }
+    function progressText() {
+      return (idx + 1) + '/' + total + '번째 분석 중 · 분당 한도 보호를 위해 5초 간격으로 처리 중';
+    }
+    function startCountdown(q, delayMs, attempt) {
+      var until = Date.now() + delayMs;
+      if (retryTimer) clearInterval(retryTimer);
+      function tick() {
+        var sec = Math.max(0, Math.ceil((until - Date.now()) / 1000));
+        q.msg = sec > 0 ? (sec + '초 후 자동 재시도 (' + attempt + '/' + MAX_RETRY + ')') : '다시 시도 중…';
+        renderQueue();
+        if (sec <= 0 && retryTimer) { clearInterval(retryTimer); retryTimer = null; }
+      }
+      tick();
+      retryTimer = setInterval(tick, 1000);
+    }
+    function stopCountdown() { if (retryTimer) { clearInterval(retryTimer); retryTimer = null; } }
     function step() {
       if (idx >= items.length) return Promise.resolve();
       var q = items[idx];
       if (D.queue.indexOf(q) < 0) { idx++; return wait(200).then(step); } // 대기열에서 빠졌으면 건너뜀
       q.state = 'run'; q.msg = '읽는 중…'; renderQueue();
-      $('runStatus').textContent = (done + 1) + '/' + total + ' · ' + q.file.name;
+      $('runStatus').textContent = progressText() + ' · ' + q.file.name;
       return readFile(q.file).then(function (read) {
         q.msg = read.mode === 'text' ? 'AI 분석 중…' : '스캔본 · 이미지 분석 중…';
         renderQueue();
-        return analyze(q.file, read.text, read.images).then(function (res) {
+        return analyze(q.file, read.text, read.images, {
+          onWait: function (code, delayMs, attempt) {
+            startCountdown(q, delayMs, attempt);
+            var why = (code === 'ai_busy' || /^gemini_429/.test(code)) ? '분당 한도 대기' : '잠시 대기';
+            $('runStatus').textContent = (idx + 1) + '/' + total + '번째 · ' + why + ' · ' + Math.round(delayMs / 1000) + '초 후 자동 재시도';
+          }
+        }).then(function (res) {
+          stopCountdown();
           var p = buildProduct({ name: q.file.name }, res.result || {}, read);
           p.model = res.model || '';
+          p.qkey = q.key;
           D.products.push(p);
+          saveProgressItem(q.key, p); // 분석 결과만 저장(PDF 원본·base64는 저장하지 않음)
           q.state = 'done'; q.msg = '완료'; renderQueue();
           renderProducts(); updateButtons();
           done++; setBar();
         });
       }).catch(function (e) {
+        stopCountdown();
         q.state = 'err'; q.msg = (e && e.message) ? e.message.slice(0, 40) : '실패'; renderQueue();
         done++; setBar();
       }).then(function () {
         idx++;
+        // 다음 호출까지 최소 5초 간격(직전 응답 뒤 5초) — 분당 12회 이하 유지
         return wait(idx < items.length ? GAP_MS : 200).then(step);
       });
     }
     step().then(function () {
+      stopCountdown();
       D.busy = false;
+      D.job = null;
       $('runStatus').textContent = done + '건 처리';
-      $('btnRun').disabled = !D.queue.some(function (q) { return q.state === 'wait'; });
+      $('btnRun').disabled = !D.queue.some(function (q) { return q.state === 'wait' || q.state === 'err'; });
     });
   }
   $('btnRun').onclick = runQueue;
-  $('btnClearQ').onclick = function () { D.queue = []; renderQueue(); $('btnRun').disabled = true; $('btnClearQ').style.display = 'none'; };
+  $('btnClearQ').onclick = function () {
+    D.queue = []; renderQueue(); $('btnRun').disabled = true; $('btnClearQ').style.display = 'none';
+    $('bar').style.display = 'none'; $('barFill').style.width = '0'; $('runStatus').textContent = '';
+  };
 
   var drop = $('drop'), fileInput = $('file');
   $('btnPick').onclick = function () { fileInput.click(); };
@@ -1023,7 +1193,9 @@
     var del = e.target.closest('button[data-del]');
     if (del) {
       var id = del.getAttribute('data-del');
+      var target = findProduct(id);
       D.products = D.products.filter(function (x) { return x.id !== id; });
+      if (target && target.qkey) removeProgressItem(target.qkey);
       renderProducts();
     }
   });
@@ -1443,6 +1615,7 @@
     $('btnDemo').style.display = 'inline-flex';
     // /msds 에서 넘어온 경우 안내
     if (location.search.indexOf('demo=1') > -1) $('btnDemo').click();
+    restoreProgress(); // 이전에 분석을 마친 항목(로컬 저장) 복원
     if (D.products.length) renderProducts();
   }).catch(function (e) {
     showErr('법령 데이터를 불러오지 못했습니다(' + (e && e.message ? e.message : e) + '). 새로고침 후 다시 시도해 주세요.');
