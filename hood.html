@@ -283,7 +283,7 @@
   <div class="notice" role="note">
     <b>꼭 읽어 주세요</b>
     <ul>
-      <li>이 화면의 공기 흐름은 <b>원리를 보여 주는 2D 개념도</b>이며, 실제 유속·풍량 측정값이 아닙니다. 후드별 풍속 슬라이더 값도 사용자가 넣는 <b>가정값</b>(기본 0.5 m/s)으로 계산한 것입니다. 설치·개선 판단은 실측(풍속계 등)과 전문가 검토를 거치세요.</li>
+      <li>이 화면의 공기 흐름은 <b>원리를 보여 주는 2D 개념도</b>이며, 실제 유속·풍량 측정값이 아닙니다. 후드별 풍속 슬라이더 값도 사용자가 넣는 <b>가정값</b>(기본 1.0 m/s, 포위식 0.4 m/s)으로, 달라발레 경험식 형태의 단면 모델에 넣어 계산한 것입니다. 설치·개선 판단은 실측(풍속계 등)과 전문가 검토를 거치세요.</li>
       <li><b>AI 분석 결과는 참고용이며 틀릴 수 있습니다.</b> 사진의 각도·초점·가림에 따라 판정이 달라집니다.</li>
       <li>사진은 서버에 저장하지 않으며, 분석할 때만 Google Gemini API로 전송됩니다. 자세한 내용은 <a href="/privacy">개인정보처리방침</a>을 참고하세요.</li>
     </ul>
@@ -332,7 +332,7 @@
       <span class="lg"><span class="dot cool"></span>후드로 빨려 들어가는 공기</span>
       <span class="lg"><span class="dot bypass"></span>플랜지 없이 뒤·옆에서 우회하는 공기</span>
       <span class="lg"><span class="lgl"></span>포집 유효 범위 (기류 0.5 m/s 이상)</span>
-      <span class="lg-note">선 밝기·입자 속도 = 공기 빠르기(가정)</span>
+      <span class="lg-note">입자 속도·색 = 공기 빠르기(가정)</span>
     </div>
     <div class="flowinfo" id="flowInfo" hidden></div>
     <div class="btn-row flowbar" id="flowBar" hidden>
@@ -361,7 +361,7 @@
     <div class="velbox" id="velBox" hidden>
       <div class="velbox-head"><b>💨 후드별 풍속 설정</b><span class="muted">실측값이 아닌 가정값 · 바꾸면 기류가 바로 바뀝니다</span></div>
       <div id="velList"></div>
-      <div class="velbox-note">기준 참고(산업안전보건기준에 관한 규칙 별표 13) — 가스·증기: 포위식 0.4 / 외부식 측방·하방 0.5 / 상방 1.0, 입자(흄·분진·미스트): 포위식 0.7 / 외부식 측방·하방 1.0 / 상방 1.2 m/s. 기본값 0.5는 외부식(가스 상태) 최소 기준을 예시로 둔 가정값입니다.</div>
+      <div class="velbox-note">기준 참고(산업안전보건기준에 관한 규칙 별표 13) — 가스·증기: 포위식 0.4 / 외부식 측방·하방 0.5 / 상방 1.0, 입자(흄·분진·미스트): 포위식 0.7 / 외부식 측방·하방 1.0 / 상방 1.2 m/s. 기본값은 외부식(아래 방향 흡입·상방흡인형, 가스 상태) 1.0과 포위식 0.4를 참고로 둔 가정값입니다. 기류는 후드 개구면이 아래(작업대 방향)를 향하는 것으로 가정해 그리고, 포집 유효 범위 점선은 고정 기준인 0.5 m/s 이상 지점입니다.</div>
     </div>
 
     <div class="result" id="result">
@@ -718,65 +718,71 @@ function strokeBox(box, color, label) {
 }
 
 /* ---------------- 기류 시뮬레이션 (2D 포텐셜 싱크 + 플랜지 배플 근사) ---------------- */
-const DEFAULT_VEL = 0.5;
+const DEFAULT_VEL = 1.0;
+function defaultVelFor(h) {
+  // 기본 가정값: 포위식·도킹식은 포위식(가스 상태) 0.4, 그 밖의 외부식·레시버식(아래 방향 흡입)은 상방흡인형(가스 상태) 1.0 m/s
+  return /포위|밀폐|부스|도킹/.test(String((h && h.type) || '')) ? 0.4 : 1.0;
+}
 const FLOW = {
-  N: 9,               // 후드 개구면을 이루는 점 싱크 개수
+  N: 7,               // 후드 개구면을 이루는 점 싱크 개수(3D 점 싱크의 사진 단면 근사)
   widthM: 0.4,        // 가정: 기준 개구 폭 0.4 m (사진 px→m 스케일)
   sceneM: 4.5,        // 가정: 사진이 아주 먼 경우의 현장 폭 상한 4.5 m
   refDistM: 0.3,      // 가정: 개구면에서 0.3 m 앞 지점의 유도 속도 = 입력 풍속(m/s)
-  flangeBoost: 4 / 3, // 플랜지 있음: 앞쪽으로 집중(같은 제어풍속에서 필요 유량 0.75배)
-  contourV: 0.5,      // 포집 유효 범위 등고선(m/s)
+  beta: 4 * Math.PI / 10 - 1, // 앞쪽 가중 F(θ)=(1+β·cosθ)/(1+β): 등방 1/(4π)를 달라발레 1/10에 맞춤(β≈0.257)
+  flangeRearK: 0.426, // 플랜지 있음: 뒤·옆 반구 기여 0.426배 → 같은 제어풍속에서 필요 풍량 0.75배
+  contourV: 0.5,      // 포집 유효 범위 등고선(m/s) — 슬라이더와 무관한 고정 참고값
   cell: 9,            // 히트맵·등고선 격자(px)
-  vMaxColor: 1.2,     // 색·밝기 상한(m/s)
+  vMaxColor: 1.6,     // 색·밝기 상한(m/s)
   animScale: 0.42,    // 입자 이동 속도 시각 배율
   shareCell: 30,      // 흡입 영향권 씨앗 격자(px)
-  minSpeed: 0.11,
-  epsMin: 2.2
+  minSpeed: 0.11
 };
 const flowCache = { model: null, dirty: true, w: 0, h: 0 };
 function invalidateFlow() { flowCache.dirty = true; }
 
-// 후드 개구면 근사: 개구면은 박스 가로선(아래를 향함)으로 본다 — 사진만으로는 방향을 알 수 없어
-// 대부분의 외부식·캐노피·암 후드처럼 아래쪽의 작업대에서 빨아들이는 것으로 가정한다.
+// 후드 개구면 근사: 개구면은 박스 가로선(아래를 향함)으로 보고, 아래쪽 작업대에서 위로 빨아들이는 것으로 가정한다
+// (사진만으로는 방향을 알 수 없음. 별표 13의 '상방흡인형'에 해당하는 일반적 형태)
 function hoodGeom(h) {
   const b = boxPx(h.box);
   return { bx: b.x, by: b.y, bw: b.w, bh: b.h, cx: b.x + b.w / 2, cy: b.y + b.h / 2, fx: 0, fy: 1, tx: 1, ty: 0, half: b.w / 2, wPx: b.w };
 }
 
 // 한 후드(단위 세기 k)가 점 (x,y)에 만드는 속도 벡터를 out에 더한다.
-// 플랜지 있음(installed·not_applicable): 개구면 뒤쪽은 배플로 막혀 기여 0, 앞쪽은 4/3으로 집중.
+// 사진 평면 위 점 싱크: |v| = k·F(θ)/(N·(r²+ε²)), ε²=A/10 → 달라발레 V=Q/(10X²+A)와 같은 감쇠꼴.
+// F(θ)=(1+β·cosθ)/(1+β): 앞 1 · 옆 ~0.80 · 뒤 ~0.59. 플랜지 있음은 뒤·옆 반구만 0.426배.
 function fieldOne(g, x, y, k, out) {
-  let w = 1;
-  if (g.flanged) {
-    const d = (x - g.cx) * g.fx + (y - g.cy) * g.fy;
-    if (d < 0) return;
-    w = FLOW.flangeBoost;
-  }
-  const m = (k * w) / (g.pts.length * 2 * Math.PI);
-  const eps2 = g.eps2, pts = g.pts;
-  for (let i = 0; i < pts.length; i++) {
+  const pts = g.pts, N = pts.length, eps2 = g.eps2;
+  const b1 = 1 / (1 + FLOW.beta);
+  for (let i = 0; i < N; i++) {
     const dx = pts[i].x - x, dy = pts[i].y - y;
-    const r2 = dx * dx + dy * dy + eps2;
-    out.x += m * dx / r2; out.y += m * dy / r2;
+    const r2 = dx * dx + dy * dy;
+    const r = Math.sqrt(r2) || 1e-6;
+    const ux = dx / r, uy = dy / r;
+    const cosT = -(ux * g.fx + uy * g.fy); // (지점−싱크) 방향이 개구면 앞을 향하는 정도
+    let F = (1 + FLOW.beta * cosT) * b1;
+    if (g.flanged && cosT < 0) F *= FLOW.flangeRearK;
+    const m = k * F / (N * (r2 + eps2));
+    out.x += m * ux; out.y += m * uy;
   }
 }
 
 function fieldFast(geos, x, y, out) {
   out.x = 0; out.y = 0;
+  const b1 = 1 / (1 + FLOW.beta);
   for (let gi = 0; gi < geos.length; gi++) {
     const g = geos[gi];
-    let w = 1;
-    if (g.flanged) {
-      const d = (x - g.cx) * g.fx + (y - g.cy) * g.fy;
-      if (d < 0) continue;
-      w = FLOW.flangeBoost;
-    }
-    const m = (g.k * w) / (g.pts.length * 2 * Math.PI);
-    const eps2 = g.eps2, pts = g.pts;
-    for (let i = 0; i < pts.length; i++) {
+    if (!(g.k > 0)) continue;
+    const pts = g.pts, N = pts.length, eps2 = g.eps2;
+    for (let i = 0; i < N; i++) {
       const dx = pts[i].x - x, dy = pts[i].y - y;
-      const r2 = dx * dx + dy * dy + eps2;
-      out.x += m * dx / r2; out.y += m * dy / r2;
+      const r2 = dx * dx + dy * dy;
+      const r = Math.sqrt(r2) || 1e-6;
+      const ux = dx / r, uy = dy / r;
+      const cosT = -(ux * g.fx + uy * g.fy);
+      let F = (1 + FLOW.beta * cosT) * b1;
+      if (g.flanged && cosT < 0) F *= FLOW.flangeRearK;
+      const m = g.k * F / (N * (r2 + eps2));
+      out.x += m * ux; out.y += m * uy;
     }
   }
 }
@@ -861,8 +867,11 @@ function updateFlowInfo(m) {
   const tot = Math.max(1, m.share.total);
   const parts = m.geos.map((g, k) => '#' + g.no + ' <b>' + Math.round(m.share.counts[k] / tot * 100) + '%</b>').join(' · ');
   const unc = Math.round(m.share.unc / tot * 100);
+  const qsum = m.geos.reduce((s, g) => s + (g.qRel || 0), 0) || 1;
+  const qparts = m.geos.map(g => '#' + g.no + ' <b>' + Math.round((g.qRel || 0) / qsum * 100) + '%</b>').join(' · ');
   el.innerHTML = '💨 <b>흡입 영향권</b>(사진 영역 기준): ' + parts + (unc >= 4 ? ' · 포집 밖 <b>' + unc + '%</b>' : '')
-    + ' — 풍속을 높인 후드 쪽으로 유선이 더 많이 모입니다.';
+    + ' — 풍속을 높인 후드 쪽으로 유선이 더 많이 모입니다.'
+    + '<br>🌬 <b>필요 풍량 비율</b>(참고식 Q=0.75·Vc·(10X²+A), 플랜지 있으면 0.75배): ' + qparts;
 }
 
 function buildFlow() {
@@ -884,11 +893,11 @@ function buildFlow() {
     g.vel = Math.max(0.05, Number(h.vel) || DEFAULT_VEL);
     g.pts = [];
     const span = g.half * 0.9;
+    const back = g.half * 0.15; // 싱크를 개구면 뒤(후드 안쪽)로 0.15a 만큼 들인다
     for (let k = 0; k < FLOW.N; k++) {
       const t = (k / (FLOW.N - 1) - 0.5) * 2 * span;
-      g.pts.push({ x: g.cx + g.tx * t, y: g.cy + g.ty * t });
+      g.pts.push({ x: g.cx + g.tx * t - g.fx * back, y: g.cy + g.ty * t - g.fy * back });
     }
-    g.eps2 = Math.pow(Math.max(FLOW.epsMin, (2 * span) / (FLOW.N - 1) * 0.55), 2);
     return g;
   });
 
@@ -898,12 +907,17 @@ function buildFlow() {
   const pxToM = Math.min(FLOW.widthM / refPx, FLOW.sceneM / Math.max(W, H));
   const x0px = FLOW.refDistM / pxToM;
 
-  // 세기 보정: 기준점(개구면 앞 0.3 m)에서 이 후드 단독 유도 속도가 입력 풍속이 되게 k 결정
+  // 세기 보정: 기준점(개구면 앞 0.3 m)에서 이 후드 단독 유도 속도가 입력 풍속이 되게 k 결정.
+  // 발산 방지는 ε² = A/10 (달라발레 식의 +A 항과 같은 꼴). 필요 풍량 비율은 참고식 Q = 0.75^f·Vc(10X²+A)로 계산.
   geos.forEach(g => {
+    const asp = Math.max(0.4, Math.min(1.25, (g.bh || 0) / Math.max(1, g.bw)));
+    g.areaM2 = FLOW.widthM * FLOW.widthM * asp;
+    g.eps2 = Math.max(0.25, (g.areaM2 / 10) / (pxToM * pxToM));
     const tmp = { x: 0, y: 0 };
     fieldOne(g, g.cx + g.fx * x0px, g.cy + g.fy * x0px, 1, tmp);
     const s0 = Math.hypot(tmp.x, tmp.y) || 1e-6;
     g.k = g.vel / s0;
+    g.qRel = g.vel * (g.flanged ? 0.75 : 1) * (10 * FLOW.refDistM * FLOW.refDistM + g.areaM2);
   });
 
   // 1) 속도 격자 + 히트맵(저해상도 오프스크린 → 확대 드로잉)
@@ -1032,6 +1046,7 @@ function drawFlowLayer() {
   if (!m) return;
   const W = state.cssW, H = state.cssH;
   const dt = Math.min(0.05, state.flowDt || 0.016);
+  const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   // 히트맵(은은한 속도 색상 — 사진이 뜨지 않도록 일반 합성 + 낮은 투명도)
   ctx.save();
@@ -1066,10 +1081,12 @@ function drawFlowLayer() {
       const p = L.particles[pi];
       // 현재 위치의 속도(m/s)로 전진 (px/s = m/s ÷ (m/px))
       linePosAt(L, p.d, P);
-      const spx = Math.min(2.6, P.s) / m.pxToM * FLOW.animScale;
-      p.d += spx * dt;
-      if (p.d >= L.len) p.d -= L.len;
-      linePosAt(L, p.d, P);
+      const spx = Math.min(3.2, P.s) / m.pxToM * FLOW.animScale;
+      if (!reduceMotion) {
+        p.d += spx * dt;
+        if (p.d >= L.len) p.d -= L.len;
+        linePosAt(L, p.d, P);
+      }
       linePosAt(L, p.d - Math.min(14, 4 + spx * 0.09), T);
       const fadeIn = Math.min(1, p.d / 12) * Math.min(1, (L.len - p.d) / 8 + 0.25);
       const pa = Math.max(0, Math.min(1, fadeIn * a));
@@ -1586,7 +1603,7 @@ function hoodFromItem(h, i) {
     reason: String(h.reason || ''),
     evidence: String(h.flange_evidence || ''),
     manual: false,
-    vel: DEFAULT_VEL
+    vel: defaultVelFor({ type: type })
   };
 }
 
