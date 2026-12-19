@@ -85,11 +85,20 @@
     .hoodlist { margin-top: 8px; display: flex; flex-direction: column; gap: 6px; }
     .hoodlist[hidden] { display: none; }
     .hoodlist .row {
-      display: flex; align-items: center; gap: 9px; width: 100%; text-align: left; font-family: inherit;
-      border: 1px solid var(--slate-200); background: #fff; border-radius: 10px; padding: 8px 10px; cursor: pointer;
+      display: flex; align-items: center; width: 100%; border: 1px solid var(--slate-200);
+      background: #fff; border-radius: 10px; overflow: hidden;
     }
-    .hoodlist .row:active { background: var(--slate-50); }
     .hoodlist .row.on { border-color: #3b82f6; box-shadow: 0 0 0 2px rgba(59,130,246,.16); }
+    .hoodlist .row-main {
+      flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 9px; text-align: left;
+      font-family: inherit; border: 0; background: transparent; padding: 8px 4px 8px 10px; cursor: pointer;
+    }
+    .hoodlist .row-main:active { background: var(--slate-50); }
+    .hoodlist .row-del {
+      flex: 0 0 auto; width: 28px; height: 28px; margin-right: 8px; border: 1px solid var(--slate-200);
+      background: #fff; border-radius: 8px; color: var(--slate-400); font-size: 13px; line-height: 1; cursor: pointer;
+    }
+    .hoodlist .row-del:hover { color: var(--red); border-color: var(--red-border); }
     .hoodlist .badge { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; border-radius: 9999px; padding: 3px 9px; border: 1px solid; }
     .hoodlist .r-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
     .hoodlist .r-main b { font-size: 13px; color: var(--slate-800); font-weight: 700; }
@@ -431,10 +440,11 @@ const state = {
   img: null,          // HTMLImageElement
   imgDataUrl: '',
   mode: 'none',       // none | hood | flange
-  hoods: [],          // [{no, type, box, flangeStatus, flangeBox, confidence, reason, evidence, manual}]
+  hoods: [],          // [{no, type, where, box, flangeStatus, flangeBox, confidence, reason, evidence, manual}]
+  skipped: [],        // [{where, reason, box}] 판정하지 않은 부분
+  coverage: '',       // 모델이 본 '후드를 빠짐없이 찾았는지' 신뢰도
   selected: null,     // 선택한 후드 (hoods 인덱스)
-  hoodCount: 0,       // 모델이 본 전체 후드 수 (5개를 넘을 수 있음)
-  summary: '',        // 모델 요약 문장(참고용)
+  hoodCount: 0,       // (구 응답 호환) 모델이 본 전체 후드 수
   hoodBox: null,      // 선택한 후드의 박스 {x,y,w,h} 0~1 정규화
   flangeBox: null,
   hoodType: '',
@@ -732,9 +742,10 @@ function render() {
 }
 
 /* ---------------- 후드 여러 개 렌더 ---------------- */
-const ST_COLOR = { installed: '#f59e0b', not_installed: '#ef4444', uncertain: '#94a3b8', not_applicable: '#3b82f6' };
+const ST_COLOR = { installed: '#d97706', not_installed: '#dc2626', uncertain: '#64748b', not_applicable: '#2563eb' };
 const ST_TEXT = { installed: '플랜지 있음', not_installed: '플랜지 없음', uncertain: '판별 불가', not_applicable: '해당 없음' };
 const ST_CLASS = { installed: 'b-inst', not_installed: 'b-none', uncertain: 'b-unc', not_applicable: 'b-na' };
+const ST_SYMBOL = { installed: '✓', not_installed: '✕', uncertain: '?', not_applicable: '–' };
 
 function hexA(hex, a) {
   const n = parseInt(String(hex).slice(1), 16);
@@ -754,6 +765,11 @@ function renderOne() {
   if (state.hoodBox && state.flangeBox) drawFlangeRing();
   if (state.hoodBox) strokeBox(state.hoodBox, state.mode === 'hood' ? '#3b82f6' : 'rgba(59,130,246,0.85)', '후드(흡입구)');
   if (state.flangeBox) strokeBox(state.flangeBox, state.mode === 'flange' ? '#f59e0b' : 'rgba(245,158,11,0.85)', '플랜지');
+  if (state.skipped.length) {
+    const occ = [];
+    state.hoods.forEach(h => { if (h.box) { const b = boxPx(h.box); occ.push({ x: b.x, y: b.y, w: b.w, h: b.h }); } });
+    drawSkipped(occ);
+  }
 }
 
 // 두 개 이상: 번호 배지(#1·#2…) + 상태별 색, 선택한 후드만 기류·라벨
@@ -773,8 +789,8 @@ function renderMany() {
     const col = ST_COLOR[h.flangeStatus] || '#3b82f6';
     const sel = (state.selected === i);
     ctx.save();
-    ctx.lineWidth = sel ? 3.2 : 2.2;
-    ctx.strokeStyle = sel ? col : hexA(col, 0.7);
+    ctx.lineWidth = sel ? 3.2 : 2.4;
+    ctx.strokeStyle = sel ? col : hexA(col, 0.8);
     ctx.setLineDash(sel ? [] : [6, 4]);
     ctx.strokeRect(b.x, b.y, b.w, b.h);
     ctx.restore();
@@ -795,6 +811,22 @@ function renderMany() {
     const sel = (state.selected === i);
     drawBadge(boxPx(h.box), '#' + h.no + ' ' + (ST_TEXT[h.flangeStatus] || ''), ST_COLOR[h.flangeStatus] || '#3b82f6', occ, sel);
   });
+  drawSkipped(occ);
+}
+
+// 판정하지 않은 부분(? 표시): 회색 점선 박스 + 배지
+function drawSkipped(occ) {
+  state.skipped.forEach(s => {
+    if (!s.box) return;
+    const b = boxPx(s.box);
+    ctx.save();
+    ctx.setLineDash([3, 5]);
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = 'rgba(100,116,139,0.9)';
+    ctx.strokeRect(b.x, b.y, b.w, b.h);
+    ctx.restore();
+    drawBadge(b, '? 판정 안 함', '#64748b', occ, false);
+  });
 }
 
 function drawBadge(b, text, color, occ, isSel) {
@@ -809,12 +841,12 @@ function drawBadge(b, text, color, occ, isSel) {
     w: r.w, h: r.h
   });
   const cands = [
-    { x: b.x, y: b.y - th - 3 },
-    { x: b.x, y: b.y + 3 },
-    { x: b.x, y: b.y + b.h + 3 },
-    { x: b.x + b.w - tw, y: b.y - th - 3 },
-    { x: b.x + b.w - tw, y: b.y + b.h + 3 },
-    { x: b.x, y: b.y + Math.max(0, (b.h - th) / 2) }
+    { x: b.x, y: b.y - th - 3, w: tw, h: th },
+    { x: b.x, y: b.y + 3, w: tw, h: th },
+    { x: b.x, y: b.y + b.h + 3, w: tw, h: th },
+    { x: b.x + b.w - tw, y: b.y - th - 3, w: tw, h: th },
+    { x: b.x + b.w - tw, y: b.y + b.h + 3, w: tw, h: th },
+    { x: b.x, y: b.y + Math.max(0, (b.h - th) / 2), w: tw, h: th }
   ].map(clamp);
   let pick = cands[0], best = -1;
   for (let i = 0; i < cands.length; i++) {
@@ -1108,7 +1140,8 @@ function pickHoodType(t) {
 }
 
 function clearHoods() {
-  state.hoods = []; state.selected = null; state.hoodCount = 0; state.summary = '';
+  state.hoods = []; state.selected = null; state.hoodCount = 0;
+  state.skipped = []; state.coverage = '';
   state.hoodBox = null; state.flangeBox = null;
   state.hoodType = ''; state.flangeStatus = ''; state.confidence = ''; state.reason = '';
   state.observation = ''; state.flangeEvidence = '';
@@ -1153,6 +1186,7 @@ function hoodFromItem(h, i) {
   return {
     no: i + 1,
     type: type,
+    where: String(h.where || ''),
     box: norm(h.hood_box_2d || h.hood_box),
     flangeStatus: st,
     flangeBox: st === 'installed' ? norm(h.flange_box_2d || h.flange_box) : null,
@@ -1163,11 +1197,31 @@ function hoodFromItem(h, i) {
   };
 }
 
+// 번호순서: 세로 위치가 겹치면 같은 줄로 보고, 같은 줄은 왼쪽부터 (원근으로 먼 후드가 위에 찍혀도 자연스럽게)
+function orderHoods(list) {
+  const items = list.map(h => ({
+    h: h,
+    cy: h.box ? (h.box.y + h.box.h / 2) : 1.5,
+    cx: h.box ? (h.box.x + h.box.w / 2) : 1.5
+  }));
+  items.sort((a, b) => (a.cy - b.cy) || (a.cx - b.cx));
+  const rows = [];
+  items.forEach(it => {
+    let row = null;
+    for (let i = 0; i < rows.length; i++) if (Math.abs(rows[i].cy - it.cy) < 0.12) { row = rows[i]; break; }
+    if (row) { row.items.push(it); row.cy = row.items.reduce((s, x) => s + x.cy, 0) / row.items.length; }
+    else rows.push({ cy: it.cy, items: [it] });
+  });
+  rows.sort((a, b) => a.cy - b.cy);
+  const out = [];
+  rows.forEach(r => { r.items.sort((a, b) => a.cx - b.cx); r.items.forEach(it => out.push(it.h)); });
+  return out;
+}
+
 function applyResult(r, model) {
   if (!r) return;
   clearHoods();
   state.observation = String(r.observation || '');
-  state.summary = String(r.summary || '');
   const issues = Array.isArray(r.photo_issues) ? r.photo_issues.filter(k => ISSUE_LABEL[k]) : [];
   state.issues = issues;
 
@@ -1179,7 +1233,16 @@ function applyResult(r, model) {
   }
   // 후드가 아닌 것으로 본 항목(전체환기·판단 불가+박스 없음)은 목록에서 뺀다
   list = list.filter(h => h.type !== '전체환기(후드 아님)' && !(h.type === '판단 불가' && !h.box));
+  list = orderHoods(list);
   list.forEach((h, i) => { h.no = i + 1; });
+
+  // 판정하지 않은 부분(가려짐·원거리·상한 초과)
+  state.skipped = (Array.isArray(r.skipped) ? r.skipped : []).filter(s => s && typeof s === 'object').map(s => ({
+    where: String(s.where || ''),
+    reason: String(s.reason || 'unclear'),
+    box: norm(s.box_2d)
+  }));
+  state.coverage = String(r.coverage_confidence || r.confidence || '');
 
   // 촬영 조건·누락에 따른 신뢰도 보정과 안내
   list.forEach(h => {
@@ -1192,8 +1255,7 @@ function applyResult(r, model) {
   });
 
   state.hoods = list;
-  const cnt = Number(r.hood_count);
-  state.hoodCount = Math.max(list.length, isFinite(cnt) && cnt > 0 ? Math.round(cnt) : list.length);
+  state.hoodCount = list.length + state.skipped.filter(s => s.reason === 'over_cap').length;
   state.selected = list.length ? pickDefaultHood(list) : null;
   syncSelected();
 
@@ -1220,13 +1282,14 @@ function hoodSummaryHtml() {
   const inst = state.hoods.filter(h => h.flangeStatus === 'installed').length;
   const unc = state.hoods.filter(h => h.flangeStatus === 'uncertain').length;
   const na = state.hoods.filter(h => h.flangeStatus === 'not_applicable').length;
+  const over = state.skipped.filter(s => s.reason === 'over_cap').length;
   const parts = [];
   if (none) parts.push('<b>' + none + '개에 플랜지 없음</b>');
   if (unc) parts.push(unc + '개 판별 불가');
   if (inst) parts.push(inst + '개 플랜지 있음');
   if (na) parts.push(na + '개 해당 없음');
   let head = '사진에서 후드 <b>' + n + '개</b>를 찾아 각각 판정했습니다';
-  if (state.hoodCount > n) head = '사진에 후드가 <b>' + state.hoodCount + '개</b> 보이지만, 선명하게 보이는 <b>' + n + '개</b>만 판정했습니다';
+  if (over) head = '사진에 후드가 더 보입니다(약 ' + (n + over) + '개). 선명한 <b>' + n + '개</b>만 판정했습니다';
   return '<div class="hoodsum-head">' + head + '</div>'
     + '<div class="hoodsum-line">' + (parts.join(' · ') || '판정 결과 없음') + '</div>'
     + '<div class="hoodsum-tip">번호(#1·#2…)를 누르면 사진에서 그 후드만 강조되고, 아래에 그 후드의 근거가 표시됩니다. 위치가 틀렸으면 “직접 지정”으로 고쳐 주세요.</div>';
@@ -1234,13 +1297,29 @@ function hoodSummaryHtml() {
 
 function hoodRowHtml(h, i) {
   const cls = ST_CLASS[h.flangeStatus] || 'b-unc';
+  const sym = ST_SYMBOL[h.flangeStatus] || '?';
   const conf = { high: '높음', medium: '보통', low: '낮음' }[h.confidence] || '-';
   const on = state.selected === i;
-  return '<button type="button" class="row' + (on ? ' on' : '') + '" data-hood="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
-    + '<span class="badge ' + cls + '">#' + h.no + '</span>'
+  const where = h.where ? escapeHtml(h.where) + ' · ' : '';
+  return '<div class="row' + (on ? ' on' : '') + '">'
+    + '<button type="button" class="row-main" data-hood="' + i + '" aria-pressed="' + (on ? 'true' : 'false') + '">'
+    + '<span class="badge ' + cls + '">#' + h.no + ' ' + sym + '</span>'
     + '<span class="r-main"><b>' + escapeHtml(h.type || '판단 불가') + '</b>'
-    + '<span class="r-sub">' + (ST_TEXT[h.flangeStatus] || '-') + ' · 신뢰도 ' + conf + '</span></span>'
-    + '</button>';
+    + '<span class="r-sub">' + where + (ST_TEXT[h.flangeStatus] || '-') + ' · 신뢰도 ' + conf + '</span></span>'
+    + '</button>'
+    + '<button type="button" class="row-del" data-del="' + i + '" aria-label="후드 ' + h.no + '를 후드 목록에서 빼기" title="이 부분을 후드에서 빼기">✕</button>'
+    + '</div>';
+}
+
+function removeHood(i) {
+  if (!(i >= 0 && i < state.hoods.length)) return;
+  state.hoods.splice(i, 1);
+  state.hoods.forEach((h, k) => { h.no = k + 1; });
+  state.hoodCount = state.hoods.length + state.skipped.filter(s => s.reason === 'over_cap').length;
+  state.selected = state.hoods.length ? Math.max(0, Math.min(i, state.hoods.length - 1)) : null;
+  syncSelected();
+  updateResult();
+  render();
 }
 
 function updateResult() {
@@ -1265,6 +1344,9 @@ function updateResult() {
           stage.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       };
+    });
+    listEl.querySelectorAll('[data-del]').forEach(btn => {
+      btn.onclick = (e) => { e.stopPropagation(); removeHood(Number(btn.dataset.del)); };
     });
   } else {
     sumEl.hidden = true; sumEl.innerHTML = '';
@@ -1301,12 +1383,19 @@ function updateResult() {
 
   const warn = document.getElementById('rWarn');
   const uncNos = state.hoods.filter(h => h.flangeStatus === 'uncertain').map(h => '#' + h.no);
+  const overCap = state.skipped.filter(s => s.reason === 'over_cap').length;
+  const skipRest = state.skipped.filter(s => s.reason !== 'over_cap');
   if (!state.hoods.length) {
     warn.style.display = 'block';
     warn.innerHTML = '<b>사진에서 국소배기장치 후드를 찾지 못했습니다 — 직접 선택해 주세요.</b> 후드(흡입구)가 화면에 크게 보이도록 다시 찍으시거나, “후드 위치 직접 지정”으로 부위를 표시해 주세요.';
-  } else if (multi && state.hoodCount > state.hoods.length) {
+  } else if (overCap) {
     warn.style.display = 'block';
-    warn.innerHTML = '<b>사진에 후드가 더 보입니다.</b> 후드 ' + state.hoodCount + '개 중 선명한 ' + state.hoods.length + '개만 판정했습니다. 나머지는 후드가 크게 보이도록 나누어 다시 찍거나, “빠진 후드 직접 추가”로 표시해 주세요.';
+    warn.innerHTML = '<b>후드가 많아 ' + state.hoods.length + '개만 판정했습니다.</b> 나머지 약 ' + overCap + '개는 후드가 한 사진에 2~3개씩 보이게 나누어 다시 찍어 주세요.';
+  } else if (skipRest.length) {
+    warn.style.display = 'block';
+    warn.innerHTML = '<b>판정하지 않은 부분 ' + skipRest.length + '곳이 있습니다.</b> '
+      + skipRest.map(s => s.where ? '“' + escapeHtml(s.where) + '”' : '가려진 부분').join(', ')
+      + ' — 그 후드 정면에서 1~2m 거리로 다시 찍거나 “직접 지정”으로 표시해 주세요.';
   } else if (multi && uncNos.length) {
     warn.style.display = 'block';
     warn.innerHTML = '<b>일부 후드는 판별하지 못했습니다(' + uncNos.join(', ') + ').</b> 겹침·거리·각도 때문에 플랜지 유무가 분명하지 않습니다. 해당 후드를 가까이에서 다시 찍거나 “직접 지정”으로 표시하고, 현장에서도 확인해 주세요.';
