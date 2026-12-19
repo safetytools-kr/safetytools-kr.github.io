@@ -730,7 +730,7 @@ const FLOW = {
   vMaxColor: 1.2,     // 색·밝기 상한(m/s)
   animScale: 0.42,    // 입자 이동 속도 시각 배율
   shareCell: 30,      // 흡입 영향권 씨앗 격자(px)
-  minSpeed: 0.09,
+  minSpeed: 0.11,
   epsMin: 2.2
 };
 const flowCache = { model: null, dirty: true, w: 0, h: 0 };
@@ -929,8 +929,8 @@ function buildFlow() {
       let r, g, b;
       if (t < 0.5) { const u = t / 0.5; r = 29 + (6 - 29) * u; g = 78 + (182 - 78) * u; b = 216 + (212 - 216) * u; }
       else { const u = (t - 0.5) / 0.5; r = 6 + (125 - 6) * u; g = 182 + (211 - 182) * u; b = 212 + (252 - 212) * u; }
-      const fade = Math.min(1, (s - FLOW.minSpeed) / 0.12);
-      const a = Math.min(112, Math.round((8 + 100 * t) * fade));
+      const fade = Math.min(1, (s - FLOW.minSpeed) / 0.16);
+      const a = Math.min(74, Math.round((5 + 64 * t) * fade));
       const o = id * 4;
       data[o] = r; data[o + 1] = g; data[o + 2] = b; data[o + 3] = a;
     }
@@ -949,11 +949,13 @@ function buildFlow() {
     seeds.push({ x: x, y: y });
   };
   const single = geos.length === 1;
+  // 후드가 작게 찍힌 사진에서도 유선이 화면을 고루 덮도록 씨앗 고리 간격의 하한을 둔다
+  const baseMin = 0.22 * Math.max(W, H);
   geos.forEach(g => {
-    const R = Math.max(g.bw, g.bh);
-    const rings = single ? [[0.95, 7, 82], [1.8, 9, 84], [2.8, 11, 86]] : [[1.1, 5, 78], [2.05, 7, 82]];
+    const R = Math.max(Math.max(g.bw, g.bh), baseMin);
+    const rings = single ? [[0.5, 5, 82], [0.85, 7, 84], [1.3, 9, 86], [2.0, 11, 88]] : [[0.8, 5, 78], [1.35, 7, 82], [2.1, 9, 86]];
     rings.forEach(rg => {
-      const r = R * rg[0], count = rg[1], spread = rg[2] * Math.PI / 180;
+      const r = Math.min(R * rg[0], Math.max(W, H) * 1.05), count = rg[1], spread = rg[2] * Math.PI / 180;
       for (let k = 0; k < count; k++) {
         const a = (count === 1 ? 0 : (k / (count - 1) - 0.5) * 2) * spread;
         const ca = Math.cos(a), sa = Math.sin(a);
@@ -963,8 +965,8 @@ function buildFlow() {
     });
     if (g.bypassPool) {
       [-1, 1].forEach(side => {
-        [1.25, 1.95].forEach(lm => {
-          [0.5, 1.05].forEach(bm => {
+        [1.5, 2.4].forEach(lm => {
+          [0.55, 1.15].forEach(bm => {
             addSeed(g.cx + g.tx * side * g.half * lm - g.fx * R * bm, g.cy + g.ty * side * g.half * lm - g.fy * R * bm);
           });
         });
