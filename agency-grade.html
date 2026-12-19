@@ -29,7 +29,7 @@
   <meta name="twitter:description" content="고용노동부가 공표한 민간재해예방기관 평가등급을 분야·지역·등급으로 찾아봅니다. 분야별 쉬운 설명과 등급 해석 포함.">
   <meta name="twitter:image" content="https://safetytools.app/assets/og-image.png?v=3">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.16">
+  <link rel="stylesheet" href="assets/style.css?v=3.17">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -69,8 +69,8 @@
           },
           {
             "@type": "Question",
-            "name": "기관별 👍 추천·👎 비추천 숫자는 공식 평가인가요?",
-            "acceptedAnswer": { "@type": "Answer", "text": "아니요. 방문자 익명 의견으로 공식 평가등급과 무관하며, 1인 1표를 보장하지 않는 참고용입니다. 합계 5표부터 숫자를 표시합니다." }
+            "name": "연도별 공표 등급 추이는 어떻게 비교하나요?",
+            "acceptedAnswer": { "@type": "Answer", "text": "기관 ID와 소재지(시군구)가 같은 공표 기록만 모아 회차 순서대로 보여 줍니다. 그 분야에 공표가 없는 해는 ‘공표 없음’으로 표시합니다. 평가면제는 S와 같은 등급으로 묶지 않고, 최근 공표부터 S가 이어지면 ‘최근 N회 연속 S’, S·A가 이어지면 ‘최근 N회 S·A’로 표시합니다. 등급은 고용노동부가 공표한 연도별 평가 결과이며 현재 서비스 품질을 보장하지 않습니다." }
           }
         ]
       }
@@ -220,14 +220,17 @@
     .ag-btn { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 800; color: var(--slate-700); text-decoration: none; background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 999px; padding: 5px 10px; min-height: 32px; }
     .ag-btn:hover { border-color: var(--primary); color: var(--primary-dark); }
     .ag-btn.dim { color: var(--slate-400); background: #fff; }
-    .ag-vote { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; border-top: 1px dashed var(--slate-200); padding-top: 7px; }
-    .vote-btn { appearance: none; font-family: inherit; font-size: 12px; font-weight: 800; border: 1px solid var(--slate-200); background: #fff; border-radius: 999px; padding: 5px 10px; min-height: 32px; cursor: pointer; color: var(--slate-600); display: inline-flex; align-items: center; gap: 4px; }
-    .vote-btn .cnt { font-weight: 900; min-width: 8px; text-align: center; }
-    .vote-btn.up.on { background: var(--blue); border-color: var(--blue); color: #fff; }
-    .vote-btn.dn.on { background: #c2410c; border-color: #c2410c; color: #fff; }
-    .vote-btn:disabled { opacity: .45; cursor: default; }
-    .vote-state { font-size: 11px; color: var(--slate-500); }
-    .vote-note { font-size: 11px; color: var(--slate-500); line-height: 1.55; margin: 4px 0 0; }
+    .ag-note { font-size: 11px; color: var(--slate-500); line-height: 1.55; margin: 4px 0 0; }
+    .ag-hist { display: flex; align-items: center; gap: 4px 6px; flex-wrap: wrap; margin-top: 7px; padding-top: 6px; border-top: 1px dashed var(--slate-200); font-size: 11px; color: var(--slate-500); line-height: 1.5; }
+    .ag-hist-h { font-weight: 800; color: var(--slate-600); }
+    .ag-hist-item { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
+    .ag-hist-item .g-badge { min-width: 24px; height: 20px; padding: 0 5px; font-size: 10.5px; border-radius: 5px; }
+    .ag-hist-item.cur { font-weight: 800; color: var(--slate-800); }
+    .ag-hist-item.gap { color: var(--slate-400); font-weight: 600; }
+    .ag-hist-sep { color: var(--slate-300); }
+    .ag-streak { font-size: 11px; font-weight: 800; color: #1e3a8a; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 999px; padding: 2px 8px; line-height: 1.5; }
+    .ag-disc { margin-top: 10px; padding: 10px 12px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--slate-200); font-size: 12px; color: var(--slate-600); line-height: 1.65; }
+    .ag-disc a { color: var(--primary-darker); font-weight: 800; text-decoration: none; }
 
     .ag-empty { background: #fff; border: 1px dashed var(--slate-300); border-radius: 12px; padding: 16px 12px; text-align: center; font-size: 12.5px; color: var(--slate-600); line-height: 1.7; }
     .ag-empty b { color: var(--slate-800); }
@@ -410,14 +413,14 @@
         </div>
         <div class="ag-legend" id="ag-legend"></div>
         <div id="ag-dist-list"></div>
-        <p class="vote-note" style="margin-top:6px">막대는 등급이 있는 기관(면제·S~D)과 평가제외를 포함한 전체 구성비예요. <b>우수 비율</b>은 등급이 있는 기관 중 평가면제·S·A 비율이고, 5곳 미만이면 ‘표본 적음’으로 표시해요. 등급 있는 기관 0곳(모두 평가제외)은 비율을 내지 않아요.</p>
+        <p class="ag-note" style="margin-top:6px">막대는 등급이 있는 기관(면제·S~D)과 평가제외를 포함한 전체 구성비예요. <b>우수 비율</b>은 등급이 있는 기관 중 평가면제·S·A 비율이고, 5곳 미만이면 ‘표본 적음’으로 표시해요. 등급 있는 기관 0곳(모두 평가제외)은 비율을 내지 않아요.</p>
       </section>
 
       <!-- 결과 목록 -->
       <section id="ag-results" hidden>
         <div id="ag-list"></div>
         <button type="button" id="ag-more" hidden></button>
-        <p class="vote-note" id="ag-vote-note" hidden>👍 추천 · 👎 비추천은 <b>방문자 익명 의견</b>이에요. 공식 평가등급과 무관하고, 1인 1표를 보장하지 않는 참고용이며, 합계 5표부터 숫자를 표시해요. 기관의 요청이 있으면 집계를 숨길 수 있어요(<a href="/inquiry" style="color:var(--primary-darker)">건의·문의</a>).</p>
+        <p class="ag-disc" id="ag-disclaimer">등급은 고용노동부가 공표한 연도별 평가 결과이며 현재 서비스 품질을 보장하지 않습니다. 등급은 분야별 평가 결과입니다. 세이프티툴즈는 어떤 기관과도 관계가 없습니다. 정리 과정의 오류가 있을 수 있으며 원문이 우선합니다. 오류 정정 요청: <a href="/inquiry">/inquiry</a></p>
       </section>
 
       <div id="ag-intro-hint" class="ag-hint" hidden>위에서 <b>하는 일</b>에 맞는 분야를 고르면, 우리 지역 기관의 최신 평가등급과 지역별 분포가 바로 나와요.</div>
@@ -445,6 +448,18 @@
         <li><b>등급 말고도 확인</b> — 담당자 자격, 담당 사업장 수, 방문 주기, 보고서 샘플, 위험성평가 지원 방식.</li>
         <li><b>계약 뒤에도 직접 챙기기</b> — 방문 기록과 지적사항 이행을 확인합니다. 위탁은 관리자 업무를 맡기는 것이고, 사업주의 안전·보건조치 의무는 그대로 남습니다.</li>
       </ol>
+      <h3>🗣️ 기관 고를 때 물어볼 질문</h3>
+      <p class="ag-fine" style="margin-top:0">전화나 미팅에서 아래를 물어보면 등급 뒤의 실제 업무 방식을 가늠할 수 있어요. 그대로 읽어도 되는 질문입니다.</p>
+      <ol class="ag-steps">
+        <li><b>담당자 자격과 경력은 어떻게 되나요?</b> — 안전·보건관리자 자격, 경력 연수, 우리 업종(제조·건설 등) 수행 경험을 확인합니다.</li>
+        <li><b>방문 주기와 1회 방문 시간은 얼마나 되나요?</b> — 월 몇 회 방문하고 현장에서 얼마나 머무는지, 방문 일정을 미리 주는지 묻습니다.</li>
+        <li><b>담당 사업장은 몇 곳인가요?</b> — 한 담당자가 너무 많은 사업장을 맡으면 방문·보고가 형식적으로 흐를 수 있습니다.</li>
+        <li><b>보고서 제출 기한과 형식은 어떻게 되나요?</b> — 언제까지 어떤 문서로 주는지, 지적사항과 개선안이 함께 적히는지 확인합니다.</li>
+        <li><b>점검 결과를 어떻게 설명해 주나요?</b> — 현장에서 구두로만 끝나는지, 위험성평가·교육과 어떻게 연결해 설명하는지 묻습니다.</li>
+        <li><b>개선 권고 뒤 사후 확인을 해 주나요?</b> — 지적사항이 실제로 고쳐졌는지 다음 방문에서 확인하는지, 이행 확인 일정을 주는지 확인합니다.</li>
+        <li><b>위탁비에 포함되는 업무와 추가 비용은 무엇인가요?</b> — 추가 방문·교육·측정 등 별도 비용이 생기는 범위를 미리 정합니다.</li>
+      </ol>
+
       <div class="ag-callout info">근거: 산업안전보건법 제21조제2항(평가·공개), 같은 법 시행규칙 제17조(평가 기준 등)·제19조(업무 수행 지역), 한국산업안전보건공단 「민간재해예방기관 평가업무 처리에 관한 규칙」 제22조(등급)·제24조(우수기관 지원 — 차기 평가 면제(2년 연속 S) 등).</div>
 
       <h3>🔗 이어서 챙기면 좋은 도구</h3>
@@ -466,14 +481,16 @@
       <details><summary>평가면제(2년 연속 S)는 무슨 뜻인가요?</summary><p>직전 2년 연속 S등급을 받은 기관의 차기 평가를 면제해 주는 것입니다(공단 규칙 제24조). 이번 회차 점수는 없지만 최상위 등급을 이어 온 기관이에요.</p></details>
       <details><summary>안전관리자 업무는 아무 기관에나 위탁할 수 있나요?</summary><p>안전관리자 업무 위탁은 건설업을 제외한 상시근로자 300명 미만 사업장에서만 가능하고(시행령 제19조), 기관은 지정받은 지방청 관할지역에서 업무를 수행합니다(시행규칙 제19조).</p></details>
       <details><summary>평가등급이 낮으면 계약하면 안 되나요?</summary><p>평가등급은 참고 지표입니다. C·D 기관은 등급이 내려간 이유와 최근 추이를 확인하고 담당자 자격·방문 주기·보고서 사례 등을 함께 살펴보세요.</p></details>
-      <details><summary>👍/👎 숫자는 공식 평가인가요?</summary><p>아니요. 방문자 익명 의견으로 공식 평가등급과 무관하며, 1인 1표를 보장하지 않아 참고용입니다. 합계 5표부터 숫자를 표시합니다.</p></details>
+      <details><summary>연도별 공표 등급 추이는 어떻게 비교하나요?</summary><p>기관 ID와 소재지(시군구)가 같은 공표 기록만 모아 회차 순서대로 보여 줍니다(예: 2024 상반기 S → 2025 1차 S → 2026 A). 그 분야에 공표가 없는 해는 ‘공표 없음’으로 적고, 평가면제는 S와 같은 등급으로 묶지 않습니다. 최근 공표부터 S가 이어지면 ‘최근 N회 연속 S’, S·A가 이어지면 ‘최근 N회 S·A’로 표시해요. 소재지가 다른 해의 기록은 잘못 붙는 매칭을 막기 위해 줄에 넣지 않습니다.</p></details>
     </section>
 
     <!-- 출처 -->
     <section class="ag-sources">
       <h2>📚 자료 출처 · 기준</h2>
+      <p><a class="ag-btn" href="https://moel.go.kr/info/publict/publictDataList.do?searchSeq=499" target="_blank" rel="noopener">🏛️ 고용노동부 사전정보공표 — 민간재해예방기관 평가등급 공개 원문 목록</a></p>
       <ul class="ag-src-list" id="ag-src-list"></ul>
       <p class="ag-fine">고용노동부 사전정보공표 PDF 6회분을 파싱해 정리했고, <b>공표문 요약표의 총계·등급별·분야별 기관 수와 파싱 결과가 100% 일치</b>함을 확인했습니다(총 3,990건). 2025년 1차 자료는 2026-03-20 변경본을 반영했습니다. 2026년 공표 원문의 ‘전남광주통합특별시’ 표기는 원문 그대로 두었고, 2024·2025년의 강원도·전라북도 표기는 현행 명칭(강원특별자치도·전북특별자치도)으로 묶어 셌습니다. 이 페이지는 공표 자료를 정리한 참고용이며, 최종 확인은 원문과 고용노동부·안전보건공단 공고를 보세요.</p>
+      <p class="ag-disc">등급은 고용노동부가 공표한 연도별 평가 결과이며 현재 서비스 품질을 보장하지 않습니다. 등급은 분야별 평가 결과입니다. 세이프티툴즈는 어떤 기관과도 관계가 없습니다. 정리 과정의 오류가 있을 수 있으며 원문이 우선합니다. 오류 정정 요청: <a href="/inquiry">/inquiry</a></p>
     </section>
   </div>
 
@@ -498,16 +515,16 @@
     <div class="footer-links">
       <a href="/inquiry">건의·문의</a>
       <a href="/privacy">개인정보처리방침</a>
-      <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
+      <span id="footer-trust" class="footer-trust"></span>
     </div>
     <div class="footer-note">본 사이트의 계산 결과와 법정 기준은 참고용 자료이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
   </footer>
 
   <div id="toast">알림</div>
 
-  <script src="assets/site.js?v=4.3"></script>
+  <script src="assets/site.js?v=4.4"></script>
   <script src="assets/search.js?v=1.5"></script>
-  <script src="assets/agency-grade.js?v=1"></script>
+  <script src="assets/agency-grade.js?v=2"></script>
   <script>
   /* ── 민간재해예방기관 평가등급 페이지 UI ─────────────────────── */
   (function () {
@@ -527,8 +544,6 @@
     var distMode = 'sd', distSort = 'count';
     var PAGE = 15, shown = PAGE;
     var lastList = [];
-    var api = window.SAFETYTOOLS_API || '';
-    var votes = { state: 'loading', minShow: AG.MIN_SHOW, map: {}, mine: {}, cid: '', ts: Date.now(), client: null };
     var GRADE_COLOR = ['#2563eb', '#93c5fd', '#94a3b8', '#f59e0b', '#ea580c', '#1e3a8a', '#e2e8f0'];
     var GRADE_CLS = ['gs', 'ga', 'gb', 'gc', 'gd', 'gm', 'gx'];
     var GRADE_ORDER_BAR = [5, 0, 1, 2, 3, 4, 6]; /* 면제 → S → A → B → C → D → 제외 */
@@ -536,77 +551,6 @@
     /* ---------- 저장값 ---------- */
     function loadJson(key, dflt) { try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : dflt; } catch (e) { return dflt; } }
     function saveJson(key, v) { try { localStorage.setItem(key, JSON.stringify(v)); } catch (e) {} }
-
-    /* ---------- 투표 ---------- */
-    function fetchVotes() {
-      if (!api) { votes.state = 'notready'; afterVotes(); return; }
-      votes.client = AG.voteApi(api);
-      votes.client.fetchAll().then(function (res) {
-        if (res && res.ok) {
-          votes.state = 'ok';
-          votes.map = res.c || {};
-          if (typeof res.minShow === 'number') votes.minShow = res.minShow;
-        } else if (res && (res.error === 'unknown_action' || res.code === 'UNKNOWN_ACTION')) {
-          votes.state = 'notready';
-        } else {
-          votes.state = 'error';
-        }
-      }).catch(function () { votes.state = 'error'; }).then(afterVotes);
-    }
-    function afterVotes() {
-      if (!ready) return;
-      var note = $('ag-vote-note');
-      if (note) note.hidden = votes.state === 'notready';
-      renderList();
-    }
-    function voteTotal(id) { var v = votes.map[id]; return v ? (v[0] + v[1]) : 0; }
-
-    function onVoteClick(ev) {
-      var btn = ev.currentTarget;
-      var id = btn.getAttribute('data-id');
-      var v = Number(btn.getAttribute('data-v'));
-      if (votes.state !== 'ok' || !votes.client) return;
-      var prev = votes.mine[id] || 0;
-      var send = prev === v ? 0 : v; /* 같은 버튼을 다시 누르면 취소 */
-      var btns = document.querySelectorAll('.vote-btn[data-id="' + id + '"]');
-      btns.forEach(function (b) { b.disabled = true; });
-      votes.client.vote(id, send, votes.cid, votes.ts).then(function (res) {
-        btns.forEach(function (b) { b.disabled = false; });
-        if (res && res.ok) {
-          if (res.mine) votes.mine[id] = res.mine; else delete votes.mine[id];
-          saveJson('st_ag_votes', votes.mine);
-          votes.map[id] = [res.up || 0, res.down || 0];
-          syncVote(id);
-          if (res.held) toast('신고가 많아 확인 후 반영돼요');
-          else if (send === 0) toast('투표를 취소했어요');
-          else toast(send > 0 ? '👍 추천을 남겼어요' : '👎 비추천을 남겼어요');
-        } else {
-          var code = (res && res.code) || (res && res.error) || '';
-          if (code === 'RATE_LIMIT') toast('잠시 후 다시 시도해 주세요');
-          else if (code === 'HELD') toast('확인 후 반영돼요');
-          else toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요');
-        }
-      }).catch(function () {
-        btns.forEach(function (b) { b.disabled = false; });
-        toast('저장하지 못했어요. 연결을 확인해 주세요');
-      });
-    }
-
-    function syncVote(id) {
-      var btns = document.querySelectorAll('.vote-btn[data-id="' + id + '"]');
-      var rec = votes.map[id] || [0, 0];
-      var total = rec[0] + rec[1];
-      var isShown = total >= votes.minShow;
-      var mine = votes.mine[id] || 0;
-      btns.forEach(function (b) {
-        var dir = Number(b.getAttribute('data-v'));
-        b.classList.toggle('on', mine === dir);
-        b.setAttribute('aria-pressed', mine === dir ? 'true' : 'false');
-        var c = b.querySelector('.cnt');
-        if (c) c.textContent = isShown ? String(rec[dir > 0 ? 0 : 1]) : '';
-        b.title = isShown ? '' : '합계 ' + votes.minShow + '표부터 표시됩니다';
-      });
-    }
 
     var toastTimer = null;
     function toast(msg) {
@@ -933,29 +877,52 @@
       acts.appendChild(src);
       card.appendChild(acts);
 
-      if (votes.state === 'ok') {
-        var v = el('div', 'ag-vote');
-        [1, -1].forEach(function (dir) {
-          var b = el('button', 'vote-btn ' + (dir > 0 ? 'up' : 'dn'));
-          b.type = 'button';
-          b.setAttribute('data-id', r.id);
-          b.setAttribute('data-v', String(dir));
-          b.appendChild(document.createTextNode(dir > 0 ? '👍 추천 ' : '👎 비추천 '));
-          b.appendChild(el('span', 'cnt'));
-          b.addEventListener('click', onVoteClick);
-          v.appendChild(b);
-        });
-        v.appendChild(el('span', 'vote-state', '익명 의견'));
-        card.appendChild(v);
-      } else if (votes.state === 'error') {
-        var v2 = el('div', 'ag-vote');
-        var b2 = el('button', 'vote-btn up'); b2.type = 'button'; b2.disabled = true;
-        b2.appendChild(document.createTextNode('👍 추천'));
-        var b3 = el('button', 'vote-btn dn'); b3.type = 'button'; b3.disabled = true;
-        b3.appendChild(document.createTextNode('👎 비추천'));
-        v2.appendChild(b2); v2.appendChild(b3);
-        v2.appendChild(el('span', 'vote-state', '집계 서버 연결 안 됨 · 등급 조회는 정상'));
-        card.appendChild(v2);
+      /* 연도별 공표 등급 추이 — 기관 ID + 소재지(시군구)가 같은 공표 기록만 회차순으로.
+         그 분야에 공표가 없는 해는 '공표 없음', 공표는 있었지만 이 기관이 목록에 없는 해는 '명단 없음'으로 적는다. */
+      var hist = AG.historyOf(rows, r);
+      if (hist.length > 1) {
+        var hs = el('div', 'ag-hist');
+        hs.setAttribute('aria-label', '연도별 공표 등급 추이');
+        hs.appendChild(el('span', 'ag-hist-h', '연도별 공표'));
+        var fieldYears = AG.yearsOfField(meta, rows, r.fi).map(function (x) { return x.y; });
+        var minY = hist[0].y, maxY = hist[hist.length - 1].y;
+        var firstItem = true;
+        for (var yy = minY; yy <= maxY; yy++) {
+          if (fieldYears.indexOf(yy) < 0) {
+            if (!firstItem) hs.appendChild(el('span', 'ag-hist-sep', '→'));
+            hs.appendChild(el('span', 'ag-hist-item gap', yy + ' 공표 없음'));
+            firstItem = false;
+            continue;
+          }
+          var inYear = hist.filter(function (h) { return h.y === yy; });
+          if (!inYear.length) {
+            if (!firstItem) hs.appendChild(el('span', 'ag-hist-sep', '→'));
+            hs.appendChild(el('span', 'ag-hist-item gap', yy + ' 명단 없음'));
+            firstItem = false;
+            continue;
+          }
+          inYear.forEach(function (hr) {
+            if (!firstItem) hs.appendChild(el('span', 'ag-hist-sep', '→'));
+            var it = el('span', 'ag-hist-item' + (hr.idx === r.idx ? ' cur' : ''));
+            it.appendChild(document.createTextNode(hr.rdLabel + ' '));
+            it.appendChild(el('span', 'g-badge ' + GRADE_CLS[hr.g], AG.badgeText(hr.g)));
+            hs.appendChild(it);
+            firstItem = false;
+          });
+        }
+        card.appendChild(hs);
+
+        var sSt = AG.streak(hist, 's');
+        var saSt = AG.streak(hist, 'sa');
+        var streakText = '';
+        if (sSt >= 2) streakText = '최근 ' + sSt + '회 연속 S';
+        else if (saSt >= 2) streakText = '최근 ' + saSt + '회 S·A';
+        if (streakText) {
+          var stRow = el('div', 'ag-hist');
+          stRow.appendChild(el('span', 'ag-hist-h', '연속 기록'));
+          stRow.appendChild(el('span', 'ag-streak', streakText));
+          card.appendChild(stRow);
+        }
       }
       return card;
     }
@@ -1002,7 +969,6 @@
       var frag = document.createDocumentFragment();
       slice.forEach(function (r) { frag.appendChild(cardFor(r)); });
       box.appendChild(frag);
-      if (votes.state === 'ok') slice.forEach(function (r) { syncVote(r.id); });
       if (sorted.length > shown) {
         more.hidden = false;
         more.textContent = '더 보기 (' + (sorted.length - shown) + '곳 남음)';
@@ -1116,8 +1082,6 @@
         var dec = AG.decode(d);
         meta = dec.meta; rows = dec.rows;
         ready = true;
-        votes.cid = AG.cid();
-        votes.mine = loadJson('st_ag_votes', {}) || {};
         buildGuide();
         buildGroups();
         wire();
@@ -1136,7 +1100,6 @@
         } else {
           renderAll();
         }
-        fetchVotes();
       }).catch(function () {
         $('ag-loading').hidden = true;
         $('ag-error').hidden = false;

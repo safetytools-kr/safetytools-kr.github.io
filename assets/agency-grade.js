@@ -1,7 +1,8 @@
 /*
  * assets/agency-grade.js — 민간재해예방기관 평가등급 조회 페이지의 핵심 로직
  *   - data/agency-grade.json (고용노동부 사전정보공표 6회분 파싱, 3,990건)을 읽어
- *     분야·지역·등급 필터, 지역별 분포 집계, 전년 대비 등급 변화 배지, 투표(👍/👎) 클라이언트를 제공한다.
+ *     분야·지역·등급 필터, 지역별 분포 집계, 전년 대비 등급 변화 배지,
+ *     연도별 공표 등급 추이(historyOf)·연속 기록(streak) 계산을 제공한다.
  *   - DOM 과 무관한 순수 함수는 window.AgencyGrade 로 노출 (tests/agency-grade.test.js 에서 검사).
  */
 (function (global) {
@@ -14,10 +15,7 @@
   AG.NOTES = ['', '실적없음', '평가거부', '2년연속S'];
   /* 정렬 순위: 평가면제 → S → A → B → C → D → 평가제외 */
   AG.RANK = [1, 2, 3, 4, 5, 0, 6];
-  AG.MIN_SHOW = 5;          /* 👍+👎 합계가 이 값 이상일 때만 숫자를 보여 준다 */
   AG.MIN_RATE_SAMPLE = 5;   /* 우수 비율은 등급 있는 기관이 이 수 이상일 때만 표시 */
-  AG.API_ACTION = 'agencyVotes';
-  AG.API_VOTE_TYPE = 'agencyVote';
 
   /* 분야별 쉬운 설명 — 초임 안전·보건관리자 눈높이.
      what: 무슨 일을 하는 곳인지 / when: 이럴 때 찾아요 / link: 이어지는 세이프티툴즈 도구 */
@@ -145,6 +143,40 @@
     if (b < a) return { dir: 1, text: '상승', kind: 'up' };
     if (b > a) return { dir: -1, text: '하락', kind: 'down' };
     return { dir: 0, text: '유지', kind: 'same' };
+  };
+
+  /* ---------- 연도별 공표 등급 추이 ----------
+     같은 기관 ID(분야코드-해시8)이면서 소재지(시군구)까지 같은 공표 레코드만 회차 순서대로 묶는다.
+     소재지가 다르면(예: 같은 이름의 다른 지사·이전 후 타 지역) 잘못 붙는 매칭을 피하려고 제외한다.
+     (전남광주통합특별시는 기존 광주광역시·전라남도와 같은 곳으로 본다.) */
+  AG.historyOf = function (rows, row) {
+    var out = [];
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
+      if (r.id !== row.id) continue;
+      if (r.sg !== row.sg) continue;
+      if (r.sd !== row.sd && r.sd !== '전남광주통합특별시' && row.sd !== '전남광주통합특별시') continue;
+      if (!r.sg && r.addr !== row.addr) continue;
+      out.push(r);
+    }
+    out.sort(function (a, b) { return (a.rd - b.rd) || (a.idx - b.idx); });
+    return out;
+  };
+
+  /* 최근 공표부터 이어지는 연속 기록 수 — 공표된 등급 이름 그대로만 센다.
+     kind 's'  = S 연속
+     kind 'sa' = S 또는 A 연속
+     평가면제(5)·평가제외(6)·그 밖의 등급은 연속을 끊는다. */
+  AG.streak = function (history, kind) {
+    if (!history || !history.length) return 0;
+    var n = 0;
+    for (var i = history.length - 1; i >= 0; i--) {
+      var g = history[i].g;
+      var hit = kind === 's' ? (g === 0) : (g === 0 || g === 1);
+      if (!hit) break;
+      n++;
+    }
+    return n;
   };
 
   /* ---------- 검색어 정규화 ---------- */
@@ -279,43 +311,6 @@
     if (st.g && st.g !== 'all') parts.push('g=' + encodeURIComponent(st.g));
     if (st.q) parts.push('q=' + encodeURIComponent(st.q));
     return parts.length ? '?' + parts.join('&') : '';
-  };
-
-  /* ---------- 투표(👍/👎) 클라이언트 ----------
-     GET  {API}?action=agencyVotes        → { ok:true, minShow, c:{ id:[up,down] } }
-     POST {API}  { type:'agencyVote', id, vote: 1|-1|0, cid, ts, hp }
-                                          → { ok:true, id, mine, up, down, shown } */
-  AG.cid = function () {
-    try {
-      var k = 'st_ag_cid', v = global.localStorage && global.localStorage.getItem(k);
-      if (v && /^[0-9a-f]{16,40}$/.test(v)) return v;
-      var a = new Uint8Array(12);
-      (global.crypto || global.msCrypto).getRandomValues(a);
-      v = Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
-      if (global.localStorage) global.localStorage.setItem(k, v);
-      return v;
-    } catch (e) { return 'anon' + Date.now().toString(16); }
-  };
-
-  AG.voteApi = function (apiBase) {
-    var base = apiBase || '';
-    var getUrl = base + '?action=' + AG.API_ACTION + '&t=' + Date.now();
-    function req(url, body) {
-      var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
-      var opts = { signal: ctrl ? ctrl.signal : undefined, cache: 'no-store' };
-      if (body) {
-        opts.method = 'POST';
-        opts.headers = { 'Content-Type': 'text/plain;charset=utf-8' };
-        opts.body = JSON.stringify(body);
-      }
-      return fetch(url, opts).then(function (r) { return r.json(); })
-        .finally(function () { if (timer) clearTimeout(timer); });
-    }
-    return {
-      fetchAll: function () { return req(getUrl); },
-      vote: function (id, vote, cid, ts) { return req(base, { type: AG.API_VOTE_TYPE, id: id, vote: vote, cid: cid, ts: ts, hp: '' }); }
-    };
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = AG;

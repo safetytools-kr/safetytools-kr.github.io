@@ -1,4 +1,4 @@
-/* SafetyTools 공통 스크립트 — 상단 내비 스크롤 위치 + 백엔드 주소 + 오늘 방문자 수 */
+/* SafetyTools 공통 스크립트 — 깔끔한 URL + 상단 내비 스크롤 위치 + 백엔드 주소 + 내부 방문 통계(비노출) */
 (function () {
   // 배포 후 Apps Script 웹앱 주소로 채웁니다.
   var API = 'https://script.google.com/macros/s/AKfycbyGUTByVHnKC55RgDc7ieEnJY-rjOqgN2NbWCadajIoPPL2nqIId_XpUV_kvHIaGUlN/exec';
@@ -174,10 +174,51 @@
   }
   window.addEventListener('pageshow', function (e) { if (e.persisted) scheduleCenter(); });
 
-  function $(id) { return document.getElementById(id); }
+
+
+  /* ---- 푸터 신뢰 표기: 페이지별 날짜를 여기 한 곳에서 관리한다 ----
+     law: 마지막으로 법령과 대조한 날(없으면 생략), upd: 최근 수정일.
+     경로는 확장자 없는 clean URL 기준. */
+  var PAGE_TRUST = {
+    '/': { upd: '2026.12.19' },
+    '/accident-rate': { law: '2026.12.18', upd: '2026.12.19' },
+    '/appointment': { law: '2026.12.18', upd: '2026.12.19' },
+    '/fire-map': { law: '2026.12.18', upd: '2026.12.19' },
+    '/hood': { law: '2026.12.18', upd: '2026.12.19' },
+    '/law-changes': { law: '2026.12.18', upd: '2026.12.19' },
+    '/inspection': { law: '2026.12.14', upd: '2026.12.19' },
+    '/special-education': { law: '2026.12.15', upd: '2026.12.19' },
+    '/hazard-cycle': { law: '2026.12.08', upd: '2026.12.19' },
+    '/education-type': { law: '2026.12.19', upd: '2026.12.19' },
+    '/first-duty': { law: '2026.12.19', upd: '2026.12.19' },
+    '/agency-grade': { law: '2026.12.19', upd: '2026.12.19' },
+    '/msds': { law: '2026.12.15', upd: '2026.12.19' },
+    '/msds-ledger': { law: '2026.12.15', upd: '2026.12.19' },
+    '/penalty': { upd: '2026.12.19' },
+    '/pressure': { upd: '2026.12.19' },
+    '/privacy': { upd: '2026.12.19' },
+    '/inquiry': { upd: '2026.12.19' }
+  };
+  function renderFooterTrust() {
+    var el = document.getElementById('footer-trust');
+    if (!el) return;
+    var path = String(location.pathname || '/').replace(/\.html$/i, '').replace(/\/index$/i, '/');
+    if (path.length > 1) path = path.replace(/\/+$/, '');
+    var t = PAGE_TRUST[path] || { upd: '2026.12.19' };
+    var bits = [];
+    if (t.law) bits.push('법령 확인일 ' + t.law);
+    if (t.upd) bits.push('최근 업데이트 ' + t.upd);
+    el.textContent = bits.join(' · ');
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', renderFooterTrust);
+  else renderFooterTrust();
 
   if (!CONFIGURED) return;
 
+  /* ---- 내부 방문 통계 (화면 비노출) ----
+     예전 상단/푸터의 '👥 오늘 N명 · 누적 N명' 배지는 2026-12-19에 내렸다.
+     통계는 내부 참고용으로만 남기되, 화면에는 어떤 숫자도 그리지 않고
+     이 브라우저에서 하루 한 번 POST hit 만 조용히 보낸다. */
   function todayKey() {
     var d = new Date();
     return 'st_visit_' + d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
@@ -185,8 +226,7 @@
 
   /* 내부 트래픽 제외 가드 — GA4 스크립트와 같은 규칙·같은 저장소 키(st_notrack)를 쓴다.
      주소에 ?my=1 을 붙이면 이 브라우저는 제외 플래그를 저장하고(?my=0 이면 해제),
-     자동화 브라우저(navigator.webdriver)도 제외한다.
-     제외된 브라우저는 방문자 카운터에 POST hit 을 보내지 않고 오늘 숫자만 읽어 표시한다. */
+     자동화 브라우저(navigator.webdriver)도 제외한다. */
   function isExcluded() {
     var no = (navigator.webdriver === true);
     try {
@@ -214,211 +254,19 @@
     }
   }
 
-  var MIN_SHOW = 1; /* 하루 1명 이상이면 바로 표시 (0명일 때는 숨김) */
-  var CACHE_KEY = 'st_visitor_cache'; /* 페이지를 옮겨도 배지가 깜빡이지 않게 마지막 숫자를 담아 둔다 */
-  var DIGITS = '0123456789';
-
-  function fmtNum(n) {
-    try { return Math.round(n).toLocaleString('ko-KR'); } catch (e) { return String(Math.round(n)); }
-  }
-
-  function localDateStr() {
-    var d = new Date();
-    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
-  }
-
-  /* 지금 화면에 그려진 값 — 서버 응답이 캐시로 그린 값과 같으면 숫자를 다시 돌리지 않는다 */
-  var shown = { count: null, total: null };
-
-  /* 날짜가 오늘이면 { count, total } 둘 다, 지난 날짜면 누적(total)만 즉시 보여 줄 수 있게 읽는다 */
-  function readCache() {
-    try {
-      var raw = localStorage.getItem(CACHE_KEY);
-      if (!raw) return null;
-      var o = JSON.parse(raw);
-      if (!o || typeof o !== 'object' || !o.date) return null;
-      var c = (typeof o.count === 'number' && isFinite(o.count)) ? o.count : null;
-      var t = (typeof o.total === 'number' && isFinite(o.total)) ? o.total : null;
-      if (c === null && t === null) return null;
-      if (o.date === localDateStr()) return { count: c, total: t, stale: false };
-      return { count: null, total: t, stale: true };
-    } catch (e) { return null; }
-  }
-
-  function writeCache(count, total) {
-    try {
-      var c = (typeof count === 'number' && isFinite(count)) ? count : null;
-      var t = (typeof total === 'number' && isFinite(total)) ? total : null;
-      if (c === null && t === null) return;
-      localStorage.setItem(CACHE_KEY, JSON.stringify({ date: localDateStr(), count: c, total: t }));
-    } catch (e) {}
-  }
-
-  function prefersReduced() {
-    try { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) { return false; }
-  }
-
-  /* 숫자 하나(예: 1,234)를 자릿수별 슬롯으로 만든다.
-     자리마다 0~9 두 바퀴짜리 트랙을 넣고 --pos 만큼 위로 굴린다.
-     직전 값과 같은 자리는 멈춰 두고, 바뀐 자리만 한 바퀴 넘게 굴려 목표 숫자에 멈춘다.
-     (자리는 오른쪽 끝=1의 자리 기준으로 맞춘다) */
-  function buildRollingNum(id, value, prevValue, tracks) {
-    var str = fmtNum(value);
-    var b = document.createElement('b');
-    b.id = id;
-    b.className = 'roll-num';
-    b.setAttribute('aria-label', str);
-    var prevStr = (typeof prevValue === 'number') ? fmtNum(prevValue) : null;
-    for (var i = 0; i < str.length; i++) {
-      var ch = str.charAt(i);
-      if (ch < '0' || ch > '9') {
-        var sep = document.createElement('span');
-        sep.className = 'roll-sep';
-        sep.setAttribute('aria-hidden', 'true');
-        sep.textContent = ch;
-        b.appendChild(sep);
-        continue;
-      }
-      var fromRight = str.length - 1 - i;
-      var pIdx = prevStr ? prevStr.length - 1 - fromRight : -1;
-      var prevCh = pIdx >= 0 ? prevStr.charAt(pIdx) : '';
-      var prevDigit = (prevCh >= '0' && prevCh <= '9') ? +prevCh : null;
-      var target = +ch;
-
-      var slot = document.createElement('span');
-      slot.className = 'roll-slot';
-      slot.setAttribute('aria-hidden', 'true');
-      var track = document.createElement('span');
-      track.className = 'roll-track';
-      for (var k = 0; k < 20; k++) {
-        var d = document.createElement('span');
-        d.textContent = DIGITS.charAt(k % 10);
-        track.appendChild(d);
-      }
-      if (prevDigit !== null && prevDigit === target) {
-        track.style.setProperty('--pos', String(target)); /* 그대로인 자리는 정지 */
-      } else {
-        track.style.setProperty('--pos', String(prevDigit === null ? 0 : prevDigit));
-        tracks.push({ el: track, to: 10 + target }); /* 한 바퀴 굴린 뒤 목표 자리에 */
-      }
-      slot.appendChild(track);
-      b.appendChild(slot);
-    }
-    return b;
-  }
-
-  /* 오늘 방문 수와 누적 방문 수를 함께 그린다.
-     - 둘 다 0 이하면 배지 자체를 숨긴다
-     - 오늘 0명·누적 N명이면 '누적 N명'만 보여 0명을 노출하지 않는다
-     - animate: true 이면 바뀐 숫자가 위아래로 슬롯머신처럼 굴러 목표 값에 멈춘다
-     HTML을 고치지 않고 여기서 DOM을 다시 그리므로 모든 페이지에 같이 적용된다. */
-  function showCounts(count, total, opts) {
-    var wrap = $('today-visitors');
-    if (!wrap) return;
-    var animate = !!(opts && opts.animate) && !prefersReduced();
-    var c = (typeof count === 'number' && isFinite(count) && count >= MIN_SHOW) ? Math.round(count) : null;
-    var t = (typeof total === 'number' && isFinite(total) && total >= MIN_SHOW) ? Math.round(total) : null;
-    if (c === null && t === null) { wrap.hidden = true; shown.count = null; shown.total = null; return; }
-    /* 이미 그려진 값과 같으면 다시 그리지도, 숫자를 다시 돌리지도 않는다 */
-    if (!wrap.hidden && shown.count === c && shown.total === t) return;
-    var prev = { count: shown.count, total: shown.total };
-    /* 좁은 화면(휴대폰)에서는 '명'을 빼서 한 줄에 들어가게 한다 */
-    var unit = (window.innerWidth || document.documentElement.clientWidth) < 420 ? '' : '명';
-    var tracks = [];
-    while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
-    wrap.appendChild(document.createTextNode('👥 '));
-    if (c !== null) {
-      wrap.appendChild(document.createTextNode('오늘 '));
-      wrap.appendChild(animate
-        ? buildRollingNum('today-count', c, prev.count, tracks)
-        : plainNum('today-count', c));
-      wrap.appendChild(document.createTextNode(unit));
-    }
-    if (t !== null) {
-      if (c !== null) wrap.appendChild(document.createTextNode(' · '));
-      wrap.appendChild(document.createTextNode('누적 '));
-      wrap.appendChild(animate
-        ? buildRollingNum('total-count', t, prev.total, tracks)
-        : plainNum('total-count', t));
-      wrap.appendChild(document.createTextNode(unit));
-    }
-    wrap.hidden = false;
-    shown.count = c;
-    shown.total = t;
-    if (tracks.length) {
-      void wrap.offsetWidth; /* 출발 위치를 먼저 반영시킨 뒤 목표 위치로 옮겨 트랜지션을 시작 */
-      for (var i = 0; i < tracks.length; i++) tracks[i].el.style.setProperty('--pos', String(tracks[i].to));
-    }
-  }
-
-  function plainNum(id, value) {
-    var b = document.createElement('b');
-    b.id = id;
-    b.textContent = fmtNum(value);
-    return b;
-  }
-
-  function hide() {
-    var wrap = $('today-visitors');
-    if (wrap) wrap.hidden = true;
-  }
-
-  function req(url, body) {
-    var ctrl = new AbortController();
-    var timer = setTimeout(function () { ctrl.abort(); }, 8000); /* Apps Script 첫 호출(콜드 스타트)이 느릴 때가 있어 8초까지 기다린다 */
-    var opts = { signal: ctrl.signal, cache: 'no-store' };
-    if (body) {
-      opts.method = 'POST';
-      opts.headers = { 'Content-Type': 'text/plain;charset=utf-8' };
-      opts.body = JSON.stringify(body);
-    }
-    return fetch(url, opts).then(function (r) { return r.json(); })
-      .finally(function () { clearTimeout(timer); });
-  }
-
-  function run() {
-    var wrap = $('today-visitors');
-    if (!wrap) return;
-    /* 캐시가 있으면 서버 응답을 기다리지 않고 먼저 그린다 — 페이지를 옮겨도 배지가 깜빡이지 않는다.
-       오늘 날짜 캐시면 오늘·누적 둘 다, 지난 날짜 캐시면 누적만 먼저 보여 준다. */
-    var cached = readCache();
-    var fromCache = false;
-    if (cached) {
-      if (!cached.stale) {
-        showCounts(cached.count, cached.total, { animate: false });
-        fromCache = !wrap.hidden;
-      } else if (cached.total !== null) {
-        showCounts(null, cached.total, { animate: false });
-        fromCache = !wrap.hidden;
-      }
-    }
-    var store = countKey();
-    var counted = store.get() === '1';
-    var excluded = isExcluded();
-    /* my=1(내부·검증 접속)이거나 오늘 이미 집계된 브라우저면 hit 없이 오늘 숫자만 읽는다 */
-    var skipHit = excluded || counted;
-    var showFail = function () { if (!fromCache) hide(); }; /* 캐시로 이미 보이고 있으면 지우지 않는다 */
-    var p = skipHit
-      ? req(API + '?action=today&t=' + Date.now())
-      : req(API, { type: 'hit' });
-    p.then(function (res) {
-      if (!res || !res.ok) { showFail(); return; }
-      if (typeof res.count === 'number' || typeof res.total === 'number') {
-        if (!skipHit) { store.set(); }
-        writeCache(res.count, res.total);
-        showCounts(res.count, res.total, { animate: true });
-      } else {
-        showFail();
-      }
-    }).catch(showFail);
-  }
-
-  if (document.readyState === 'loading') {
-    /* 스크립트가 본문 끝에 있어 헤더는 이미 그려져 있다 — 캐시 숫자를 바로 보여 주고,
-       아직 헤더가 없으면 DOMContentLoaded 뒤에 시작한다 */
-    if ($('today-visitors')) run();
-    else document.addEventListener('DOMContentLoaded', run);
-  } else {
-    run();
+  var store = countKey();
+  if (store.get() !== '1' && !isExcluded()) {
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+    fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ type: 'hit' }),
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) { return r && r.ok ? r.json() : null; })
+      .then(function (res) { if (res && res.ok) store.set(); })
+      .catch(function () {})
+      .finally(function () { if (timer) clearTimeout(timer); });
   }
 })();

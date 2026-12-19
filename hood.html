@@ -51,7 +51,7 @@
   }
   </script>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-  <link rel="stylesheet" href="assets/style.css?v=3.16">
+  <link rel="stylesheet" href="assets/style.css?v=3.17">
   <style>
     .drop {
       border: 2px dashed var(--slate-300); border-radius: var(--radius); background: var(--slate-50);
@@ -131,6 +131,41 @@
     .legal { font-size: 12px; color: var(--slate-500); }
     .spinner { width: 14px; height: 14px; border: 2px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
+    /* 기류 보기 전환 · 후드별 풍속 */
+    .flowbar { align-items: center; gap: 8px; margin-top: 8px; }
+    .flowbar[hidden] { display: none; }
+    .flowbar .lbl { font-size: 12px; font-weight: 700; color: var(--slate-600); }
+    .seg.sm button { padding: 8px 11px; font-size: 12.5px; }
+    .seg button.on.flow { color: #0e7490; }
+    .legend .lg { display: inline-flex; align-items: center; gap: 5px; }
+    .legend .dot.bypass { background: #fb923c; margin-left: 0; }
+    .legend .lgl { display: inline-block; width: 16px; height: 0; border-top: 2px dashed #fef08a; }
+    .legend .lg-note { color: var(--slate-400); }
+    .flowinfo { margin-top: 6px; font-size: 12px; line-height: 1.55; color: var(--slate-700); background: var(--slate-50); border: 1px solid var(--slate-200); border-radius: 8px; padding: 7px 10px; }
+    .flowinfo[hidden] { display: none; }
+    .flowinfo b { color: var(--slate-900); font-weight: 800; }
+    .velbox { margin-top: 12px; border: 1px solid var(--slate-200); background: var(--slate-50); border-radius: 12px; padding: 10px 12px 11px; }
+    .velbox[hidden] { display: none; }
+    .velbox-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 8px; font-size: 13.5px; color: var(--slate-800); }
+    .velbox-head b { font-weight: 800; }
+    .velbox-head .muted { font-size: 11.5px; }
+    #velList { margin-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+    .velrow { background: #fff; border: 1px solid var(--slate-200); border-radius: 10px; padding: 8px 10px 9px; }
+    .velrow.sel { border-color: #93c5fd; box-shadow: 0 0 0 2px rgba(59,130,246,.12); }
+    .velrow-top { display: flex; align-items: center; gap: 6px; min-width: 0; }
+    .velrow-top .vtag { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; border-radius: 9999px; padding: 2px 8px; border: 1px solid; }
+    .velrow-top .vname { flex: 1 1 auto; min-width: 0; font-size: 12px; color: var(--slate-600); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .velrow-top .vval { flex: 0 0 auto; font-size: 12px; color: var(--slate-500); }
+    .velrow-top .vval b { font-size: 15px; color: #0369a1; font-variant-numeric: tabular-nums; }
+    .velctl { display: flex; align-items: center; gap: 8px; margin-top: 3px; }
+    .velslider { flex: 1 1 auto; min-width: 0; width: 100%; height: 32px; margin: 0; accent-color: #0284c7; touch-action: pan-y; cursor: pointer; }
+    .velnum { flex: 0 0 62px; width: 62px; height: 36px; box-sizing: border-box; border: 1px solid var(--slate-300); border-radius: 8px; padding: 0 4px 0 8px; font: inherit; font-size: 14px; font-weight: 700; color: var(--slate-800); background: #fff; text-align: right; font-variant-numeric: tabular-nums; }
+    .velctl .unit { flex: 0 0 auto; font-size: 12px; color: var(--slate-500); }
+    .velpresets { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin-top: 1px; }
+    .velpresets .pl { font-size: 11px; color: var(--slate-400); margin-right: 1px; }
+    .velchip { appearance: none; border: 1px solid var(--slate-200); background: var(--slate-50); color: var(--slate-600); font: inherit; font-size: 11.5px; font-weight: 700; border-radius: 9999px; padding: 5px 10px; cursor: pointer; font-variant-numeric: tabular-nums; }
+    .velchip.on { background: #e0f2fe; border-color: #38bdf8; color: #0369a1; }
+    .velbox-note { margin-top: 8px; font-size: 11px; line-height: 1.55; color: var(--slate-500); }
     @media (max-width: 560px) {
       .kv { grid-template-columns: 78px 1fr; }
       .btn { padding: 9px 12px; font-size: 13px; }
@@ -248,7 +283,7 @@
   <div class="notice" role="note">
     <b>꼭 읽어 주세요</b>
     <ul>
-      <li>이 화면의 공기 흐름은 <b>원리를 보여 주는 2D 개념도</b>이며, 실제 유속·풍량 측정값이 아닙니다. 설치·개선 판단은 실측(풍속계 등)과 전문가 검토를 거치세요.</li>
+      <li>이 화면의 공기 흐름은 <b>원리를 보여 주는 2D 개념도</b>이며, 실제 유속·풍량 측정값이 아닙니다. 후드별 풍속 슬라이더 값도 사용자가 넣는 <b>가정값</b>(기본 0.5 m/s)으로 계산한 것입니다. 설치·개선 판단은 실측(풍속계 등)과 전문가 검토를 거치세요.</li>
       <li><b>AI 분석 결과는 참고용이며 틀릴 수 있습니다.</b> 사진의 각도·초점·가림에 따라 판정이 달라집니다.</li>
       <li>사진은 서버에 저장하지 않으며, 분석할 때만 Google Gemini API로 전송됩니다. 자세한 내용은 <a href="/privacy">개인정보처리방침</a>을 참고하세요.</li>
     </ul>
@@ -293,7 +328,21 @@
       <canvas id="canvas"></canvas>
       <div class="stage-hint" id="stageHint">드래그해서 부위를 직접 지정할 수 있습니다</div>
     </div>
-    <div class="legend" id="legend" hidden><span class="dot cool"></span>후드로 들어가는 공기 <span class="dot warm"></span>플랜지 없이 우회해 들어오는 공기</div>
+    <div class="legend" id="legend" hidden>
+      <span class="lg"><span class="dot cool"></span>후드로 빨려 들어가는 공기</span>
+      <span class="lg"><span class="dot bypass"></span>플랜지 없이 뒤·옆에서 우회하는 공기</span>
+      <span class="lg"><span class="lgl"></span>포집 유효 범위 (기류 0.5 m/s 이상)</span>
+      <span class="lg-note">선 밝기·입자 속도 = 공기 빠르기(가정)</span>
+    </div>
+    <div class="flowinfo" id="flowInfo" hidden></div>
+    <div class="btn-row flowbar" id="flowBar" hidden>
+      <span class="lbl">기류 보기</span>
+      <div class="seg sm" id="flowSeg" role="group" aria-label="기류 표시 범위">
+        <button type="button" data-flow="all" class="on flow">전체 후드</button>
+        <button type="button" data-flow="selected">선택 후드만</button>
+      </div>
+      <button type="button" class="btn small" id="btnVelReset">↺ 풍속 초기화</button>
+    </div>
 
     <div class="btn-row" style="align-items:center;">
       <div class="seg" id="seg">
@@ -308,6 +357,12 @@
 
     <div class="hoodsum" id="hoodSum" hidden></div>
     <div class="hoodlist" id="hoodList" hidden role="group" aria-label="후드별 판정 목록"></div>
+
+    <div class="velbox" id="velBox" hidden>
+      <div class="velbox-head"><b>💨 후드별 풍속 설정</b><span class="muted">실측값이 아닌 가정값 · 바꾸면 기류가 바로 바뀝니다</span></div>
+      <div id="velList"></div>
+      <div class="velbox-note">기준 참고(산업안전보건기준에 관한 규칙 별표 13) — 가스·증기: 포위식 0.4 / 외부식 측방·하방 0.5 / 상방 1.0, 입자(흄·분진·미스트): 포위식 0.7 / 외부식 측방·하방 1.0 / 상방 1.2 m/s. 기본값 0.5는 외부식(가스 상태) 최소 기준을 예시로 둔 가정값입니다.</div>
+    </div>
 
     <div class="result" id="result">
       <dl class="kv" style="margin-top:14px;">
@@ -327,8 +382,8 @@
   <div class="card">
     <div class="card-title">ℹ️ 이 화면이 하는 일 / 하지 않는 일</div>
     <ul style="margin:8px 0 0 18px;font-size:13px;color:var(--slate-600);line-height:1.75;">
-      <li><b>하는 일</b> — 사진에서 후드 개구부와 플랜지(개구부 둘레의 판)로 보이는 부분을 찾아 표시하고, 후드로 빨려 들어가는 공기의 흐름을 개념도로 보여 줍니다. 후드가 여러 개면 번호(#1·#2…)를 붙여 각각의 플랜지 상태를 따로 판정하고, 플랜지가 없으면 후드 뒤·측면에서 공기가 함께 빨려 들어가는 모습을 추가로 표시합니다.</li>
-      <li><b>하지 않는 일</b> — 유속(m/s)·풍량(㎥/min)·제어풍속을 계산하거나 측정하지 않습니다. 법정 기준 충족 여부를 판정하지 않습니다.</li>
+      <li><b>하는 일</b> — 사진에서 후드 개구부와 플랜지(개구부 둘레의 판)로 보이는 부분을 찾아 표시하고, 후드로 빨려 들어가는 공기의 흐름을 개념도로 보여 줍니다. 후드가 여러 개면 번호(#1·#2…)를 붙여 각각의 플랜지 상태를 따로 판정하고, 모든 후드가 동시에 공기를 빨아들이는 흐름을 2D 포텐셜 유동(점 싱크 중첩 + 플랜지 배플 근사)으로 그립니다. 후드별로 풍속 가정값을 바꾸면 포집 유효 범위(등고선)·유선·입자 속도와 인접 후드의 흡입 영향권이 바로 바뀌고, 플랜지가 없는 후드는 뒤·옆에서 우회해 들어오는 공기를 주황색으로 따로 보여 줍니다.</li>
+      <li><b>하지 않는 일</b> — 유속(m/s)·풍량(㎥/min)·제어풍속을 실제로 계산하거나 측정하지 않습니다. 슬라이더의 m/s는 시뮬레이션용 가정값이며, 법정 기준 충족 여부를 판정하지 않습니다.</li>
       <li>플랜지는 같은 제어풍속을 얻는 데 필요한 송풍량을 약 25% 줄여 주는 것으로 알려져 있습니다(외부식 후드 Q = 0.75·Vc·(10X²+A)). 정확한 판단은 실측과 전문가 검토로 확인하세요.</li>
     </ul>
   </div>
@@ -351,7 +406,7 @@
       <ol class="guide-list">
         <li><b>후드 형식 확인</b> — 발산원을 감싸는 포위식·부스식인지, 열린 외부식(측방·하방·상방 흡인형)인지 사진에서 구분합니다.</li>
         <li><b>개구부와 플랜지 확인</b> — 후드 흡입구(개구면)와 그 둘레에 직각으로 붙은 판(플랜지)이 보이는지 봅니다. 플랜지는 개구면 둘레로 우회해 들어오는 공기를 막아 주는 구조입니다.</li>
-        <li><b>제어풍속 기준 적용(별표 13)</b> — 물질 상태와 후드 형식에 따라 가스·증기는 0.4~1.0 m/s, 흄·분진·미스트는 0.7~1.2 m/s 이상이어야 합니다.</li>
+        <li><b>제어풍속 기준 적용(별표 13)</b> — 물질 상태와 후드 형식에 따라 다릅니다. 가스 상태: 포위식 0.4 / 외부식 측방흡인형 0.5 / 외부식 하방흡인형 0.5 / 외부식 상방흡인형 1.0 m/s. 입자 상태(흄·분진·미스트): 포위식 0.7 / 외부식 측방흡인형 1.0 / 외부식 하방흡인형 1.0 / 외부식 상방흡인형 1.2 m/s 이상이어야 합니다.</li>
         <li><b>필요 송풍량 계산(외부식 후드)</b> — 산업환기 설계에서 쓰는 경험식입니다.
           <div class="callout callout-info" style="margin-top:8px;">
             <b>플랜지 없음</b> Q = Vc × (10X² + A)<br>
@@ -426,12 +481,12 @@
     <div class="footer-links">
       <a href="/inquiry">건의·문의</a>
       <a href="/privacy">개인정보처리방침</a>
-      <span id="today-visitors" class="visitor-pill" hidden>👥 오늘 방문 <b id="today-count">0</b>명</span>
+      <span id="footer-trust" class="footer-trust"></span>
     </div>
     <div class="footer-note">본 사이트의 분석 결과와 법정 기준은 참고용이며, 최종 판단은 관할 고용노동관서의 유권해석과 사업장 상황에 따라 달라질 수 있습니다. © 2026 SafetyTools.</div>
   </footer>
 
-<script src="assets/site.js?v=4.3"></script>
+<script src="assets/site.js?v=4.4"></script>
   <script src="assets/search.js?v=1.5"></script>
 <script>
 /* ---------------- 상태 ---------------- */
@@ -455,6 +510,8 @@ const state = {
   manualTarget: null, // 'hood' | 'flange' | 'hoodNew'
   drag: null,
   clock: 0,
+  flowDt: 0.016,      // 프레임 간격(초) — 입자 이동에 사용
+  flowMode: 'all',    // 'all' | 'selected' (다중 후드에서 기류 표시 범위)
   notes: [],
   issues: [],
   flangeEvidence: ''
@@ -535,6 +592,9 @@ function loadFile(file) {
     document.getElementById('stageHint').textContent = '드래그해서 부위를 직접 지정할 수 있습니다';
     document.getElementById('hoodSum').hidden = true;
     document.getElementById('hoodList').hidden = true;
+    document.getElementById('flowInfo').hidden = true;
+    document.getElementById('flowBar').hidden = true;
+    document.getElementById('velBox').hidden = true;
     document.getElementById('dtType').textContent = '후드 종류';
     setSegment('none');
     resizeCanvas();
@@ -580,6 +640,11 @@ document.getElementById('btnReset').onclick = () => {
   document.getElementById('hoodSum').hidden = true;
   document.getElementById('hoodList').hidden = true;
   document.getElementById('hoodList').innerHTML = '';
+  document.getElementById('flowInfo').hidden = true;
+  document.getElementById('flowInfo').innerHTML = '';
+  document.getElementById('flowBar').hidden = true;
+  document.getElementById('velBox').hidden = true;
+  document.getElementById('velList').innerHTML = '';
   document.getElementById('dtType').textContent = '후드 종류';
   document.getElementById('uploadError').style.display = 'none';
   document.getElementById('uploadError').textContent = '';
@@ -652,81 +717,397 @@ function strokeBox(box, color, label) {
   ctx.restore();
 }
 
-/* ---------------- 기류 애니메이션 ---------------- */
-function flowLines(kind) {
-  // 후드 개구부 중심과 크기로 유선 시작점을 만든다
-  const hb = state.hoodBox;
-  const W = state.cssW, H = state.cssH;
-  const cx = hb ? (hb.x + hb.w / 2) * W : W * 0.5;
-  const cy = hb ? (hb.y + hb.h / 2) * H : H * 0.5;
-  const spread = hb ? Math.max(hb.w * W, hb.h * H) * 0.9 : Math.min(W, H) * 0.35;
-  const lines = [];
-  const count = 9;
-  const span = kind === 'wide' ? 0.95 : (kind === 'tight' ? 0.62 : 0.85);
-  for (let i = 0; i < count; i++) {
-    const t = (i / (count - 1)) - 0.5;           // -0.5 ~ 0.5
-    const ang = t * Math.PI * span;
-    const dist = Math.min(W, H) * (kind === 'tight' ? 0.5 : 0.62);
-    const sx = cx + Math.sin(ang) * dist * 1.15;
-    const sy = cy + Math.cos(ang) * dist * (kind === 'wide' ? 0.95 : 0.75);
-    lines.push({ sx, sy, cxp: (sx + cx) / 2 + (kind === 'wide' ? Math.sign(t || 1) * spread * 0.25 : 0), cyp: (sy + cy) / 2, phase: i * 0.13 });
-  }
-  if (kind === 'wide') {
-    // 플랜지 없음: 후드 뒤·측면에서 우회해 들어오는 유선
-    for (let i = 0; i < 4; i++) {
-      const side = i % 2 === 0 ? -1 : 1;
-      const sx = cx + side * Math.min(W, H) * (0.30 + 0.12 * Math.floor(i / 2));
-      const sy = cy - Math.min(W, H) * 0.34;
-      lines.push({ sx, sy, cxp: cx + side * spread * 0.55, cyp: cy - spread * 0.15, phase: 0.4 + i * 0.17, bypass: true });
-    }
-  }
-  return lines;
+/* ---------------- 기류 시뮬레이션 (2D 포텐셜 싱크 + 플랜지 배플 근사) ---------------- */
+const DEFAULT_VEL = 0.5;
+const FLOW = {
+  N: 9,               // 후드 개구면을 이루는 점 싱크 개수
+  widthM: 0.4,        // 가정: 기준 개구 폭 0.4 m (사진 px→m 스케일)
+  sceneM: 4.5,        // 가정: 사진이 아주 먼 경우의 현장 폭 상한 4.5 m
+  refDistM: 0.3,      // 가정: 개구면에서 0.3 m 앞 지점의 유도 속도 = 입력 풍속(m/s)
+  flangeBoost: 4 / 3, // 플랜지 있음: 앞쪽으로 집중(같은 제어풍속에서 필요 유량 0.75배)
+  contourV: 0.5,      // 포집 유효 범위 등고선(m/s)
+  cell: 9,            // 히트맵·등고선 격자(px)
+  vMaxColor: 1.2,     // 색·밝기 상한(m/s)
+  animScale: 0.42,    // 입자 이동 속도 시각 배율
+  shareCell: 30,      // 흡입 영향권 씨앗 격자(px)
+  minSpeed: 0.09,
+  epsMin: 2.2
+};
+const flowCache = { model: null, dirty: true, w: 0, h: 0 };
+function invalidateFlow() { flowCache.dirty = true; }
+
+// 후드 개구면 근사: 개구면은 박스 가로선(아래를 향함)으로 본다 — 사진만으로는 방향을 알 수 없어
+// 대부분의 외부식·캐노피·암 후드처럼 아래쪽의 작업대에서 빨아들이는 것으로 가정한다.
+function hoodGeom(h) {
+  const b = boxPx(h.box);
+  return { bx: b.x, by: b.y, bw: b.w, bh: b.h, cx: b.x + b.w / 2, cy: b.y + b.h / 2, fx: 0, fy: 1, tx: 1, ty: 0, half: b.w / 2, wPx: b.w };
 }
 
-function drawFlow() {
-  const status = state.flangeStatus;
-  const kind = status === 'not_installed' ? 'wide' : (status === 'installed' ? 'tight' : 'plain');
-  const lines = flowLines(kind);
-  const hb = state.hoodBox;
+// 한 후드(단위 세기 k)가 점 (x,y)에 만드는 속도 벡터를 out에 더한다.
+// 플랜지 있음(installed·not_applicable): 개구면 뒤쪽은 배플로 막혀 기여 0, 앞쪽은 4/3으로 집중.
+function fieldOne(g, x, y, k, out) {
+  let w = 1;
+  if (g.flanged) {
+    const d = (x - g.cx) * g.fx + (y - g.cy) * g.fy;
+    if (d < 0) return;
+    w = FLOW.flangeBoost;
+  }
+  const m = (k * w) / (g.pts.length * 2 * Math.PI);
+  const eps2 = g.eps2, pts = g.pts;
+  for (let i = 0; i < pts.length; i++) {
+    const dx = pts[i].x - x, dy = pts[i].y - y;
+    const r2 = dx * dx + dy * dy + eps2;
+    out.x += m * dx / r2; out.y += m * dy / r2;
+  }
+}
+
+function fieldFast(geos, x, y, out) {
+  out.x = 0; out.y = 0;
+  for (let gi = 0; gi < geos.length; gi++) {
+    const g = geos[gi];
+    let w = 1;
+    if (g.flanged) {
+      const d = (x - g.cx) * g.fx + (y - g.cy) * g.fy;
+      if (d < 0) continue;
+      w = FLOW.flangeBoost;
+    }
+    const m = (g.k * w) / (g.pts.length * 2 * Math.PI);
+    const eps2 = g.eps2, pts = g.pts;
+    for (let i = 0; i < pts.length; i++) {
+      const dx = pts[i].x - x, dy = pts[i].y - y;
+      const r2 = dx * dx + dy * dy + eps2;
+      out.x += m * dx / r2; out.y += m * dy / r2;
+    }
+  }
+}
+
+// 격자 위 등고선(marching squares) → Path2D
+function marchContourPath(speeds, gw, gh, cell, level) {
+  const p = new Path2D();
+  const mix = (v0, v1) => { const d = v1 - v0; return Math.abs(d) < 1e-9 ? 0.5 : Math.max(0, Math.min(1, (level - v0) / d)); };
+  for (let j = 0; j < gh - 1; j++) {
+    for (let i = 0; i < gw - 1; i++) {
+      const v00 = speeds[j * gw + i], v10 = speeds[j * gw + i + 1];
+      const v01 = speeds[(j + 1) * gw + i], v11 = speeds[(j + 1) * gw + i + 1];
+      const idx = (v00 > level ? 8 : 0) | (v10 > level ? 4 : 0) | (v11 > level ? 2 : 0) | (v01 > level ? 1 : 0);
+      if (idx === 0 || idx === 15) continue;
+      const x0 = i * cell, y0 = j * cell, x1 = (i + 1) * cell, y1 = (j + 1) * cell;
+      const top = [x0 + (x1 - x0) * mix(v00, v10), y0];
+      const right = [x1, y0 + (y1 - y0) * mix(v10, v11)];
+      const bottom = [x0 + (x1 - x0) * mix(v01, v11), y1];
+      const left = [x0, y0 + (y1 - y0) * mix(v00, v01)];
+      const seg = (a, b) => { p.moveTo(a[0], a[1]); p.lineTo(b[0], b[1]); };
+      switch (idx) {
+        case 1: case 14: seg(left, bottom); break;
+        case 2: case 13: seg(bottom, right); break;
+        case 3: case 12: seg(left, right); break;
+        case 4: case 11: seg(top, right); break;
+        case 5: seg(left, top); seg(bottom, right); break;
+        case 6: case 9: seg(top, bottom); break;
+        case 7: case 8: seg(left, top); break;
+        case 10: seg(top, right); seg(left, bottom); break;
+      }
+    }
+  }
+  return p;
+}
+
+// 한 씨앗에서 유선을 속도장 방향으로 적분(RK2). 후드 개구면에 닿으면 종료.
+function traceFlow(geos, sx, sy, W, H, opts) {
+  const ds = opts.step || 2.6;
+  const maxSteps = opts.maxSteps || 220;
+  const out = { x: 0, y: 0 };
+  let x = sx, y = sy, len = 0, geo = null;
+  const samples = [];
+  let lx = x, ly = y, still = 0;
+  for (let n = 0; n < maxSteps; n++) {
+    out.x = 0; out.y = 0; fieldFast(geos, x, y, out);
+    const sp = Math.hypot(out.x, out.y);
+    if (sp < 0.0008) break;
+    const mx = x + out.x / sp * ds * 0.5, my = y + out.y / sp * ds * 0.5;
+    out.x = 0; out.y = 0; fieldFast(geos, mx, my, out);
+    const sp2 = Math.hypot(out.x, out.y);
+    if (sp2 < 0.0008) break;
+    x += out.x / sp2 * ds; y += out.y / sp2 * ds;
+    len += ds;
+    samples.push({ x: x, y: y, s: sp, cum: len });
+    for (let gi = 0; gi < geos.length; gi++) {
+      const g = geos[gi];
+      const dpx = x - g.cx, dpy = y - g.cy;
+      const along = dpx * g.tx + dpy * g.ty;
+      const perp = dpx * g.fx + dpy * g.fy;
+      if (g.flanged && perp < -0.5) continue;
+      const cl = Math.max(-g.half, Math.min(g.half, along));
+      const ea = along - cl;
+      const stopR = opts.share ? Math.max(7, g.half * 0.5) : Math.max(3.2, g.half * 0.2);
+      if (ea * ea + perp * perp < stopR * stopR) { geo = g; break; }
+    }
+    if (geo) break;
+    if (x < -14 || x > W + 14 || y < -14 || y > H + 14) break;
+    if (n % 6 === 5) {
+      if (Math.hypot(x - lx, y - ly) < ds * 1.5) still++; else still = 0;
+      if (still >= 3) break;
+      lx = x; ly = y;
+    }
+  }
+  return { samples: samples, len: len, geo: geo };
+}
+
+function updateFlowInfo(m) {
+  const el = document.getElementById('flowInfo');
+  if (!el) return;
+  if (!m || m.geos.length < 2 || !m.share) { el.hidden = true; el.innerHTML = ''; return; }
+  el.hidden = false;
+  const tot = Math.max(1, m.share.total);
+  const parts = m.geos.map((g, k) => '#' + g.no + ' <b>' + Math.round(m.share.counts[k] / tot * 100) + '%</b>').join(' · ');
+  const unc = Math.round(m.share.unc / tot * 100);
+  el.innerHTML = '💨 <b>흡입 영향권</b>(사진 영역 기준): ' + parts + (unc >= 4 ? ' · 포집 밖 <b>' + unc + '%</b>' : '')
+    + ' — 풍속을 높인 후드 쪽으로 유선이 더 많이 모입니다.';
+}
+
+function buildFlow() {
+  flowCache.dirty = false;
+  flowCache.w = state.cssW; flowCache.h = state.cssH;
   const W = state.cssW, H = state.cssH;
-  const tx = hb ? (hb.x + hb.w / 2) * W : W * 0.5;
-  const ty = hb ? (hb.y + hb.h / 2) * H : H * 0.5;
+  const withBox = [];
+  state.hoods.forEach((h, i) => { if (h.box) withBox.push({ h: h, i: i }); });
+  const multi = state.hoods.length > 1;
+  let active = withBox;
+  if (multi && state.flowMode === 'selected' && state.selected != null) active = withBox.filter(o => o.i === state.selected);
+  if (!active.length) { flowCache.model = null; updateFlowInfo(null); return; }
 
-  lines.forEach((L, idx) => {
-    const bypass = !!L.bypass;
-    ctx.beginPath();
-    ctx.moveTo(L.sx, L.sy);
-    ctx.quadraticCurveTo(L.cxp, L.cyp, tx, ty);
-    ctx.strokeStyle = bypass ? 'rgba(251,146,60,0.20)' : 'rgba(56,189,248,0.20)';
-    ctx.lineWidth = 2;
-    ctx.stroke();
+  const geos = active.map(o => {
+    const h = o.h, g = hoodGeom(h);
+    g.idx = o.i; g.no = h.no; g.h = h;
+    g.flanged = (h.flangeStatus === 'installed' || h.flangeStatus === 'not_applicable');
+    g.bypassPool = (h.flangeStatus === 'not_installed' || h.flangeStatus === 'uncertain');
+    g.vel = Math.max(0.05, Number(h.vel) || DEFAULT_VEL);
+    g.pts = [];
+    const span = g.half * 0.9;
+    for (let k = 0; k < FLOW.N; k++) {
+      const t = (k / (FLOW.N - 1) - 0.5) * 2 * span;
+      g.pts.push({ x: g.cx + g.tx * t, y: g.cy + g.ty * t });
+    }
+    g.eps2 = Math.pow(Math.max(FLOW.epsMin, (2 * span) / (FLOW.N - 1) * 0.55), 2);
+    return g;
+  });
 
-    const n = 3;
-    for (let k = 0; k < n; k++) {
-      let p = ((state.clock * 0.00022) + L.phase + k / n) % 1;
-      const e = p * p;
-      const x = (1 - e) * (1 - e) * L.sx + 2 * (1 - e) * e * L.cxp + e * e * tx;
-      const y = (1 - e) * (1 - e) * L.sy + 2 * (1 - e) * e * L.cyp + e * e * ty;
-      const alpha = Math.sin(p * Math.PI) * 0.95;
-      ctx.beginPath();
-      ctx.arc(x, y, bypass ? 2.6 : 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = bypass ? `rgba(251,146,60,${alpha})` : `rgba(125,211,252,${alpha})`;
-      ctx.fill();
+  // px→m 가정 스케일: 후드 개구 폭 중앙값을 0.4 m로 보고, 사진이 아주 먼 경우엔 현장 폭 4.5 m를 상한으로 둔다
+  const ws = geos.map(g => g.wPx).sort((a, b) => a - b);
+  const refPx = Math.max(8, ws[Math.floor(ws.length / 2)]);
+  const pxToM = Math.min(FLOW.widthM / refPx, FLOW.sceneM / Math.max(W, H));
+  const x0px = FLOW.refDistM / pxToM;
+
+  // 세기 보정: 기준점(개구면 앞 0.3 m)에서 이 후드 단독 유도 속도가 입력 풍속이 되게 k 결정
+  geos.forEach(g => {
+    const tmp = { x: 0, y: 0 };
+    fieldOne(g, g.cx + g.fx * x0px, g.cy + g.fy * x0px, 1, tmp);
+    const s0 = Math.hypot(tmp.x, tmp.y) || 1e-6;
+    g.k = g.vel / s0;
+  });
+
+  // 1) 속도 격자 + 히트맵(저해상도 오프스크린 → 확대 드로잉)
+  const cell = FLOW.cell;
+  const gw = Math.ceil(W / cell) + 1, gh = Math.ceil(H / cell) + 1;
+  const speeds = new Float32Array(gw * gh);
+  const heat = document.createElement('canvas');
+  heat.width = gw; heat.height = gh;
+  const hctx = heat.getContext('2d');
+  const img = hctx.createImageData(gw, gh);
+  const data = img.data;
+  const tmp = { x: 0, y: 0 };
+  for (let jy = 0; jy < gh; jy++) {
+    const y = Math.min(H, jy * cell);
+    for (let ix = 0; ix < gw; ix++) {
+      const x = Math.min(W, ix * cell);
+      fieldFast(geos, x, y, tmp);
+      const s = Math.hypot(tmp.x, tmp.y);
+      const id = jy * gw + ix;
+      speeds[id] = s;
+      if (s < FLOW.minSpeed) continue;
+      const t = Math.min(1, Math.log1p(s / 0.12) / Math.log1p(FLOW.vMaxColor / 0.12));
+      let r, g, b;
+      if (t < 0.5) { const u = t / 0.5; r = 29 + (6 - 29) * u; g = 78 + (182 - 78) * u; b = 216 + (212 - 216) * u; }
+      else { const u = (t - 0.5) / 0.5; r = 6 + (125 - 6) * u; g = 182 + (211 - 182) * u; b = 212 + (252 - 212) * u; }
+      const fade = Math.min(1, (s - FLOW.minSpeed) / 0.12);
+      const a = Math.min(112, Math.round((8 + 100 * t) * fade));
+      const o = id * 4;
+      data[o] = r; data[o + 1] = g; data[o + 2] = b; data[o + 3] = a;
+    }
+  }
+  hctx.putImageData(img, 0, 0);
+
+  // 2) 포집 유효 범위 등고선
+  const contour = marchContourPath(speeds, gw, gh, cell, FLOW.contourV);
+
+  // 3) 유선: 후드 앞쪽 고리(원형으로 퍼진 씨앗) + 플랜지 없는 후드는 뒤·옆 씨앗
+  const model = { geos: geos, pxToM: pxToM, x0px: x0px, gw: gw, gh: gh, cell: cell, heat: heat, contour: contour, lines: [], share: null };
+  const seeds = [];
+  const addSeed = (x, y) => {
+    if (x < 2 || y < 2 || x > W - 2 || y > H - 2) return;
+    for (let i = 0; i < seeds.length; i++) if (Math.hypot(seeds[i].x - x, seeds[i].y - y) < 11) return;
+    seeds.push({ x: x, y: y });
+  };
+  const single = geos.length === 1;
+  geos.forEach(g => {
+    const R = Math.max(g.bw, g.bh);
+    const rings = single ? [[0.95, 7, 82], [1.8, 9, 84], [2.8, 11, 86]] : [[1.1, 5, 78], [2.05, 7, 82]];
+    rings.forEach(rg => {
+      const r = R * rg[0], count = rg[1], spread = rg[2] * Math.PI / 180;
+      for (let k = 0; k < count; k++) {
+        const a = (count === 1 ? 0 : (k / (count - 1) - 0.5) * 2) * spread;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const dx = g.fx * ca - g.fy * sa, dy = g.fx * sa + g.fy * ca;
+        addSeed(g.cx + dx * r, g.cy + dy * r);
+      }
+    });
+    if (g.bypassPool) {
+      [-1, 1].forEach(side => {
+        [1.25, 1.95].forEach(lm => {
+          [0.5, 1.05].forEach(bm => {
+            addSeed(g.cx + g.tx * side * g.half * lm - g.fx * R * bm, g.cy + g.ty * side * g.half * lm - g.fy * R * bm);
+          });
+        });
+      });
+    }
+  });
+  seeds.forEach((s, si) => {
+    const tr = traceFlow(geos, s.x, s.y, W, H, { step: 2.6, maxSteps: 240 });
+    if (!tr.geo || tr.samples.length < 6) return;
+    const d0 = (s.x - tr.geo.cx) * tr.geo.fx + (s.y - tr.geo.cy) * tr.geo.fy;
+    const bypass = d0 < -1;
+    const path = new Path2D();
+    path.moveTo(tr.samples[0].x, tr.samples[0].y);
+    for (let k = 1; k < tr.samples.length; k++) path.lineTo(tr.samples[k].x, tr.samples[k].y);
+    const line = { geo: tr.geo, bypass: bypass, samples: tr.samples, len: tr.len, path: path, particles: [] };
+    // 입자: 선 길이에 비례해 1~4개, 시작 위치를 엇갈리게
+    const np = Math.max(1, Math.min(4, Math.round(tr.len / 88)));
+    for (let k = 0; k < np; k++) line.particles.push({ d: (k + ((si * 37) % 10) / 10) / np * tr.len, i: 0 });
+    model.lines.push(line);
+  });
+
+  // 4) 흡입 영향권 분담(사진 영역의 씨앗들이 어느 후드로 빨려 들어가는지)
+  if (geos.length >= 2) {
+    const step = FLOW.shareCell;
+    const counts = new Array(geos.length).fill(0);
+    let unc = 0, total = 0;
+    for (let y = step / 2; y < H; y += step) {
+      for (let x = step / 2; x < W; x += step) {
+        total++;
+        const r = traceFlow(geos, x, y, W, H, { step: 7, maxSteps: 70, share: true });
+        if (r.geo) counts[geos.indexOf(r.geo)]++; else unc++;
+      }
+    }
+    model.share = { counts: counts, unc: unc, total: total };
+  }
+  flowCache.model = model;
+  updateFlowInfo(model);
+}
+
+function ensureFlow() {
+  if (!flowCache.dirty && flowCache.w === state.cssW && flowCache.h === state.cssH) return;
+  buildFlow();
+}
+
+function flowAlpha(m, g) {
+  if (state.hoods.length < 2 || state.flowMode !== 'all' || state.selected == null) return 1;
+  return g.idx === state.selected ? 1 : 0.42;
+}
+
+function linePosAt(L, d, out) {
+  const sm = L.samples;
+  if (d <= 0) { out.x = sm[0].x; out.y = sm[0].y; out.s = sm[0].s; return; }
+  if (d >= L.len) { const e = sm[sm.length - 1]; out.x = e.x; out.y = e.y; out.s = e.s; return; }
+  let lo = 0, hi = sm.length - 1;
+  while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (sm[mid].cum <= d) lo = mid; else hi = mid; }
+  const a = sm[lo], b = sm[lo + 1];
+  const f = (d - a.cum) / Math.max(1e-6, b.cum - a.cum);
+  out.x = a.x + (b.x - a.x) * f; out.y = a.y + (b.y - a.y) * f; out.s = a.s + (b.s - a.s) * f;
+}
+
+function drawFlowLayer() {
+  const m = flowCache.model;
+  if (!m) return;
+  const W = state.cssW, H = state.cssH;
+  const dt = Math.min(0.05, state.flowDt || 0.016);
+
+  // 히트맵(은은한 속도 색상 — 사진이 뜨지 않도록 일반 합성 + 낮은 투명도)
+  ctx.save();
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(m.heat, 0, 0, m.gw, m.gh, -m.cell / 2, -m.cell / 2, m.gw * m.cell, m.gh * m.cell);
+  ctx.restore();
+
+  // 포집 유효 범위 등고선
+  ctx.save();
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = 'rgba(254,240,138,0.20)'; ctx.lineWidth = 5; ctx.stroke(m.contour);
+  ctx.strokeStyle = 'rgba(254,240,138,0.92)'; ctx.lineWidth = 1.5; ctx.setLineDash([7, 5]); ctx.stroke(m.contour);
+  ctx.restore();
+
+  // 유선(정적) + 움직이는 입자
+  const P = { x: 0, y: 0, s: 0 };
+  const T = { x: 0, y: 0, s: 0 };
+  m.lines.forEach(L => {
+    const a = flowAlpha(m, L.geo);
+    const sel = a > 0.9;
+    ctx.save();
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = L.bypass ? 'rgba(249,115,22,' + (0.55 * a).toFixed(3) + ')' : 'rgba(56,189,248,' + ((sel ? 0.62 : 0.5) * a).toFixed(3) + ')';
+    ctx.lineWidth = sel ? 1.8 : 1.3;
+    ctx.stroke(L.path);
+    ctx.restore();
+
+    const core = L.bypass ? '255,237,213' : '224,242,254';
+    const rim = L.bypass ? '234,88,12' : '2,132,199';
+    const halo = L.bypass ? '249,115,22' : '14,165,233';
+    for (let pi = 0; pi < L.particles.length; pi++) {
+      const p = L.particles[pi];
+      // 현재 위치의 속도(m/s)로 전진 (px/s = m/s ÷ (m/px))
+      linePosAt(L, p.d, P);
+      const spx = Math.min(2.6, P.s) / m.pxToM * FLOW.animScale;
+      p.d += spx * dt;
+      if (p.d >= L.len) p.d -= L.len;
+      linePosAt(L, p.d, P);
+      linePosAt(L, p.d - Math.min(14, 4 + spx * 0.09), T);
+      const fadeIn = Math.min(1, p.d / 12) * Math.min(1, (L.len - p.d) / 8 + 0.25);
+      const pa = Math.max(0, Math.min(1, fadeIn * a));
+      if (pa <= 0.02) continue;
+      const rr = 1.35 + Math.min(1.25, P.s * 1.15);
+      ctx.save();
+      // 꼬리
+      ctx.strokeStyle = 'rgba(' + halo + ',' + (0.5 * pa).toFixed(3) + ')';
+      ctx.lineWidth = 1.6; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(T.x, T.y); ctx.lineTo(P.x, P.y); ctx.stroke();
+      // 머리(은은한 번짐 + 또렷한 점)
+      ctx.fillStyle = 'rgba(' + halo + ',' + (0.24 * pa).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(P.x, P.y, rr + 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(P.x, P.y, rr, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(' + core + ',' + (0.96 * pa).toFixed(3) + ')'; ctx.fill();
+      ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(' + rim + ',' + (0.9 * pa).toFixed(3) + ')'; ctx.stroke();
+      ctx.restore();
     }
   });
 
-  // 흡입구 표시
-  ctx.beginPath();
-  ctx.arc(tx, ty, Math.max(6, state.cssW / 70), 0, Math.PI * 2);
-  ctx.strokeStyle = 'rgba(255,255,255,0.75)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  // 흡입구(개구면) 표시: 후드마다 개구선 중앙에 작은 표식
+  m.geos.forEach(g => {
+    const a = flowAlpha(m, g);
+    ctx.save();
+    ctx.globalAlpha = a;
+    const r = Math.max(5, Math.min(11, g.half * 0.16));
+    ctx.beginPath();
+    ctx.ellipse(g.cx, g.cy, g.fx === 0 ? r * 1.6 : r * 0.55, g.fx === 0 ? r * 0.55 : r * 1.6, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,0.8)'; ctx.lineWidth = 1.6; ctx.stroke();
+    ctx.restore();
+  });
 }
 
 function render() {
   if (!state.img) return;
   drawImageBase();
-
+  if (state.mode === 'hood' && state.hoodBox) dimExcept(state.hoodBox);
+  if (state.mode === 'flange' && state.flangeBox) dimExcept(state.flangeBox);
+  ensureFlow();
+  drawFlowLayer();
   if (state.hoods.length > 1) renderMany();
   else renderOne();
 
@@ -759,9 +1140,6 @@ function overlapArea(a, b) {
 
 // 한 후드: 기존 화면 그대로 (라벨 하나 + 기류)
 function renderOne() {
-  if (state.mode === 'hood' && state.hoodBox) dimExcept(state.hoodBox);
-  if (state.mode === 'flange' && state.flangeBox) dimExcept(state.flangeBox);
-  if (state.hoodBox) drawFlow();
   if (state.hoodBox && state.flangeBox) drawFlangeRing();
   if (state.hoodBox) strokeBox(state.hoodBox, state.mode === 'hood' ? '#3b82f6' : 'rgba(59,130,246,0.85)', '후드(흡입구)');
   if (state.flangeBox) strokeBox(state.flangeBox, state.mode === 'flange' ? '#f59e0b' : 'rgba(245,158,11,0.85)', '플랜지');
@@ -772,12 +1150,8 @@ function renderOne() {
   }
 }
 
-// 두 개 이상: 번호 배지(#1·#2…) + 상태별 색, 선택한 후드만 기류·라벨
+// 두 개 이상: 번호 배지(#1·#2…) + 상태별 색, 모든 후드 기류 동시 표시(선택 후드는 강조)
 function renderMany() {
-  if (state.mode === 'hood' && state.hoodBox) dimExcept(state.hoodBox);
-  if (state.mode === 'flange' && state.flangeBox) dimExcept(state.flangeBox);
-
-  if (state.hoodBox) drawFlow();
   if (state.hoodBox && state.flangeBox) drawFlangeRing();
 
   const occ = [];
@@ -880,10 +1254,19 @@ function drawFlangeRing() {
   ctx.restore();
 }
 
-let rafId = null;
+let rafId = null, lastFrameTs = 0, stageInView = true;
+if ('IntersectionObserver' in window) {
+  try {
+    new IntersectionObserver(function (es) { stageInView = es[0].isIntersecting; }, { threshold: 0.03 }).observe(stage);
+  } catch (e) {}
+}
 function loop(ts) {
+  const dt = lastFrameTs ? Math.min(0.06, (ts - lastFrameTs) / 1000) : 0.016;
+  lastFrameTs = ts;
   state.clock = ts;
-  if (state.img && stage.classList.contains('on')) render(); // 화면에 보일 때만 그림
+  state.flowDt = dt;
+  // 화면에 보이고 탭이 활성일 때만 그림(모바일 배터리 절약)
+  if (state.img && stage.classList.contains('on') && stageInView && !document.hidden) render();
   rafId = requestAnimationFrame(loop);
 }
 rafId = requestAnimationFrame(loop);
@@ -961,7 +1344,7 @@ function onUp(e) {
     state.hoods.push({
       no: state.hoods.length + 1, type: '판단 불가', box: box,
       flangeStatus: 'uncertain', flangeBox: null, confidence: 'low',
-      reason: '사용자가 직접 지정한 위치입니다(AI 판정 아님).', evidence: '', manual: true
+      reason: '사용자가 직접 지정한 위치입니다(AI 판정 아님).', evidence: '', manual: true, vel: DEFAULT_VEL
     });
     state.hoodCount = Math.max(state.hoodCount, state.hoods.length);
     state.selected = state.hoods.length - 1;
@@ -971,7 +1354,7 @@ function onUp(e) {
       h.box = box;
       if (!h.reason) h.reason = '사용자가 직접 지정한 위치입니다(AI 판정 아님).';
     } else {
-      state.hoods.push({ no: 1, type: '판단 불가', box: box, flangeStatus: 'uncertain', flangeBox: null, confidence: 'low', reason: '사용자가 직접 지정한 위치입니다(AI 판정 아님).', evidence: '', manual: true });
+      state.hoods.push({ no: 1, type: '판단 불가', box: box, flangeStatus: 'uncertain', flangeBox: null, confidence: 'low', reason: '사용자가 직접 지정한 위치입니다(AI 판정 아님).', evidence: '', manual: true, vel: DEFAULT_VEL });
       state.selected = 0;
     }
   } else {
@@ -980,7 +1363,7 @@ function onUp(e) {
       h.flangeBox = box; h.flangeStatus = 'installed';
       if (h.confidence === 'low' && !h.manual) h.confidence = 'medium';
     } else {
-      state.hoods.push({ no: 1, type: '판단 불가', box: null, flangeStatus: 'installed', flangeBox: box, confidence: 'medium', reason: '사용자가 직접 지정한 위치입니다(AI 판정 아님).', evidence: '', manual: true });
+      state.hoods.push({ no: 1, type: '판단 불가', box: null, flangeStatus: 'installed', flangeBox: box, confidence: 'medium', reason: '사용자가 직접 지정한 위치입니다(AI 판정 아님).', evidence: '', manual: true, vel: DEFAULT_VEL });
       state.selected = 0;
     }
   }
@@ -990,6 +1373,7 @@ function onUp(e) {
   document.getElementById('stageHint').style.display = 'none';
   document.getElementById('stageHint').textContent = '드래그해서 부위를 직접 지정할 수 있습니다';
   setSegment('none');
+  invalidateFlow();
   render();
   updateResult();
 }
@@ -1037,7 +1421,7 @@ btnAnalyze.onclick = async () => {
     if (seq !== analyzeSeq) return; // 그새 사진 변경·리셋·재요청 → 이 응답은 버림
     if (!res || res.ok !== true) {
       status.textContent = '';
-      showError(explainError((res && res.error) || 'unknown'));
+      showError(explainError(res || { error: 'unknown' }));
       return;
     }
     applyResult(res.result, res.model);
@@ -1073,13 +1457,16 @@ const ERROR_TEXT = {
   no_output: 'AI가 결과를 내지 못했습니다. 후드가 크게 나오게 다시 찍어 시도해 주세요.',
   bad_json_from_model: 'AI 응답 형식이 깨졌습니다. 한 번 더 시도해 주세요.',
   blocked: 'AI가 이 사진의 분석을 거부했습니다. 사람 얼굴 등이 크게 나오지 않게 다시 찍어 주세요.',
+  ai_limit: '오늘 준비된 AI 분석 횟수를 모두 사용했습니다. 매일 오후 5시(한국 시간)에 다시 열립니다. 계산·조회 도구는 계속 쓸 수 있어요.',
+  ai_busy: '지금 AI 요청이 몰리고 있습니다. 잠시 후 다시 시도해 주세요.',
   aborted: ''
 };
 function explainError(resOrCode) {
-  let code = '';
+  let code = '', serverMsg = '';
   if (typeof resOrCode === 'string') code = resOrCode;
-  else if (resOrCode && typeof resOrCode === 'object') code = resOrCode.error || resOrCode.code || '';
+  else if (resOrCode && typeof resOrCode === 'object') { code = resOrCode.error || resOrCode.code || ''; serverMsg = resOrCode.message || ''; }
   if (code === 'aborted') return '';
+  if (code === 'ai_limit' || code === 'ai_busy') return serverMsg || ERROR_TEXT[code];
   if (/^bad_response_http_/.test(code)) return 'AI 분석 서버가 지금 응답하지 않습니다(' + code.replace('bad_response_http_', 'HTTP ') + '). 잠시 후 다시 시도해 주세요.';
   let msg = ERROR_TEXT[code];
   if (!msg && /^gemini_4\d\d/.test(code)) msg = 'AI가 사진을 처리하지 못했습니다. 사진을 바꿔 다시 시도해 주세요.';
@@ -1146,6 +1533,8 @@ function clearHoods() {
   state.hoodType = ''; state.flangeStatus = ''; state.confidence = ''; state.reason = '';
   state.observation = ''; state.flangeEvidence = '';
   state.notes = []; state.issues = [];
+  state.flowMode = 'all';
+  invalidateFlow();
 }
 
 // 선택한 후드의 값을 기존 단일 후드 변수에 맞춰 둔다 (기류·세그먼트·결과행이 그대로 동작)
@@ -1165,6 +1554,7 @@ function selectHood(i) {
   state.selected = i;
   syncSelected();
   setSegment(state.mode === 'none' ? 'none' : state.mode);
+  invalidateFlow();
   updateResult();
   render();
 }
@@ -1193,7 +1583,8 @@ function hoodFromItem(h, i) {
     confidence: conf,
     reason: String(h.reason || ''),
     evidence: String(h.flange_evidence || ''),
-    manual: false
+    manual: false,
+    vel: DEFAULT_VEL
   };
 }
 
@@ -1258,6 +1649,7 @@ function applyResult(r, model) {
   state.hoodCount = list.length + state.skipped.filter(s => s.reason === 'over_cap').length;
   state.selected = list.length ? pickDefaultHood(list) : null;
   syncSelected();
+  invalidateFlow();
 
   const notes = [];
   if (issues.length) notes.push('촬영 조건: ' + issues.map(k => ISSUE_LABEL[k]).join(', '));
@@ -1317,18 +1709,111 @@ function removeHood(i) {
   state.hoods.forEach((h, k) => { h.no = k + 1; });
   state.hoodCount = state.hoods.length + state.skipped.filter(s => s.reason === 'over_cap').length;
   state.selected = state.hoods.length ? Math.max(0, Math.min(i, state.hoods.length - 1)) : null;
+  if (state.hoods.length <= 1) state.flowMode = 'all';
   syncSelected();
+  invalidateFlow();
   updateResult();
   render();
 }
+
+function velRowHtml(h, i) {
+  const multi = state.hoods.length > 1;
+  const on = multi && state.selected === i;
+  const v = Number(h.vel) || DEFAULT_VEL;
+  const cls = ST_CLASS[h.flangeStatus] || 'b-unc';
+  const name = (h.type || '판단 불가') + ' · ' + (ST_TEXT[h.flangeStatus] || '');
+  const presets = [0.4, 0.5, 0.7, 1.0, 1.2].map(p => '<button type="button" class="velchip' + (Math.abs(v - p) < 0.001 ? ' on' : '') + '" data-vp="' + i + '" data-v="' + p + '">' + p.toFixed(1) + '</button>').join('');
+  return '<div class="velrow' + (on ? ' sel' : '') + '" data-vrow="' + i + '">'
+    + '<div class="velrow-top">'
+    + '<span class="vtag ' + cls + '">#' + h.no + '</span>'
+    + '<span class="vname">' + escapeHtml(name) + '</span>'
+    + '<span class="vval"><b data-vval="' + i + '">' + v.toFixed(2) + '</b> m/s</span>'
+    + '</div>'
+    + '<div class="velctl">'
+    + '<input type="range" class="velslider" data-vr="' + i + '" min="0.2" max="2" step="0.05" value="' + Math.max(0.2, Math.min(2, v)).toFixed(2) + '" aria-label="후드 #' + h.no + ' 풍속(m/s)">'
+    + '<input type="number" class="velnum" data-vn="' + i + '" min="0.1" max="3" step="0.05" inputmode="decimal" value="' + v.toFixed(2) + '" aria-label="후드 #' + h.no + ' 풍속 직접 입력(m/s)">'
+    + '<span class="unit">m/s</span>'
+    + '</div>'
+    + '<div class="velpresets"><span class="pl">참고값</span>' + presets + '</div>'
+    + '</div>';
+}
+
+function updateVelBox() {
+  const box = document.getElementById('velBox');
+  const list = document.getElementById('velList');
+  if (!box || !list) return;
+  if (!state.hoods.length) { box.hidden = true; list.innerHTML = ''; return; }
+  box.hidden = false;
+  list.innerHTML = state.hoods.map(velRowHtml).join('');
+  const multi = state.hoods.length > 1;
+  list.querySelectorAll('.velslider').forEach(el => {
+    el.addEventListener('input', () => setHoodVel(Number(el.dataset.vr), Number(el.value), 'slider'));
+  });
+  list.querySelectorAll('.velnum').forEach(el => {
+    el.addEventListener('change', () => {
+      let v = parseFloat(String(el.value).replace(',', '.'));
+      if (!isFinite(v)) v = DEFAULT_VEL;
+      setHoodVel(Number(el.dataset.vn), v, 'num');
+    });
+  });
+  list.querySelectorAll('.velchip').forEach(el => {
+    el.addEventListener('click', () => setHoodVel(Number(el.dataset.vp), Number(el.dataset.v), 'chip'));
+  });
+  list.querySelectorAll('.velrow').forEach(el => {
+    el.addEventListener('click', e => {
+      if (!multi) return;
+      if (e.target.closest('input') || e.target.closest('button')) return;
+      selectHood(Number(el.dataset.vrow));
+    });
+  });
+}
+
+function setHoodVel(i, v, src) {
+  const h = state.hoods[i];
+  if (!h) return;
+  if (!isFinite(v)) v = DEFAULT_VEL;
+  v = Math.max(0.1, Math.min(3, Math.round(v * 100) / 100));
+  h.vel = v;
+  const row = document.querySelector('.velrow[data-vrow="' + i + '"]');
+  if (row) {
+    const val = row.querySelector('[data-vval]');
+    if (val) val.textContent = v.toFixed(2);
+    const sl = row.querySelector('.velslider');
+    if (sl && src !== 'slider') sl.value = String(Math.max(0.2, Math.min(2, v)));
+    const nm = row.querySelector('.velnum');
+    if (nm && src !== 'num') nm.value = v.toFixed(2);
+    row.querySelectorAll('.velchip').forEach(c => c.classList.toggle('on', Math.abs(Number(c.dataset.v) - v) < 0.001));
+  }
+  invalidateFlow();
+}
+
+document.querySelectorAll('#flowSeg button').forEach(b => {
+  b.onclick = () => {
+    state.flowMode = b.dataset.flow === 'selected' ? 'selected' : 'all';
+    document.querySelectorAll('#flowSeg button').forEach(x => x.classList.toggle('on', x.dataset.flow === state.flowMode));
+    invalidateFlow();
+  };
+});
+document.getElementById('btnVelReset').onclick = () => {
+  state.hoods.forEach(h => { h.vel = DEFAULT_VEL; });
+  invalidateFlow();
+  updateResult();
+};
 
 function updateResult() {
   const box = document.getElementById('result');
   box.classList.add('on');
   const multi = state.hoods.length > 1;
-  const anyNone = state.hoods.some(h => h.flangeStatus === 'not_installed');
   const legend = document.getElementById('legend');
-  if (legend) legend.hidden = !(multi ? anyNone : state.flangeStatus === 'not_installed');
+  if (legend) legend.hidden = !state.hoods.some(h => h.box);
+  const flowBar = document.getElementById('flowBar');
+  if (flowBar) {
+    const showBar = multi && state.hoods.some(h => h.box);
+    if (!showBar) state.flowMode = 'all';
+    flowBar.hidden = !showBar;
+    document.querySelectorAll('#flowSeg button').forEach(b => b.classList.toggle('on', b.dataset.flow === state.flowMode));
+  }
+  updateVelBox();
 
   const sumEl = document.getElementById('hoodSum');
   const listEl = document.getElementById('hoodList');

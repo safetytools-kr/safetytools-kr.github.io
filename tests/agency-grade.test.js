@@ -3,7 +3,7 @@
  *   python3 work/agency-eval/run-tests.py
  *
  * 고용노동부 사전정보공표 PDF 6회분(2024~2026, 3,990건)을 파싱한 데이터와
- * 필터·지역 분포·전년 대비 추이·투표 ID 로직을 검사한다.
+ * 필터·지역 분포·전년 대비 추이·연도별 공표 등급 추이(기관 ID) 로직을 검사한다.
  */
 (function (g) {
   'use strict';
@@ -151,7 +151,7 @@
     ok('작측 매칭 있음', l.some(function (r) { return r.prev >= 0; }));
   });
 
-  t('14 투표 ID: 형식·연도 내 유일·연도 간 안정', function () {
+  t('14 기관 ID: 형식·연도 내 유일·연도 간 안정', function () {
     var re = /^[A-Z]{4}-[0-9a-f]{8}$/;
     var seen = {};
     rows.forEach(function (r) {
@@ -211,8 +211,42 @@
     ok('어떤 기관을 찾으세요', html.indexOf('어떤 기관을 찾으세요') >= 0);
     ok('등급 해석', html.indexOf('등급, 이렇게 읽으면 돼요') >= 0);
     ok('위탁기관 선정 5단계', html.indexOf('위탁기관 선정 5단계') >= 0);
-    ok('👍/👎 안내', html.indexOf('방문자 익명 의견') >= 0);
+    ok('👍/👎 제거', html.indexOf('방문자 익명 의견') === -1 && html.indexOf('vote-btn') === -1 && html.indexOf('agencyVote') === -1);
+    ok('연도별 공표 등급 추이', html.indexOf('연도별 공표') >= 0);
+    ok('기관 고를 때 물어볼 질문', html.indexOf('기관 고를 때 물어볼 질문') >= 0);
+    ok('고용노동부 원문 링크', html.indexOf('publictDataList.do?searchSeq=499') >= 0);
+    ok('면책 고지', html.indexOf('세이프티툴즈는 어떤 기관과도 관계가 없습니다') >= 0);
+    ok('면책 추가 문장', html.indexOf('정리 과정의 오류가 있을 수 있으며 원문이 우선합니다') >= 0 && html.indexOf('등급은 분야별 평가 결과입니다') >= 0);
+    ok('공표 없음 표시', html.indexOf('공표 없음') >= 0);
     ok('신규 표현 없음', html.indexOf('신규 기관') === -1);
+  });
+
+  t('20 연도별 공표 등급 추이: 기관 ID+소재지가 같은 회차만 순서대로', function () {
+    var d1 = rows.filter(function (r) { return r.name === '대한재해예방기술(주)' && r.f === '안전관리전문기관'; });
+    var h = AG.historyOf(rows, d1[0]);
+    ok('3회', h.length === 3);
+    ok('회차 오름차순', h[0].rd < h[1].rd && h[1].rd < h[2].rd);
+    ok('2024S→2025-1→2026', h.map(function (x) { return x.rdLabel; }).join('>') === '2024 상반기>2025 1차>2026');
+    ok('같은 ID', h[0].id === h[2].id);
+    /* 소재지(시군구)가 다른 해는 잘못 붙는 매칭을 막기 위해 제외 */
+    var seum = rows.filter(function (r) { return r.id === 'SAFE-3d52087b'; });
+    var seum2026 = seum.filter(function (r) { return r.y === 2026; })[0];
+    var hs = AG.historyOf(rows, seum2026);
+    ok('소재지 다른 해 제외', hs.length === 2 && hs.every(function (x) { return x.sg === '화성시'; }));
+  });
+
+  t('21 연속 기록: 공표 등급 이름 그대로(S / S·A)만 센다', function () {
+    function mk(arr) { return arr.map(function (g) { return { g: g }; }); }
+    ok('S 2회', AG.streak(mk([2, 0, 0]), 's') === 2);
+    ok('S·A 3회', AG.streak(mk([1, 0, 1]), 'sa') === 3);
+    ok('평가면제는 S 연속을 끊음', AG.streak(mk([0, 5, 0]), 's') === 1);
+    ok('B는 S·A 연속을 끊음', AG.streak(mk([0, 1, 2]), 'sa') === 0);
+    ok('평가제외는 끊음', AG.streak(mk([0, 6]), 's') === 0);
+    ok('empty', AG.streak([], 's') === 0);
+    var fi = AG.fieldIndexByName(meta, '작업환경측정기관');
+    var l = rows.filter(function (r) { return r.y === 2026 && r.fi === fi; });
+    ok('작측 2026 존재', l.length > 0);
+    ok('2025 공표 없는 작측은 history 2회 이하', l.every(function (r) { return AG.historyOf(rows, r).length <= 2; }));
   });
 
   var pass = 0, fail = 0;

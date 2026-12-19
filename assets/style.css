@@ -889,7 +889,8 @@ th {
   font-weight: 700;
 }
 /* 방문자 배지: 헤더에서 푸터 오른쪽으로 내려 헤더를 깔끔하게(2026-12-18) */
-.footer-links .visitor-pill { order: 9; margin-left: auto; }
+.footer-links .footer-trust { order: 9; margin-left: auto; font-size: 11px; font-weight: 700; color: var(--slate-500); white-space: nowrap; letter-spacing: -0.2px; }
+@media (max-width: 480px) { .footer-links .footer-trust { margin-left: 0; width: 100%; white-space: normal; } }
 .footer-links a { color: var(--slate-600); }
 
 .footer-note {
@@ -1136,63 +1137,6 @@ th {
 .header-tools .header-meta { display: none; }
 .header-meta { order: 2; }
 
-.visitor-pill {
-  order: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: var(--primary-dark);
-  background: var(--primary-light);
-  border: 1px solid var(--primary-border);
-  border-radius: 9999px;
-  padding: 4px 10px;
-  white-space: nowrap;
-  line-height: 1.35;
-  letter-spacing: -0.2px;
-}
-
-.visitor-pill b {
-  font-weight: 900;
-  color: var(--primary-darker);
-  font-variant-numeric: tabular-nums;
-}
-
-/* 방문자 숫자 슬롯 롤링 — site.js 가 숫자를 자릿수 슬롯(.roll-slot)으로 그리고
-   .roll-track 을 --pos 칸만큼 위로 굴린다. 한 칸 높이는 .visitor-pill line-height(1.35)와 같다. */
-.visitor-pill b.roll-num {
-  display: inline-flex;
-  align-items: center;
-  line-height: 1.35;
-  overflow: hidden;
-}
-.roll-slot {
-  display: inline-block;
-  height: 1.35em;
-  line-height: 1.35em;
-  overflow: hidden;
-  text-align: center;
-  vertical-align: top;
-}
-.roll-track {
-  display: block;
-  will-change: transform;
-  transform: translateY(calc(var(--pos, 0) * -1.35em));
-  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.roll-track > span {
-  display: block;
-  height: 1.35em;
-  line-height: 1.35em;
-}
-.roll-sep { display: inline-block; line-height: 1.35; }
-@media (prefers-reduced-motion: reduce) {
-  .roll-track { transition: none !important; }
-}
-
-.visitor-pill[hidden] { display: none !important; }
-
 /* 검색 */
 .site-search {
   position: relative;
@@ -1420,14 +1364,11 @@ th {
   .header-inquiry { width: 30px; height: 30px; font-size: 13.5px; }
 }
 
-/* 방문자 배지: '오늘 N · 누적 M' 두 숫자가 휴대폰에서도 한 줄에 들어가도록 좁은 화면은 조금 더 조인다 */
 @media (max-width: 420px) {
-  .visitor-pill { font-size: 10.5px; padding: 3px 8px; gap: 4px; letter-spacing: -0.3px; }
   .brand-title { font-size: 16px; }
 }
 
 @media (max-width: 360px) {
-  .visitor-pill { font-size: 10px; padding: 3px 6px; }
   .brand-title { font-size: 15px; }
 }
 
@@ -1437,7 +1378,6 @@ th {
   .brand { gap: 6px; }
   .brand-icon { width: 30px; height: 30px; font-size: 15px; border-radius: 9px; }
   .brand-title { font-size: 14px; }
-  .visitor-pill { font-size: 9.5px; padding: 3px 5px; letter-spacing: -0.4px; }
   .site-search-toggle { width: 28px; height: 28px; font-size: 13px; }
   .header-inquiry { width: 28px; height: 28px; font-size: 13px; }
 }
